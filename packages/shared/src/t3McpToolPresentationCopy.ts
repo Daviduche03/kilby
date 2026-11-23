@@ -118,6 +118,13 @@ const DISPLAY_NAMES: ReadonlyMap<string, string> = new Map([
   ["Send attachments", msg("Send attachments")],
   ["Preview an HTML page", msg("Preview an HTML page")],
   ["Render an HTML page", msg("Render an HTML page")],
+  ["Search circuit symbols", msg("Search circuit symbols")],
+  ["Read the circuit canvas", msg("Read the circuit canvas")],
+  ["Add circuit components", msg("Add circuit components")],
+  ["Wire circuit pins", msg("Wire circuit pins")],
+  ["Edit circuit components", msg("Edit circuit components")],
+  ["Clear the circuit canvas", msg("Clear the circuit canvas")],
+  ["Render the circuit canvas", msg("Render the circuit canvas")],
   ["Send a message", msg("Send a message")],
 ]);
 

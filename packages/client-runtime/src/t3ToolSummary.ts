@@ -834,6 +834,24 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "canvas-render": {
+      label = done
+        ? resolve(msg("Rendered the circuit canvas"))
+        : resolve(msg("Tried to render the circuit canvas"));
+      break;
+    }
+    case "canvas-symbols":
+    case "canvas-read": {
+      label = resolve(msg("Read the circuit canvas"));
+      break;
+    }
+    case "canvas-add":
+    case "canvas-wire":
+    case "canvas-update":
+    case "canvas-clear": {
+      label = resolve(msg("Updated the circuit canvas"));
+      break;
+    }
     case "send-to-user": {
       const count = selected.length;
       label = done

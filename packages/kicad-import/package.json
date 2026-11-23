@@ -1,0 +1,21 @@
+{
+  "name": "@t3tools/kicad-import",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs --noEmit",
+    "test": "vp test run --config ../../vite.config.ts --dir ."
+  },
+  "dependencies": {
+    "circuit-json": "^0.0.559"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
+  }
+}

@@ -107,5 +107,22 @@ const compact = (schema: Json, optional: boolean): Json => {
  * the `null` branch of optional properties. A tagged union of objects becomes one object.
  * Decoding still uses the full schema, so each tag's own required fields still apply.
  */
-export const advertisedJsonSchema = (tool: Tool.Any) =>
-  compact(Tool.getJsonSchema(tool), false) as ReturnType<typeof Tool.getJsonSchema>;
+interface AdvertisedJsonSchema {
+  readonly type?: unknown;
+  readonly properties?: unknown;
+  readonly anyOf?: unknown;
+  readonly [key: string]: unknown;
+}
+
+export const advertisedJsonSchema = (tool: Tool.Any): AdvertisedJsonSchema => {
+  const schema = compact(Tool.getJsonSchema(tool), false);
+  // MCP requires an object input schema; an empty parameter struct serializes as `{ not: null }`.
+  return (
+    Predicate.isObject(schema) &&
+    !Array.isArray(schema) &&
+    schema.type === undefined &&
+    schema.anyOf === undefined
+      ? { type: "object", properties: {}, ...schema }
+      : schema
+  ) as AdvertisedJsonSchema;
+};

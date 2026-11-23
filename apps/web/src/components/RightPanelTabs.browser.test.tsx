@@ -105,6 +105,7 @@ describe("RightPanelTabs", () => {
           onCopyFilePath={noop}
           onAddBrowser={noop}
           onAddBrowserInProfile={noop}
+          onAddCanvas={noop}
           onAddTerminal={noop}
           onAddDiff={noop}
           onAddFiles={noop}
@@ -112,6 +113,7 @@ describe("RightPanelTabs", () => {
           onAddPullRequests={noop}
           onAddDevice={noop}
           browserAvailable={false}
+          canvasAvailable={false}
           terminalAvailable
           diffAvailable={false}
           filesAvailable={false}
@@ -178,6 +180,7 @@ function panel(activeSurface: RightPanelSurface) {
     onCopyFilePath: noop,
     onAddBrowser: noop,
     onAddBrowserInProfile: noop,
+    onAddCanvas: noop,
     onAddTerminal: noop,
     onAddDiff: noop,
     onAddFiles: noop,
@@ -185,6 +188,7 @@ function panel(activeSurface: RightPanelSurface) {
     onAddPullRequests: noop,
     onAddDevice: noop,
     browserAvailable: true,
+    canvasAvailable: true,
     terminalAvailable: true,
     diffAvailable: true,
     filesAvailable: true,
