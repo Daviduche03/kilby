@@ -17,10 +17,7 @@ import {
   canvasToMm,
   canvasToPx,
 } from "./canvasLayout.ts";
-import {
-  buildCanvasWireGeometry,
-  type CanvasWireGeometry,
-} from "./canvasSchematic.ts";
+import { buildCanvasWireGeometry, type CanvasWireGeometry } from "./canvasSchematic.ts";
 import type { UniqueRouteSegment } from "./canvasRouting.ts";
 
 const escape = (value: string): string =>
@@ -171,7 +168,11 @@ export function renderCanvasSvg(
 export function canvasRenderResult(
   document: CanvasDocument,
   options: CanvasRenderOptions = {},
-): { readonly svg: string; readonly warnings: ReadonlyArray<string>; readonly report: CanvasWireReport } {
+): {
+  readonly svg: string;
+  readonly warnings: ReadonlyArray<string>;
+  readonly report: CanvasWireReport;
+} {
   const geometry = wireGeometryFor(document);
   return {
     svg: renderCanvasSvgFrom(document, geometry, options),

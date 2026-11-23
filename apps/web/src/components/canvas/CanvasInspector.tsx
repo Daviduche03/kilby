@@ -1,11 +1,24 @@
 import { useState, type ReactElement, type ReactNode } from "react";
 import { msg, useGT, useMessages } from "gt-react";
-import { ChevronDown, RotateCcw, RotateCw, Trash2, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ChevronDown,
+  FlipHorizontal,
+  RotateCcw,
+  RotateCw,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import { Button } from "~/components/ui/button";
+import { Toggle, ToggleGroup } from "~/components/ui/toggle-group";
 import { cn } from "~/lib/utils";
-import type { DesignPart } from "./sampleCircuit";
+import { pinFacing } from "./sampleCircuit";
 import { symbolMeta } from "./symbolMeta";
+import type { CanvasDocumentPart, CanvasLabelSide } from "./canvasDocument";
 
 const KIND_LABEL = {
   Passive: msg("Passive"),
@@ -16,17 +29,34 @@ const KIND_LABEL = {
   Other: msg("Other"),
 } as const;
 
+const LABEL_SIDE_CONTROLS = [
+  { side: "above", icon: ArrowUp, label: msg("Labels above") },
+  { side: "below", icon: ArrowDown, label: msg("Labels below") },
+  { side: "left", icon: ArrowLeft, label: msg("Labels left") },
+  { side: "right", icon: ArrowRight, label: msg("Labels right") },
+] as const;
+
 function symbolName(symbol: string): string {
   const words = symbol.replaceAll("_", " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** The sheet's default side, so the control highlights the side the labels are already on. */
+function effectiveLabelSide(part: CanvasDocumentPart): CanvasLabelSide {
+  if (part.labelSide !== undefined) return part.labelSide;
+  const power = part.symbol.startsWith("ground_") || part.symbol.startsWith("vcc_");
+  const rail = power && (part.pins[0] === undefined || pinFacing(part, part.pins[0]) === "up");
+  return rail ? "below" : "above";
+}
+
 const formatMm = (mm: number) => mm.toFixed(2);
 
 export function CanvasInspector(props: {
-  part: DesignPart;
+  part: CanvasDocumentPart;
   onRotate: (by: 90 | -90) => void;
   onValueChange: (value: string) => void;
+  onToggleMirror: () => void;
+  onLabelSideChange: (side: CanvasLabelSide) => void;
   onDelete: () => void;
   onClose: () => void;
 }): ReactElement {
@@ -35,6 +65,8 @@ export function CanvasInspector(props: {
   const [collapsed, setCollapsed] = useState(false);
   const meta = symbolMeta(props.part.symbol);
   const rotation = props.part.rotation ?? 0;
+  const mirrored = props.part.mirrored === true;
+  const labelSide = effectiveLabelSide(props.part);
 
   return (
     <aside
@@ -112,6 +144,49 @@ export function CanvasInspector(props: {
                 {gt("{angle}°", { angle: rotation })}
               </span>
             </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground/70">{gt("Mirror")}</span>
+            <Toggle
+              variant="segmented"
+              size="xs"
+              pressed={mirrored}
+              onPressedChange={() => props.onToggleMirror()}
+              aria-label={gt("Mirror {ref}", { ref: props.part.ref })}
+            >
+              <FlipHorizontal />
+              <span>{mirrored ? gt("On") : gt("Off")}</span>
+            </Toggle>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="shrink-0 text-muted-foreground/70">{gt("Labels")}</span>
+            <ToggleGroup
+              aria-label={gt("Label side of {ref}", { ref: props.part.ref })}
+              variant="segmented"
+              size="xs"
+              value={[labelSide]}
+              onValueChange={(next) => {
+                const side = next[0];
+                if (side === "above" || side === "below" || side === "left" || side === "right") {
+                  props.onLabelSideChange(side);
+                }
+              }}
+            >
+              {LABEL_SIDE_CONTROLS.map((control) => {
+                const Icon = control.icon;
+                return (
+                  <Toggle
+                    key={control.side}
+                    value={control.side}
+                    aria-label={messages(control.label)}
+                  >
+                    <Icon />
+                  </Toggle>
+                );
+              })}
+            </ToggleGroup>
           </div>
 
           <Row label={gt("Position")}>

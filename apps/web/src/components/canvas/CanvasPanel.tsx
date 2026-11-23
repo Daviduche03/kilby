@@ -28,7 +28,21 @@ import {
   emptyCanvasDocument,
   redoCanvas,
   undoCanvas,
+  type CanvasAction,
+  type CanvasDocument,
+  type CanvasHistory,
 } from "./canvasDocument";
+import {
+  activateSheet,
+  activeDocument,
+  addSheet,
+  createSheets,
+  removeSheet,
+  renameSheet,
+  updateActiveDocument,
+  type CanvasSheet,
+  type CanvasSheets,
+} from "./sheets/canvasSheets";
 import { useCanvasPlayback } from "./useCanvasPlayback";
 import { useCanvasFeed } from "~/state/canvas";
 import { canvasFeedBends } from "~/state/canvasFeed";
@@ -70,6 +84,106 @@ const Canvas3dView = lazy(() =>
   import("./Canvas3dView").then((module) => ({ default: module.Canvas3dView })),
 );
 
+/** A design's sheets and one undo stack per sheet, so switching sheets keeps both. */
+interface CanvasWorkspace {
+  readonly sheets: CanvasSheets;
+  readonly histories: Record<string, CanvasHistory>;
+}
+
+function createWorkspace(): CanvasWorkspace {
+  const document = emptyCanvasDocument();
+  const sheets = createSheets(document);
+  return { sheets, histories: { [sheets.activeId]: createCanvasHistory(document) } };
+}
+
+/** The active sheet's history, rebuilt from its document if the two ever drift apart. */
+function activeHistory(workspace: CanvasWorkspace): CanvasHistory {
+  return (
+    workspace.histories[workspace.sheets.activeId] ??
+    createCanvasHistory(activeDocument(workspace.sheets))
+  );
+}
+
+/** Runs one edit against the active sheet's history and writes the result to that sheet. */
+function editActiveSheet(
+  workspace: CanvasWorkspace,
+  edit: (history: CanvasHistory) => CanvasHistory,
+): CanvasWorkspace {
+  const id = workspace.sheets.activeId;
+  const history = activeHistory(workspace);
+  const next = edit(history);
+  if (next === history) return workspace;
+  return {
+    sheets: updateActiveDocument(workspace.sheets, next.present),
+    histories: { ...workspace.histories, [id]: next },
+  };
+}
+
+/** A user edit: it lands in the undo stack, and a no-op leaves the workspace untouched. */
+function dispatchActiveSheet(workspace: CanvasWorkspace, action: CanvasAction): CanvasWorkspace {
+  return editActiveSheet(workspace, (history) => dispatchCanvas(history, action));
+}
+
+/**
+ * An agent operation: it changes the active sheet without adding undo steps the user never took.
+ * The reset a new feed generation starts with replaces the stack instead.
+ */
+function applyToActiveSheet(workspace: CanvasWorkspace, action: CanvasAction): CanvasWorkspace {
+  return editActiveSheet(workspace, (history) => {
+    const present = applyCanvasAction(history.present, action);
+    return present === history.present ? history : { ...history, present };
+  });
+}
+
+function resetActiveSheet(workspace: CanvasWorkspace, document: CanvasDocument): CanvasWorkspace {
+  return {
+    sheets: updateActiveDocument(workspace.sheets, document),
+    histories: {
+      ...workspace.histories,
+      [workspace.sheets.activeId]: createCanvasHistory(document),
+    },
+  };
+}
+
+function activateWorkspaceSheet(workspace: CanvasWorkspace, id: string): CanvasWorkspace {
+  const sheets = activateSheet(workspace.sheets, id);
+  if (sheets === workspace.sheets) return workspace;
+  if (workspace.histories[id] !== undefined) return { ...workspace, sheets };
+  return {
+    sheets,
+    histories: { ...workspace.histories, [id]: createCanvasHistory(activeDocument(sheets)) },
+  };
+}
+
+function addWorkspaceSheet(workspace: CanvasWorkspace, name: string): CanvasWorkspace {
+  const sheets = addSheet(workspace.sheets, name);
+  return {
+    sheets,
+    histories: {
+      ...workspace.histories,
+      [sheets.activeId]: createCanvasHistory(activeDocument(sheets)),
+    },
+  };
+}
+
+function removeWorkspaceSheet(workspace: CanvasWorkspace, id: string): CanvasWorkspace {
+  const sheets = removeSheet(workspace.sheets, id);
+  if (sheets === workspace.sheets) return workspace;
+  const histories = Object.fromEntries(
+    Object.entries(workspace.histories).filter(([key]) => key !== id),
+  );
+  return { sheets, histories };
+}
+
+function renameWorkspaceSheet(
+  workspace: CanvasWorkspace,
+  id: string,
+  name: string,
+): CanvasWorkspace {
+  const sheets = renameSheet(workspace.sheets, id, name);
+  return sheets === workspace.sheets ? workspace : { ...workspace, sheets };
+}
+
 export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRef }) {
   const gt = useGT();
   const messages = useMessages();
@@ -80,8 +194,10 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
   const selectedRef = selectedRefs.length === 1 ? selectedRefs[0]! : null;
   const [listOpen, setListOpen] = useState(true);
   const [sidebar, setSidebar] = useState<"parts" | "library">("parts");
-  const [history, setHistory] = useState(() => createCanvasHistory(emptyCanvasDocument()));
-  const { parts, wires } = history.present;
+  const [workspace, setWorkspace] = useState(createWorkspace);
+  const sheetList = workspace.sheets.sheets;
+  const activeSheetId = workspace.sheets.activeId;
+  const { parts, wires } = activeDocument(workspace.sheets);
   const selectedPart = parts.find((part) => part.ref === selectedRef) ?? null;
   const selectPart = (ref: string | null, additive = false) => {
     setSelectedRefs((current) => {
@@ -95,6 +211,13 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
   const [operatingPoint, setOperatingPoint] = useState<OperatingPoint | null>(null);
   const [running, setRunning] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(176);
+  // A document swap (another sheet, another agent drawing) drops what only described the old one.
+  const resetCanvasState = () => {
+    setSelectedRefs([]);
+    setSelectedWire(null);
+    setPendingPin(null);
+    setOperatingPoint(null);
+  };
   const circuitJson = buildCircuitJson(parts, wires);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const appearance = useRenderedAppearance();
@@ -107,18 +230,14 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
       { x: canvasToPx.x(bend.x), y: canvasToPx.y(bend.y) },
     ]),
   );
+  const dispatchAction = (action: CanvasAction) =>
+    setWorkspace((current) => dispatchActiveSheet(current, action));
   const { drawingParts, drawingWires } = useCanvasPlayback({
     feed: canvasFeed,
-    onApply: (action) =>
-      setHistory((current) => ({
-        ...current,
-        present: applyCanvasAction(current.present, action),
-      })),
+    onApply: (action) => setWorkspace((current) => applyToActiveSheet(current, action)),
     onReset: (document) => {
-      setHistory(createCanvasHistory(document));
-      setSelectedRefs([]);
-      setSelectedWire(null);
-      setPendingPin(null);
+      setWorkspace((current) => resetActiveSheet(current, document));
+      resetCanvasState();
     },
   });
 
@@ -178,7 +297,11 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "z") return;
       event.preventDefault();
-      setHistory((current) => (event.shiftKey ? redoCanvas(current) : undoCanvas(current)));
+      setWorkspace((current) =>
+        editActiveSheet(current, (history) =>
+          event.shiftKey ? redoCanvas(history) : undoCanvas(history),
+        ),
+      );
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -193,15 +316,15 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
 
   const deleteSelection = () => {
     if (selectedWire !== null) {
-      setHistory((current) => dispatchCanvas(current, { type: "deleteWire", index: selectedWire }));
+      dispatchAction({ type: "deleteWire", index: selectedWire });
       setSelectedWire(null);
       return;
     }
     if (selectedRefs.length > 0) {
       const refs = selectedRefs;
-      setHistory((current) =>
+      setWorkspace((current) =>
         refs.reduce(
-          (history, ref) => dispatchCanvas(history, { type: "deletePart", ref }),
+          (state, ref) => dispatchActiveSheet(state, { type: "deletePart", ref }),
           current,
         ),
       );
@@ -221,15 +344,15 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
       return;
     }
     const from = pendingPin;
-    setHistory((current) => dispatchCanvas(current, { type: "connect", from, to: key }));
+    dispatchAction({ type: "connect", from, to: key });
     setPendingPin(null);
   };
 
   const placeSymbol = (symbolName: string, atX = 0, atY = 0) => {
-    setHistory((current) => {
-      const taken = new Set(current.present.parts.map((part) => part.ref));
+    setWorkspace((current) => {
+      const taken = new Set(activeDocument(current.sheets).parts.map((part) => part.ref));
       const meta = symbolMeta(symbolName);
-      return dispatchCanvas(current, {
+      return dispatchActiveSheet(current, {
         type: "place",
         part: {
           ref: nextDesignator(symbolName, taken),
@@ -241,6 +364,28 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
         },
       });
     });
+  };
+
+  const showSheet = (id: string) => {
+    if (id === activeSheetId) return;
+    setWorkspace((current) => activateWorkspaceSheet(current, id));
+    resetCanvasState();
+  };
+
+  const addSheetAndShow = () => {
+    setWorkspace((current) => addWorkspaceSheet(current, ""));
+    resetCanvasState();
+  };
+
+  const removeSheetFromCanvas = (sheet: CanvasSheet) => {
+    if (sheet.id === activeSheetId) resetCanvasState();
+    setWorkspace((current) => removeWorkspaceSheet(current, sheet.id));
+  };
+
+  const renameSheetWithPrompt = (sheet: CanvasSheet) => {
+    const name = window.prompt(gt("Rename sheet"), sheet.name);
+    if (name === null) return;
+    setWorkspace((current) => renameWorkspaceSheet(current, sheet.id, name));
   };
 
   const zoomBy = (factor: number) => {
@@ -309,6 +454,59 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
               </button>
             );
           })}
+        </div>
+
+        <div
+          role="group"
+          aria-label={gt("Sheets")}
+          className="flex max-w-[45%] shrink-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {sheetList.map((sheet) => {
+            const active = sheet.id === activeSheetId;
+            return (
+              <div
+                key={sheet.id}
+                className={cn(
+                  "flex h-7 shrink-0 items-center rounded-(--control-radius) border transition-colors",
+                  active
+                    ? "border-border bg-accent/70"
+                    : "border-transparent text-muted-foreground hover:bg-accent/40",
+                )}
+              >
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={gt("Show sheet {name}", { name: sheet.name })}
+                  onClick={() => showSheet(sheet.id)}
+                  onDoubleClick={() => renameSheetWithPrompt(sheet)}
+                  className={cn(
+                    "h-7 max-w-28 cursor-pointer truncate rounded-(--control-radius) pr-1 pl-2 text-xs",
+                    active ? "text-foreground" : "hover:text-foreground",
+                  )}
+                >
+                  {sheet.name}
+                </button>
+                {sheetList.length > 1 ? (
+                  <button
+                    type="button"
+                    aria-label={gt("Remove sheet {name}", { name: sheet.name })}
+                    onClick={() => removeSheetFromCanvas(sheet)}
+                    className="grid h-7 w-5 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                  >
+                    ×
+                  </button>
+                ) : null}
+              </div>
+            );
+          })}
+          <button
+            type="button"
+            aria-label={gt("Add sheet")}
+            onClick={addSheetAndShow}
+            className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-accent/60 hover:text-foreground"
+          >
+            +
+          </button>
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5">
@@ -424,17 +622,11 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
                       onPinClick={handlePinClick}
                       onDropSymbol={placeSymbol}
                       onResizePart={(ref, sizeMm) =>
-                        setHistory((current) =>
-                          dispatchCanvas(current, { type: "resize", ref, sizeMm }),
-                        )
+                        dispatchAction({ type: "resize", ref, sizeMm })
                       }
                       drawingParts={drawingParts}
                       drawingWires={drawingWires}
-                      onMovePart={(ref, x, y) =>
-                        setHistory((current) =>
-                          dispatchCanvas(current, { type: "move", ref, x, y }),
-                        )
-                      }
+                      onMovePart={(ref, x, y) => dispatchAction({ type: "move", ref, x, y })}
                     />
                   </div>
                 ) : null}
@@ -502,20 +694,16 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
           {selectedPart ? (
             <CanvasInspector
               part={selectedPart}
-              onRotate={(by) =>
-                setHistory((current) =>
-                  dispatchCanvas(current, { type: "rotate", ref: selectedPart.ref, by }),
-                )
+              onRotate={(by) => dispatchAction({ type: "rotate", ref: selectedPart.ref, by })}
+              onToggleMirror={() => dispatchAction({ type: "mirror", ref: selectedPart.ref })}
+              onLabelSideChange={(side) =>
+                dispatchAction({ type: "setLabelSide", ref: selectedPart.ref, side })
               }
               onValueChange={(value) =>
-                setHistory((current) =>
-                  dispatchCanvas(current, { type: "setValue", ref: selectedPart.ref, value }),
-                )
+                dispatchAction({ type: "setValue", ref: selectedPart.ref, value })
               }
               onDelete={() => {
-                setHistory((current) =>
-                  dispatchCanvas(current, { type: "deletePart", ref: selectedPart.ref }),
-                );
+                dispatchAction({ type: "deletePart", ref: selectedPart.ref });
                 setSelectedRefs([]);
               }}
               onClose={() => setSelectedRefs([])}

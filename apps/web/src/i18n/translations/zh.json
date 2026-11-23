@@ -3172,7 +3172,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "位于打开此页面的计算机上"]
+      "c": [
+        " ",
+        "位于打开此页面的计算机上"
+      ]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3184,7 +3187,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· 运行它的任何人都会获得此访问权限"]
+      "c": [
+        " ",
+        "· 运行它的任何人都会获得此访问权限"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "请只批准你刚刚发起的登录。",
@@ -3267,6 +3273,10 @@
   "e0a1cc92bd08aa24": "Power",
   "848658c7fca34c78": "Connector",
   "78344b60f407928e": "其他",
+  "a25a942164288ffc": "Labels above",
+  "d9bd216647f0eaec": "Labels below",
+  "a4b02f5a2bfd3a98": "Labels left",
+  "e3c744922e1b83df": "Labels right",
   "49c728fc59303ecf": "Part inspector",
   "448140f4244da55e": "Expand inspector",
   "f694074d11299ffb": "Collapse inspector",
@@ -3278,6 +3288,12 @@
   "42381857145dc6f4": "90°",
   "92656d8155592e71": "Rotate {ref} clockwise 90 degrees",
   "8ed102ff687eedbc": "{angle}°",
+  "60df8d6b6f282d7c": "Mirror",
+  "42c8497edafcae96": "Mirror {ref}",
+  "82750bfcaef60d24": "On",
+  "90a258fff61fd77e": "关闭",
+  "c78c0974dbdb66c2": "标签",
+  "ea02c361a1cfe2a4": "Label side of {ref}",
   "43936a33c129f8e6": "Position",
   "ce7310256e3cd944": "x {x} mm",
   "390cbb2eefc5af7d": "y {y} mm",
@@ -3290,8 +3306,13 @@
   "357e720188ba7c30": "Waves",
   "655ace1b049d1c8e": "Checks",
   "8798955cddb2f975": "BOM",
+  "da029435be9815f7": "Rename sheet",
   "6287d0b765bce266": "Design views",
   "3b6c3a685a122542": "Toggle components",
+  "628799e25f2ae9fd": "工作表",
+  "6d4a69a909cfb856": "Show sheet {name}",
+  "fa3ac96228795587": "Remove sheet {name}",
+  "4b0407919a468e93": "Add sheet",
   "0615742a02af145e": "Fit to panel",
   "419719298a7acaea": "缩小",
   "8c32e9085e525c19": "放大",
@@ -6019,7 +6040,6 @@
   "8ab83a75cae667a2": "无法刷新此 issue",
   "78398e2d7d040498": "issue 标题",
   "7b4fa0f856528bb0": "编辑标题",
-  "c78c0974dbdb66c2": "标签",
   "ba8f9bd99a417bc9": "更改标签需要此跟踪器的分类权限。",
   "c2ed09c676ad0e9a": "受理人",
   "29104e67cd9cd72b": "更改受理人需要此跟踪器的分类权限。",
@@ -11184,7 +11204,6 @@
   "4a237f41ce592b7f": "保留此项目的工作树，直到你手动删除。",
   "00b8ffd8ea6e6a93": "此项目使用以下规则。",
   "72c279824d15a999": "使用各机器的工作树清理设置。",
-  "90a258fff61fd77e": "关闭",
   "b5702d0b64866b08": "自定义",
   "c009c901f3eefe78": "删除会话时删除工作树",
   "431c7cd6d50102b7": "删除活跃或已归档会话时，移除不再使用的工作树。保留有本地改动的工作树。",
@@ -12515,7 +12534,6 @@
   "04751aaf24771828": "无法调整此行或列的大小。",
   "86ab844572d44936": "请选择少于 200,000 个单元格再复制。",
   "6f7a040ff9765c38": "无法复制所选单元格。",
-  "628799e25f2ae9fd": "工作表",
   "60aa1b1bd2558b88": "{count}+ 页",
   "59dff62c096fda75": "预览仅限 1,000 页。",
   "16929a241a6bc9e3": "{total, plural, other {已移除代码，显示 {total} 行差异中的 {shown} 行}}",
