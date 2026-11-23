@@ -100,6 +100,14 @@ catalog:
   unified: 11.0.5
 
 overrides:
+  # tscircuit viewers pulled by the demo route need this newer utility; older
+  # copies resolved through other tscircuit packages lack exports they import.
+  "@tscircuit/circuit-json-util": "0.0.131"
+  # Keep the runtime, core, props and evaluator on one tested set; an older
+  # props copy next to newer core code misses exports core imports.
+  "@tscircuit/core": "0.0.2462"
+  "@tscircuit/props": "0.0.744"
+  "@tscircuit/eval": "0.0.1850"
   # Pin every patched package, including transitive dependencies, so lockfile-free
   # release installs cannot drift past the patch. Update these with patchedDependencies.
   react-native-image-viewing: 0.2.2
@@ -295,6 +303,16 @@ peerDependencyRules:
     - vite
   allowedVersions:
     vite: "*"
+    # tscircuit viewers/evals pin React 19.1 and older three/circuit-json peers;
+    # React 19.3 is API-compatible and the versions are tested together here.
+    "jscad-electronics>react": "*"
+    "jscad-electronics>react-dom": "*"
+    "jscad-electronics>three": "*"
+    "jscad-electronics>circuit-json": "*"
+    "jscad-electronics>@tscircuit/alphabet": "*"
+    "jscad-fiber>react": "*"
+    "jscad-fiber>react-dom": "*"
+    "use-mouse-matrix-transform>react": "*"
     # Our react-native-screens fork is a 5.x prerelease, which ">= 4.0.0" excludes.
     "@react-navigation/native-stack>react-native-screens": "*"
     # ws 7 (React Native dev tooling) only calls isValidUTF8, unchanged in v6.
@@ -345,3 +363,5 @@ minimumReleaseAgeExclude:
   - "@effect/sql-sqlite-do@4.1.5"
   - "@effect/vitest@4.1.5"
   - effect@4.1.5
+  - "@tscircuit/core@0.0.2462"
+  - "@tscircuit/eval@0.0.1850"

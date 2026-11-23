@@ -348,7 +348,9 @@
       "version": "0.4.0",
       "license": "Apache-2.0 AND OFL-1.1",
       "generatedNotices": [
-        { "licenseId": "Apache-2.0" },
+        {
+          "licenseId": "Apache-2.0"
+        },
         {
           "licenseId": "OFL-1.1",
           "copyrights": [
@@ -362,7 +364,9 @@
       "version": "0.4.0",
       "license": "Apache-2.0 AND OFL-1.1",
       "generatedNotices": [
-        { "licenseId": "Apache-2.0" },
+        {
+          "licenseId": "Apache-2.0"
+        },
         {
           "licenseId": "OFL-1.1",
           "copyrights": [
@@ -872,6 +876,196 @@
       "name": "iobuffer",
       "license": "MIT",
       "sourceUrl": "https://github.com/image-js/iobuffer"
+    },
+    {
+      "name": "schematic-symbols",
+      "version": "0.0.251",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/schematic-symbols",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/internal-dynamic-import",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/internal-dynamic-import",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/soup-util",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/soup-util",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "circuit-to-svg",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/circuit-to-svg",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "calculate-elbow",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/calculate-elbow",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "use-mouse-matrix-transform",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/use-mouse-matrix-transform",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "circuit-json-to-connectivity-map",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/circuit-json-to-connectivity-map",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/core",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/core",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "calculate-cell-boundaries",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/calculate-cell-boundaries",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/solver-utils",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/solver-utils",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "calculate-packing",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/calculate-packing",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "format-si-unit",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/format-si-unit",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "jscad-fiber",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/jscad-fiber",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "jscad-planner",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/jscad-planner",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "poppygl",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/poppygl",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/eval",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/eval",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/alphabet",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/alphabet",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/math-utils",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/math-utils",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "circuit-to-canvas",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/circuit-to-canvas",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "react-supergrid",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/react-supergrid",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/schematic-viewer",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/schematic-viewer",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
     }
   ]
 }

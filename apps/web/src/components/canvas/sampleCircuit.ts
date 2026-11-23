@@ -127,6 +127,7 @@ function routeNet(points: Array<{ x: number; y: number }>) {
 export function buildCircuitJson(
   parts: readonly DesignPart[] = DEFAULT_PARTS,
   wires: ReadonlyArray<readonly [string, string]> = [],
+  options: { readonly includeSampleNets?: boolean } = {},
 ): AnyCircuitElement[] {
   const elements: AnyCircuitElement[] = [];
 
@@ -145,7 +146,7 @@ export function buildCircuitJson(
       schematic_component_id: `sc_${part.ref}`,
       source_component_id: sourceComponent.source_component_id,
       center: { x: part.x, y: part.y },
-      size: part.symbol ? { width: 5, height: 5 } : { width: 15, height: 16 },
+      size: partBox(part),
       ...(part.symbol ? { symbol_name: part.symbol } : {}),
       is_box_with_pins: true,
       symbol_display_value: part.value,
@@ -214,46 +215,48 @@ export function buildCircuitJson(
     } satisfies SchematicTrace);
   });
 
-  for (const net of NETS) {
-    const sourceNet: SourceNet = {
-      type: "source_net",
-      source_net_id: net.id,
-      name: net.name,
-      member_source_group_ids: [],
-      ...("isPower" in net ? { is_power: true } : {}),
-      ...("isGround" in net ? { is_ground: true } : {}),
-    };
-    elements.push(sourceNet);
-  }
+  if (options.includeSampleNets !== false) {
+    for (const net of NETS) {
+      const sourceNet: SourceNet = {
+        type: "source_net",
+        source_net_id: net.id,
+        name: net.name,
+        member_source_group_ids: [],
+        ...("isPower" in net ? { is_power: true } : {}),
+        ...("isGround" in net ? { is_ground: true } : {}),
+      };
+      elements.push(sourceNet);
+    }
 
-  for (const net of NETS) {
-    const netId = net.id;
-    const points = parts.flatMap((part) =>
-      part.pins
-        .filter((pin) => PIN_NETS[`${part.ref}.${pin.name}`] === netId)
-        .map((pin) => pinPoint(part, pin)),
-    );
-    const edges = routeNet(points);
-    if (edges.length === 0) continue;
+    for (const net of NETS) {
+      const netId = net.id;
+      const points = parts.flatMap((part) =>
+        part.pins
+          .filter((pin) => PIN_NETS[`${part.ref}.${pin.name}`] === netId)
+          .map((pin) => pinPoint(part, pin)),
+      );
+      const edges = routeNet(points);
+      if (edges.length === 0) continue;
 
-    const sourceTrace: SourceTrace = {
-      type: "source_trace",
-      source_trace_id: `st_${netId}`,
-      connected_source_net_ids: [netId],
-      connected_source_port_ids: Object.entries(PIN_NETS)
-        .filter(([, net]) => net === netId)
-        .map(([pin]) => `sp_${pin.replace(".", "_")}`),
-    };
-    elements.push(sourceTrace);
+      const sourceTrace: SourceTrace = {
+        type: "source_trace",
+        source_trace_id: `st_${netId}`,
+        connected_source_net_ids: [netId],
+        connected_source_port_ids: Object.entries(PIN_NETS)
+          .filter(([, net]) => net === netId)
+          .map(([pin]) => `sp_${pin.replace(".", "_")}`),
+      };
+      elements.push(sourceTrace);
 
-    const schematicTrace: SchematicTrace = {
-      type: "schematic_trace",
-      schematic_trace_id: `sct_${netId}`,
-      source_trace_id: sourceTrace.source_trace_id,
-      junctions: [],
-      edges,
-    };
-    elements.push(schematicTrace);
+      const schematicTrace: SchematicTrace = {
+        type: "schematic_trace",
+        schematic_trace_id: `sct_${netId}`,
+        source_trace_id: sourceTrace.source_trace_id,
+        junctions: [],
+        edges,
+      };
+      elements.push(schematicTrace);
+    }
   }
 
   return elements;

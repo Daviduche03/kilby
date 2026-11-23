@@ -1,5 +1,6 @@
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- Vite config runs before any Effect runtime.
 import * as NodeFSP from "node:fs/promises";
+import * as NodeURL from "node:url";
 import * as NodeZlib from "node:zlib";
 
 import react from "@vitejs/plugin-react";
@@ -22,6 +23,7 @@ import { loadRepoEnv } from "../../scripts/lib/public-config";
 import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version";
 import { thirdPartyLicensesPlugin } from "../../scripts/lib/third-party-licenses";
 import { tailwindPlugins } from "./vite/tailwind";
+import { tscircuitViewerPlugin } from "./vite/tscircuitViewer";
 import { warmBundledDevPlugin } from "./vite/warmBundledDev";
 import { formatAppDisplayName, resolveWebAppStageLabel } from "./src/branding.logic";
 
@@ -111,6 +113,11 @@ const browserTestProject = {
   optimizeDeps: {
     include: [
       "vite-plus/test/browser",
+      "@tscircuit/eval",
+      "@tscircuit/core",
+      "@tscircuit/props",
+      "@tscircuit/schematic-viewer",
+      "@tscircuit/pcb-viewer",
       "@base-ui/react/autocomplete",
       "saxes",
       "@betteroffice/docx/editor",
@@ -334,6 +341,7 @@ export default defineConfig(({ command }) => {
       tanstackRouter({ autoCodeSplitting: true }),
       react({ compiler: true }),
       tailwindPlugins(bundledDev),
+      tscircuitViewerPlugin(),
       warmBundledDevPlugin(),
       bundledDev ? bundledDevStableNamesPlugin() : undefined,
     ],
@@ -341,6 +349,11 @@ export default defineConfig(({ command }) => {
       include: [
         "@clerk/clerk-js",
         "@clerk/react/internal",
+        "@tscircuit/eval",
+        "@tscircuit/core",
+        "@tscircuit/props",
+        "@tscircuit/schematic-viewer",
+        "@tscircuit/pcb-viewer",
         "@pierre/diffs",
         "@pierre/diffs/edit",
         "@pierre/diffs/react",
@@ -377,6 +390,17 @@ export default defineConfig(({ command }) => {
     resolve: {
       tsconfigPaths: true,
       dedupe: ["react", "react-dom"],
+      alias: {
+        "@tscircuit/eval": NodeURL.fileURLToPath(
+          new URL("./node_modules/@tscircuit/eval/dist/lib/index.js", import.meta.url),
+        ),
+        "@tscircuit/schematic-viewer": NodeURL.fileURLToPath(
+          new URL("./node_modules/@tscircuit/schematic-viewer/dist/index.js", import.meta.url),
+        ),
+        "@tscircuit/pcb-viewer": NodeURL.fileURLToPath(
+          new URL("./node_modules/@tscircuit/pcb-viewer/dist/index.js", import.meta.url),
+        ),
+      },
     },
     experimental: {
       bundledDev,

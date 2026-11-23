@@ -58,7 +58,6 @@ export interface ThreeWebGLRenderer {
   setClearColor(color: string | number, alpha?: number): void;
   render(scene: ThreeObject3D, camera: ThreePerspectiveCamera): void;
   dispose(): void;
-  forceContextLoss(): void;
 }
 
 export interface ThreeModule {

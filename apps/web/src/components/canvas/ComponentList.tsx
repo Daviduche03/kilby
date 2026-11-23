@@ -25,6 +25,7 @@ export function ComponentList(props: {
   parts: readonly DesignPart[];
   selectedRef: string | null;
   onSelect: (ref: string | null) => void;
+  emptyMessage?: string;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -93,7 +94,7 @@ export function ComponentList(props: {
         ))}
         {props.parts.length === 0 ? (
           <p className="px-1 py-2 text-2xs text-muted-foreground/60">
-            {gt("Drag a symbol from the Library to start a design.")}
+            {props.emptyMessage ?? gt("Drag a symbol from the Library to start a design.")}
           </p>
         ) : groups.length === 0 ? (
           <p className="px-1 py-2 text-2xs text-muted-foreground/60">{gt("No matching parts.")}</p>

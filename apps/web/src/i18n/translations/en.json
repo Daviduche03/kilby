@@ -3081,6 +3081,8 @@
   "1e358a7392662403": "Invalid terminal launch input",
   "78afe8f657a424b5": "This environment could not report usage.",
   "7e007018635dcd2b": "This connection cannot change threads or projects.",
+  "806bb29d869a0f84": "Circuit preview",
+  "3b50f848e56731dd": "Unknown error",
   "87e3e1be8d076ca6": "Could not reach this environment. Try again.",
   "74a8fc3d3e10acaf": "This sign-in link is incomplete",
   "820397d04d4ea2df": "Close this page and start the sign-in again from your agent.",
@@ -3168,10 +3170,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "on the computer that opened this page"
-      ]
+      "c": [" ", "on the computer that opened this page"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3183,10 +3182,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· whoever runs it gets this access"
-      ]
+      "c": [" ", "· whoever runs it gets this access"]
     }
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
@@ -3302,6 +3298,7 @@
   "357e720188ba7c30": "Waves",
   "655ace1b049d1c8e": "Checks",
   "8798955cddb2f975": "BOM",
+  "1b1d908fa4ff7c73": "Evaluating circuit…",
   "da029435be9815f7": "Rename sheet",
   "6287d0b765bce266": "Design views",
   "3b6c3a685a122542": "Toggle components",
@@ -3312,23 +3309,41 @@
   "0615742a02af145e": "Fit to panel",
   "419719298a7acaea": "Zoom out",
   "8c32e9085e525c19": "Zoom in",
-  "06f0607eef6818c5": "Running…",
-  "491b333b7da6db9b": "Run",
+  "183c6a17f27ccc43": "Running simulation",
+  "4fed76c4b8a148ed": "Run simulation",
   "9e47ccbf20316dd9": "Resize sidebar",
   "cae04f30b6872307": "Parts",
   "569571a2b12ca3fe": "Library",
+  "0025c86aba785c33": "Reading index.circuit.tsx…",
+  "f5210ef8323b6e97": "No circuit file yet.",
+  "ccc27cdbaaa049df": "Ask the agent to create index.circuit.tsx, or draw by hand.",
+  "7fe3f32e1cae5745": "{count} checks",
+  "2180465b7ebd39f7": "Circuit error",
+  "ebbe4ce1027698d7": "Open hand-drawn sketch",
+  "e3698d976fb01c0b": "Circuit layout",
+  "01f0faf99c056ded": "Draw by hand",
+  "9a7bfdb4f6496bc0": "Hand-drawn",
+  "5e7d1f97f8d6ca6c": "{count} parts",
+  "b6abcda4ae6c5b48": "Hand-drawn sketch",
+  "fdc3e923e75cb5d4": "Read-only · edit index.circuit.tsx",
+  "7ab26c9c65107743": "Not part of the rendered circuit",
+  "b935b1afe7a389b9": "Back to rendered",
   "0a921b7432074896": "Operating point",
   "9aaca5edef7d1362": "Hide results",
   "fe12664e52a2cb5f": "Nothing to simulate. Add a ground symbol and values.",
+  "31c4a242e70c84b9": "Warnings",
+  "bca472650c3d5080": "rendered from code",
   "f5a1e2e520ad8a56": "ERC",
   "0d0b7857d8c0d7fe": "DRC",
   "2854a74aba6ac541": "clean",
+  "491b333b7da6db9b": "Run",
   "eddae2c94b52ef49": "Ripple",
   "577ec82cdaab001d": "Eff",
   "464c08bc82f9b926": "Margins",
   "29820602fc507050": "sample design",
   "10c44bd492d2e760": "turn 7 · checkpointed",
-  "7f800207cd64cc8a": "Turn history",
+  "68f662bfb711e571": "The circuit did not render.",
+  "91d5cd879192367f": "{count} circuit errors",
   "4708574f19474150": "Resize {ref}",
   "2e61c85b56140fd1": "Pin {name} of {ref}",
   "9ea2b85f380f56cf": "Nothing on the sheet yet.",
@@ -3347,6 +3362,7 @@
   "58eea6177fc2d246": "run #12",
   "13060e88f60e9434": "run #11",
   "c570fbc2d4dfc0a2": "cursor 8.4 µs",
+  "3734c0b6a84d89fa": "The circuit viewer could not render this design.",
   "a8e6fee2f4b9e421": "Integrated circuits",
   "33f08b202a6fe222": "Passives",
   "d5270c902eb931c4": "Components",
@@ -3361,6 +3377,8 @@
   "3b60f265d58f15ae": "Showing {shown} of {total} · refine the search",
   "a56291ba6fbf0a9d": "No matching symbols.",
   "96ba8deff4e82166": "Drag a symbol onto the sheet.",
+  "6e5288f16b158a73": "Loading board…",
+  "7ceac2ed1314d953": "Loading schematic…",
   "1135638d60b862d8": "Electrical rules",
   "9da78427dab0a4a4": "0 errors · 1 warning",
   "6343859f007c50d0": "EN pin has no explicit pull-down; rely on internal 1.2 MΩ.",
