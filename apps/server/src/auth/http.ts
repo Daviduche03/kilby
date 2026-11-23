@@ -20,10 +20,10 @@ import {
   EnvironmentAuthenticatedAuth,
   EnvironmentAuthenticatedPrincipal,
   mcpClientScopes,
-} from "@t3tools/contracts";
-import type { AuthEnvironmentScope, DpopFailureReason } from "@t3tools/contracts";
-import { parseOAuthScope } from "@t3tools/shared/oauthScope";
-import { causeErrorTag } from "@t3tools/shared/observability";
+} from "@kilby/contracts";
+import type { AuthEnvironmentScope, DpopFailureReason } from "@kilby/contracts";
+import { parseOAuthScope } from "@kilby/shared/oauthScope";
+import { causeErrorTag } from "@kilby/shared/observability";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

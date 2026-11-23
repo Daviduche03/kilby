@@ -1,4 +1,4 @@
-import type { CanvasDocument, CanvasPart } from "@t3tools/contracts";
+import type { CanvasDocument, CanvasPart } from "@kilby/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { canvasDocumentToTscircuitTsx, circuitJsonToCanvasDocument } from "./circuitCodec.ts";

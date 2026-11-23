@@ -8,13 +8,12 @@ import {
   type ThreadId,
   type VcsCreateWorktreeInput,
   type VcsCreateWorktreeResult,
-  T3_PROJECT_FILE_NAME,
-} from "@t3tools/contracts";
-import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { flattenTemporaryWorktreeBranchName, isTemporaryWorktreeBranch } from "@t3tools/shared/git";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as KeyedLock from "@t3tools/shared/KeyedLock";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+} from "@kilby/contracts";
+import { resolveProjectSettings } from "@kilby/shared/projectSettings";
+import { flattenTemporaryWorktreeBranchName, isTemporaryWorktreeBranch } from "@kilby/shared/git";
+import * as HostProcess from "@kilby/shared/HostProcess";
+import * as KeyedLock from "@kilby/shared/KeyedLock";
+import { parseT3ProjectFile, readPreferredProjectFile } from "@kilby/shared/t3ProjectFile";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
@@ -177,7 +176,7 @@ export class TaskFolders extends Context.Service<
       readonly recreate: (checkout: TaskFolderCheckout) => Effect.Effect<void, E>;
     }) => Effect.Effect<void, TaskFolderError | E>;
   }
->()("t3/workspace/TaskFolders") {}
+>()("kilby/workspace/TaskFolders") {}
 
 const isTaskFolderError = Schema.is(TaskFolderError);
 
@@ -274,11 +273,17 @@ const make = Effect.gen(function* () {
     (cause: unknown): TaskFolderError =>
       new TaskFolderError({ operation, detail: `${prefix}: ${failureDetail(cause)}`, cause });
 
-  // A project that lays its own thread folder out says so in its `t3.json`.
+  // A project that lays its own thread folder out says so in its `kilby.json`.
   const worktreeLayout = (projectRoot: string) =>
-    fileSystem.readFileString(path.join(projectRoot, T3_PROJECT_FILE_NAME)).pipe(
-      Effect.map((contents) => parseT3ProjectFile(contents)?.worktreeLayout ?? null),
-      Effect.orElseSucceed(() => null),
+    readPreferredProjectFile((fileName) =>
+      fileSystem.readFileString(path.join(projectRoot, fileName)).pipe(
+        Effect.map((contents) => ({ contents })),
+        Effect.orElseSucceed(() => undefined),
+      ),
+    ).pipe(
+      Effect.map((source) =>
+        source === undefined ? null : (parseT3ProjectFile(source.contents)?.worktreeLayout ?? null),
+      ),
     );
   // One at a time per project: the commands share the project folder, and its workspace files.
   const layoutLocks = yield* KeyedLock.make<string>();

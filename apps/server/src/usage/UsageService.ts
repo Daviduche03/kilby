@@ -9,8 +9,8 @@ import {
   type UsageSummary,
   type UsageSummaryInput,
   UsageReadError,
-} from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+} from "@kilby/contracts";
+import * as HostProcess from "@kilby/shared/HostProcess";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -27,18 +27,18 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
-import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
-import { formatMalformedUsageWarning } from "@t3tools/shared/usageFormat";
+import { writeFileStringAtomically } from "@kilby/shared/atomicWrite";
+import { formatMalformedUsageWarning } from "@kilby/shared/usageFormat";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { BUILT_IN_USAGE_DRIVERS, type BuiltInUsageReadersEnv } from "../provider/builtInDrivers.ts";
-import type { ProviderDriver } from "@t3tools/provider-core/server/driver";
-import { mergeProviderInstanceEnvironment } from "@t3tools/provider-core/server/instanceEnvironment";
+import type { ProviderDriver } from "@kilby/provider-core/server/driver";
+import { mergeProviderInstanceEnvironment } from "@kilby/provider-core/server/instanceEnvironment";
 import type {
   ProviderUsageInstance,
   TranscriptUsageFormat,
   UsageRecord,
-} from "@t3tools/provider-core/server/usage";
+} from "@kilby/provider-core/server/usage";
 import { canonicalModelFilter, resolveModelAliases, UsageAggregator } from "./usageAggregation.ts";
 import {
   createOverrideRateTable,
@@ -53,6 +53,7 @@ import {
   readPhysicalSourceId,
   readTranscriptRecords,
 } from "./usageTranscriptReader.ts";
+import { readEnvSetting } from "../env.ts";
 import {
   decodeScanCache,
   dedupeWithinFile,
@@ -162,7 +163,7 @@ export class UsageService extends Context.Service<
     readonly readSummary: (input: UsageSummaryInput) => Effect.Effect<UsageSummary, UsageReadError>;
     readonly refreshRates: Effect.Effect<UsagePricing>;
   }
->()("t3/usage/UsageService") {}
+>()("kilby/usage/UsageService") {}
 
 export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
@@ -221,7 +222,7 @@ export const make = Effect.gen(function* () {
       Effect.provideService(Path.Path, path),
     );
   const hostIdPath = path.join(config.baseDir, "usage-host-id");
-  const explicitHostId = hostEnvironment["T3CODE_HOST_ID"]?.trim();
+  const explicitHostId = readEnvSetting("HOST_ID", hostEnvironment)?.trim();
   const hostId =
     explicitHostId ||
     (yield* fileSystem.readFileString(hostIdPath).pipe(

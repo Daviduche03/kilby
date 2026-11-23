@@ -1,12 +1,12 @@
-import type { OrchestrationV2TurnItem } from "@t3tools/contracts";
-import { HTML_RENDER_TOOL_NAME } from "@t3tools/shared/htmlRender";
-import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
-import { formatReadToolLabel, formatSearchToolLabel } from "@t3tools/shared/toolActivity";
+import type { OrchestrationV2TurnItem } from "@kilby/contracts";
+import { HTML_RENDER_TOOL_NAME } from "@kilby/shared/htmlRender";
+import { resolveT3McpToolId } from "@kilby/shared/t3McpToolPresentation";
+import { formatReadToolLabel, formatSearchToolLabel } from "@kilby/shared/toolActivity";
 import {
   MAX_TOOL_OUTPUT_IMAGES,
   readToolOutputImage,
   type ToolOutputImage,
-} from "@t3tools/shared/toolOutput";
+} from "@kilby/shared/toolOutput";
 
 export function openCodeToolOutput(
   output: string | undefined,

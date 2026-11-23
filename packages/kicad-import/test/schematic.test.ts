@@ -14,7 +14,7 @@ describe("parseKicadSch", () => {
       title: "KiCad import fixture",
       date: "2026-02-14",
       revision: "A",
-      comments: ["Hand-authored for @t3tools/kicad-import"],
+      comments: ["Hand-authored for @kilby/kicad-import"],
     });
   });
 

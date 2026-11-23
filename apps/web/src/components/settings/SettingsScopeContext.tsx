@@ -1,5 +1,10 @@
-import { type EnvironmentId, T3_PROJECT_FILE_NAME, type T3ProjectFile } from "@t3tools/contracts";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+import {
+  type EnvironmentId,
+  PROJECT_FILE_NAMES,
+  type ProjectFileName,
+  type T3ProjectFile,
+} from "@kilby/contracts";
+import { parseT3ProjectFile } from "@kilby/shared/t3ProjectFile";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useMessages } from "gt-react";
@@ -28,23 +33,39 @@ const memberProjectFilesAtom = Atom.family((membersKey: string) => {
   return Atom.make((get) => {
     const files = new Map<string, T3ProjectFile | null>();
     for (const [environmentId, workspaceRoot, physicalProjectKey] of members) {
-      const result = get(
-        getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME),
-      );
-      if (result.waiting) continue;
-      const data =
-        get(optimisticFileAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME))?.data ??
-        AsyncResult.getOrElse(result, () => null);
-      files.set(
-        physicalProjectKey,
-        data === null || data.exists === false || data.truncated
-          ? null
-          : parseT3ProjectFile(data.contents),
-      );
+      const projectFile = loadPreferredProjectFile((fileName) => {
+        const result = get(getProjectFileQueryAtom(environmentId, workspaceRoot, fileName));
+        const data =
+          get(optimisticFileAtom(environmentId, workspaceRoot, fileName))?.data ??
+          AsyncResult.getOrElse(result, () => null);
+        if (data === null || data.exists === false) {
+          return result.waiting ? { waiting: true } : undefined;
+        }
+        return { waiting: false, file: data.truncated ? null : parseT3ProjectFile(data.contents) };
+      });
+      if (projectFile.waiting) continue;
+      files.set(physicalProjectKey, projectFile.file ?? null);
     }
     return files;
   }).pipe(Atom.withLabel(`web-settings-member-project-files:${membersKey}`));
 });
+
+function loadPreferredProjectFile(
+  read: (
+    fileName: ProjectFileName,
+  ) =>
+    | { readonly waiting: true }
+    | { readonly waiting: false; readonly file: T3ProjectFile | null }
+    | undefined,
+): { readonly waiting: boolean; readonly file?: T3ProjectFile | null } {
+  for (const fileName of PROJECT_FILE_NAMES) {
+    const value = read(fileName);
+    if (value === undefined) continue;
+    if (value.waiting) return { waiting: true };
+    return { waiting: false, file: value.file };
+  }
+  return { waiting: false, file: null };
+}
 
 function useMemberProjectFiles(scope: ReturnType<typeof resolveSettingsScope>) {
   const members = scope.kind === "project" || scope.kind === "checkout" ? scope.members : [];

@@ -1,4 +1,4 @@
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as HostProcess from "@kilby/shared/HostProcess";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -6,6 +6,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import * as ProcessRunner from "../processRunner.ts";
+import { envConfig } from "../env.ts";
 
 interface ResolveServerEnvironmentLabelInput {
   readonly cwdBaseName: string;
@@ -194,7 +195,7 @@ const isWsl = Effect.fn("isWsl")(function* () {
 });
 
 // Names this environment instead of the machine, e.g. for staged demos and scenario captures.
-const labelOverride = Config.String("T3CODE_ENVIRONMENT_LABEL").pipe(
+const labelOverride = envConfig(Config.String, "ENVIRONMENT_LABEL").pipe(
   Config.option,
   Config.map(Option.flatMap((label) => Option.fromNullishOr(normalizeLabel(label)))),
 );

@@ -1,8 +1,8 @@
 import { getSvg, symbols } from "schematic-symbols";
 
 import type { DesignPart, PartRotation } from "./sampleCircuit";
-import { CANVAS_SYMBOL_SCALE } from "@t3tools/shared/canvasModel";
-import { boxPins, type CanvasSymbolPin } from "@t3tools/shared/canvasSymbols";
+import { CANVAS_SYMBOL_SCALE } from "@kilby/shared/canvasModel";
+import { boxPins, type CanvasSymbolPin } from "@kilby/shared/canvasSymbols";
 
 /** Where the sheet puts a part's labels, relative to its box. */
 export type CanvasLabelSide = "above" | "below" | "left" | "right";

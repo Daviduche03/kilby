@@ -30,7 +30,7 @@ import {
   t3SystemAppend,
   withDevices,
 } from "./run.ts";
-import { DeviceOperationError, LOCAL_DEVICE_HOST_ID } from "@t3tools/contracts";
+import { DeviceOperationError, LOCAL_DEVICE_HOST_ID } from "@kilby/contracts";
 
 const MAC = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const IPHONE = "BBBBBBBB-BBBB-4BBB-8BBB-BBBBBBBBBBBB";
@@ -216,14 +216,14 @@ it("prints agent-device's own help for a lone help command on a returned launche
       ?.trimEnd();
   // Commands from the paired runs. The simulator once answered the first with a placeholder.
   const launcher = "/home/user/.t3/userdata/device/bin/agent-device";
-  const target = `--platform ios --udid ${IPHONE} --config /home/user/.t3/userdata/device/hosts/303617b9730210ef3c86c52d.json --session t3-4c43aa31e607633b85e9ff2f`;
+  const target = `--platform ios --udid ${IPHONE} --config /home/user/.t3/userdata/device/hosts/303617b9730210ef3c86c52d.json --session kilby-4c43aa31e607633b85e9ff2f`;
   const asked = (command: string) => launcherHelp([launcher], command);
   assert.match(help("") ?? "", /^agent-device <command> \[args\] \[--json\]\n/);
   assert.equal(asked(`${launcher} help ${target}`), help(""));
   assert.equal(asked(`${launcher} record --help ${target}`), help("record"));
   assert.equal(asked(`${launcher} help open ${target}`), help("open"));
   assert.equal(asked(`${launcher} --help 2>&1`), help(""));
-  assert.equal(asked(`${launcher} help settings --session=t3-1`), help("settings"));
+  assert.equal(asked(`${launcher} help settings --session=kilby-1`), help("settings"));
   // A password reaches fill from stdin, so request_secret's file never enters argv.
   assert.equal(asked(`${launcher} fill --help ${target}`), help("fill"));
   assert.include(help("fill"), "fill <x y|@ref|selector> --text-stdin");

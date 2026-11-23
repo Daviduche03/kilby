@@ -10,7 +10,7 @@ Pairing delegates a set of scopes. Exchanging a bootstrap credential can narrow
 that grant but cannot widen it. The default grant includes access and relay
 management: `terminal:operate` is a shell as the server's user and
 `orchestration:operate` can start a full-access agent, and either can mint a
-session with every scope through `t3 auth session issue`, so withholding
+session with every scope through `kilby auth session issue`, so withholding
 management from the default would not be a boundary. A narrower client gets
 explicit scopes. Creating another pairing link requires both `access:write` and
 every scope being delegated. The
@@ -94,7 +94,7 @@ outside agent that needs a secret starts a thread and lets that agent ask.
 
 A full-access [peer link](../../apps/server/src/peer/PeerClientPairing.ts) may
 mint a one-time pairing for a client of the environment that holds it. Its
-agents already run as this machine's user and could run `t3 auth pairing create`,
+agents already run as this machine's user and could run `kilby auth pairing create`,
 so this adds no authority; a narrower link would gain some, so it is refused
 here, on the linked side, whatever the linking side sent. The pairing carries
 the client's scopes on the linking environment intersected with a normal

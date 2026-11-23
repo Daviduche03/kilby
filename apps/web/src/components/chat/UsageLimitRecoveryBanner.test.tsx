@@ -1,5 +1,5 @@
-import { RunId } from "@t3tools/contracts";
-import type { TimestampFormat } from "@t3tools/contracts/settings";
+import { RunId } from "@kilby/contracts";
+import type { TimestampFormat } from "@kilby/contracts/settings";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { usageLimitRecoveryBannerItem } from "./UsageLimitRecoveryBanner";

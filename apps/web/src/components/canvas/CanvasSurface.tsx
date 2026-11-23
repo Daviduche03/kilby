@@ -1,4 +1,4 @@
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId, ScopedThreadRef } from "@kilby/contracts";
 
 import { useEffect, useEffectEvent } from "react";
 

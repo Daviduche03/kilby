@@ -1,4 +1,5 @@
 import { enableCliCompileCache } from "./cliCompileCache.ts";
+import { readEnvSetting } from "./env.ts";
 
 // Packaged builds load this graph with require(esm): top-level await anywhere in it breaks them.
 // ACP agents spawn `acp-mcp-bridge` per session and `acp-mcp-call` per tool call, so those fast
@@ -33,7 +34,7 @@ export async function runCliCommand() {
   } else if (command === "__cursor-sdk-worker") {
     const [NodeServices, { runCursorSdkWorker }] = await Promise.all([
       import("@effect/platform-node/NodeServices"),
-      import("@t3tools/provider-cursor/server/worker"),
+      import("@kilby/provider-cursor/server/worker"),
     ]);
     await runCursorSdkWorker(NodeServices.layer);
   } else {
@@ -43,7 +44,7 @@ export async function runCliCommand() {
     attachConsoleStdin();
     const importStart = performance.now();
     const { runCli } = await import("./binCli.ts");
-    if (process.env.T3CODE_STARTUP_PROFILE_DIR) {
+    if (readEnvSetting("STARTUP_PROFILE_DIR")) {
       performance.measure("server.import.binCli", { start: importStart });
     }
     runCli();

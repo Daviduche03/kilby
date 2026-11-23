@@ -1,4 +1,4 @@
-import type { CanvasDocument, CanvasOperation, CanvasStreamEvent } from "@t3tools/contracts";
+import type { CanvasDocument, CanvasOperation, CanvasStreamEvent } from "@kilby/contracts";
 
 /**
  * A subscription's snapshot plus every operation since it. The panel resets to `base` and replays

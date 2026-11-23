@@ -1,12 +1,12 @@
 <p align="center">
   <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
+    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="Kilby logo" />
   </a>
 </p>
 
-<h1 align="center">T3 Code</h1>
+<h1 align="center">Kilby</h1>
 
-<p align="center">The open-source control plane for coding agents.</p>
+<p align="center">An agent that designs circuits and runs the simulation.</p>
 
 <p align="center">
   <a href="https://t3.codes/download"><strong>Download</strong></a> ·
@@ -53,7 +53,7 @@ It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kir
 
 ### Command line
 
-This installs the `t3` command. Run `t3` to start the server and open the web app.
+This installs the `kilby` command. Run `kilby` to start the server and open the web app.
 
 ```bash
 curl -fsSL https://t3.codes/install.sh | sh
@@ -65,7 +65,7 @@ On Windows, in PowerShell:
 irm https://t3.codes/install.ps1 | iex
 ```
 
-To try it once without an install, run `npx t3@latest`.
+To try it once without an install, run `npx kilby@latest`.
 
 ### Phone
 

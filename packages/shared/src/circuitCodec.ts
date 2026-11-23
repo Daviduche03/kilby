@@ -4,7 +4,7 @@ import type {
   CanvasPart,
   CanvasPin,
   CanvasRotation,
-} from "@t3tools/contracts";
+} from "@kilby/contracts";
 import { partBoundsMm, pinOffset, pinPoint } from "./canvasGeometry.ts";
 import { CANVAS_SYMBOL_SCALE } from "./canvasModel.ts";
 import { isKnownSymbol, symbolMeta, symbolPins, type CanvasSymbolPin } from "./canvasSymbols.ts";

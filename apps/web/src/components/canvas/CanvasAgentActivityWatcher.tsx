@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@kilby/contracts";
 
 import { useRightPanelStore } from "../../rightPanelStore";
 import { useCanvasActivity } from "../../state/canvas";

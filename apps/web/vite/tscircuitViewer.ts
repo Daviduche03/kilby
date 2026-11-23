@@ -2,7 +2,7 @@
 /**
  * Copies the circuit viewer into the web public folder on dev and build:
  * `@tscircuit/runframe`'s standalone build, manifold-3d, and a manifest that lets
- * a later run skip the work. `pnpm --filter @t3tools/web sync:tscircuit-viewer`
+ * a later run skip the work. `pnpm --filter @kilby/web sync:tscircuit-viewer`
  * runs it by hand; the three generated files are gitignored.
  */
 import * as NodeFS from "node:fs";

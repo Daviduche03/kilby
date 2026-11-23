@@ -1,4 +1,4 @@
-import type { CanvasPart, CanvasPin, CanvasRotation } from "@t3tools/contracts";
+import type { CanvasPart, CanvasPin, CanvasRotation } from "@kilby/contracts";
 import { getSvg, symbols } from "schematic-symbols";
 
 import { CANVAS_DEFAULT_BOX_MM, CANVAS_SYMBOL_SCALE } from "./canvasModel.ts";

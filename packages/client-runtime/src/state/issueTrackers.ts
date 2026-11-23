@@ -6,7 +6,7 @@ import {
   type IssueTrackerConnectionList,
   type IssueTrackerKind,
   type IssueTrackerProjectBinding,
-} from "@t3tools/contracts";
+} from "@kilby/contracts";
 import * as Effect from "effect/Effect";
 import { Atom } from "effect/reactivity";
 import { mFallback, msg } from "gt-i18n";

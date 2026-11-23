@@ -8,7 +8,7 @@
     (title "KiCad import fixture")
     (date "2026-02-14")
     (rev "A")
-    (comment 1 "Hand-authored for @t3tools/kicad-import")
+    (comment 1 "Hand-authored for @kilby/kicad-import")
   )
   (lib_symbols
     (symbol "Device:R"
