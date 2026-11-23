@@ -155,6 +155,34 @@
       "types": "./src/htmlRender.ts",
       "import": "./src/htmlRender.ts"
     },
+    "./canvasRender": {
+      "types": "./src/canvasRender.ts",
+      "import": "./src/canvasRender.ts"
+    },
+    "./canvasSchematic": {
+      "types": "./src/canvasSchematic.ts",
+      "import": "./src/canvasSchematic.ts"
+    },
+    "./canvasLayout": {
+      "types": "./src/canvasLayout.ts",
+      "import": "./src/canvasLayout.ts"
+    },
+    "./canvasGeometry": {
+      "types": "./src/canvasGeometry.ts",
+      "import": "./src/canvasGeometry.ts"
+    },
+    "./canvasModel": {
+      "types": "./src/canvasModel.ts",
+      "import": "./src/canvasModel.ts"
+    },
+    "./canvasRouting": {
+      "types": "./src/canvasRouting.ts",
+      "import": "./src/canvasRouting.ts"
+    },
+    "./canvasSymbols": {
+      "types": "./src/canvasSymbols.ts",
+      "import": "./src/canvasSymbols.ts"
+    },
     "./favicon": {
       "types": "./src/favicon.ts",
       "import": "./src/favicon.ts"
@@ -669,6 +697,7 @@
     "remark-math": "6.0.0",
     "remark-parse": "catalog:",
     "remark-rehype": "catalog:",
+    "schematic-symbols": "^0.0.251",
     "unified": "catalog:",
     "yaml": "catalog:"
   },

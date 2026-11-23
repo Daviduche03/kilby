@@ -1621,6 +1621,7 @@ export function PullRequestsPage() {
             onCopyFilePath={() => undefined}
             onAddBrowser={() => undefined}
             onAddBrowserInProfile={() => undefined}
+            onAddCanvas={() => undefined}
             onAddTerminal={() => undefined}
             onAddDiff={() => undefined}
             onAddFiles={() => undefined}
@@ -1628,6 +1629,7 @@ export function PullRequestsPage() {
             onAddPullRequests={() => undefined}
             onAddDevice={() => undefined}
             browserAvailable={false}
+            canvasAvailable={false}
             terminalAvailable={false}
             diffAvailable={false}
             filesAvailable={false}

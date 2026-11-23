@@ -1,0 +1,217 @@
+import "~/index.css";
+
+import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import { render } from "../../../test/render";
+import { symbolPins } from "./sampleCircuit";
+
+const canvasStream = vi.hoisted(() => ({
+  feed: null as import("~/state/canvasFeed").CanvasFeed | null,
+}));
+vi.mock("~/state/canvas", () => ({
+  useCanvasFeed: () => canvasStream.feed,
+}));
+
+import { CanvasPanel } from "./CanvasPanel";
+
+const threadRef = {
+  environmentId: EnvironmentId.make("environment:canvas-test"),
+  threadId: ThreadId.make("thread:canvas-test"),
+};
+
+const parts = [
+  {
+    ref: "R1",
+    value: "10 kΩ",
+    symbol: "resistor_right",
+    x: -12.7,
+    y: 0,
+    pins: [
+      { name: "1", number: 1, x: -0.47, y: 0.04, facing: "left" as const },
+      { name: "2", number: 2, x: 0.47, y: 0.04, facing: "right" as const },
+    ],
+  },
+  {
+    ref: "C1",
+    value: "100 nF",
+    symbol: "capacitor_up",
+    x: 12.7,
+    y: 0,
+    pins: [
+      { name: "1", number: 1, x: 0, y: -0.5, facing: "down" as const },
+      { name: "2", number: 2, x: 0, y: 0.5, facing: "up" as const },
+    ],
+  },
+];
+
+const snapshot: import("~/state/canvasFeed").CanvasFeed = {
+  generation: 1,
+  base: { revision: 0, parts: [], wires: [] },
+  operations: [],
+};
+
+const operations: import("~/state/canvasFeed").CanvasFeed = {
+  generation: 1,
+  base: { revision: 0, parts: [], wires: [] },
+  operations: [
+    { type: "add", part: parts[0]! },
+    { type: "add", part: parts[1]! },
+    { type: "connect", from: "R1.2", to: "C1.1" },
+  ],
+};
+
+const setup = () => {
+  canvasStream.feed = null;
+};
+
+const agentParts = [
+  {
+    ref: "BT1",
+    value: "9 V",
+    symbol: "battery_vert",
+    x: -27.94,
+    y: 0,
+    pins: [
+      { name: "1", number: 1, x: 0, y: -1.5, facing: "up" as const },
+      { name: "2", number: 2, x: 0, y: 1.5, facing: "down" as const },
+    ],
+  },
+  {
+    ref: "R1",
+    value: "330 Ω",
+    symbol: "resistor_right",
+    x: 0,
+    y: 20.32,
+    pins: [
+      { name: "1", number: 1, x: -0.47, y: 0.04, facing: "left" as const },
+      { name: "2", number: 2, x: 0.47, y: 0.04, facing: "right" as const },
+    ],
+  },
+  {
+    ref: "D1",
+    value: "red",
+    symbol: "led_down",
+    x: 27.94,
+    y: 0,
+    pins: [
+      { name: "1", number: 1, x: 0, y: -1, facing: "up" as const },
+      { name: "2", number: 2, x: 0, y: 1, facing: "down" as const },
+    ],
+  },
+];
+
+describe("CanvasPanel agent playback", () => {
+  it("draws a shared VCC net as one bus with taps, not pairwise runs to the power pin", async () => {
+    setup();
+    const symbols = [
+      ["BT1", "battery_vert", -40, 0],
+      ["R1", "resistor_down", -20, 18],
+      ["R2", "resistor_down", 0, 18],
+      ["R3", "resistor_down", 20, 18],
+      ["R4", "resistor_down", 40, 18],
+      ["VCC", "vcc_down", 0, 40],
+    ] as const;
+    const parts = symbols.map(([ref, symbol, x, y]) => ({
+      ref,
+      symbol,
+      value: "",
+      x,
+      y,
+      pins: symbolPins(symbol),
+    }));
+    canvasStream.feed = {
+      generation: 1,
+      base: {
+        revision: 1,
+        parts,
+        wires: [
+          { from: "BT1.1", to: "VCC.1" },
+          { from: "R1.1", to: "VCC.1" },
+          { from: "R2.1", to: "VCC.1" },
+          { from: "R3.1", to: "VCC.1" },
+          { from: "R4.1", to: "VCC.1" },
+        ],
+      },
+      operations: [],
+    };
+    await using screen = await render(<CanvasPanel visible threadRef={threadRef} />);
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector('[data-part="VCC"]')).toBeTruthy();
+    });
+    const bus = screen.container.querySelectorAll("line.canvas-power-bus");
+    expect(bus.length).toBeGreaterThan(1);
+    expect(new Set([...bus].map((line) => line.getAttribute("y1"))).size).toBe(1);
+    expect(new Set([...bus].map((line) => line.getAttribute("y2"))).size).toBe(1);
+  });
+
+  it("opens fitted to a design that the agent already drew", async () => {
+    setup();
+    canvasStream.feed = {
+      generation: 1,
+      base: {
+        revision: 2,
+        parts: agentParts,
+        wires: [
+          { from: "BT1.1", to: "R1.1" },
+          { from: "R1.2", to: "D1.1" },
+          { from: "D1.2", to: "BT1.2" },
+        ],
+      },
+      operations: [],
+    };
+    await using screen = await render(<CanvasPanel visible threadRef={threadRef} />);
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector('[data-part="R1"]')).toBeTruthy();
+    });
+    await vi.waitFor(() => {
+      const part = screen.container.querySelector('[data-part="R1"]')!.getBoundingClientRect();
+      const stage = screen.container.querySelector("[data-canvas-stage]")!.getBoundingClientRect();
+      expect(part.width).toBeGreaterThan(0);
+      expect(part.left).toBeGreaterThan(stage.left);
+      expect(part.right).toBeLessThan(stage.right);
+      expect(part.top).toBeGreaterThan(stage.top);
+      expect(part.bottom).toBeLessThan(stage.bottom);
+    });
+  });
+
+  it("draws a snapshot in when the panel opens mid-design", async () => {
+    setup();
+    canvasStream.feed = {
+      generation: 1,
+      base: { revision: 2, parts, wires: [{ from: "R1.2", to: "C1.1" }] },
+      operations: [],
+    };
+    await using screen = await render(<CanvasPanel visible threadRef={threadRef} />);
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector('[data-part="R1"] .canvas-part-draw')).toBeTruthy();
+    });
+    expect(screen.container.querySelector("line.canvas-wire-draw")).toBeTruthy();
+  });
+
+  it("draws parts and wires as their operations play, in order", async () => {
+    setup();
+    await using screen = await render(<CanvasPanel visible threadRef={threadRef} />);
+    await screen.rerender(<CanvasPanel visible threadRef={threadRef} />);
+
+    canvasStream.feed = snapshot;
+    await screen.rerender(<CanvasPanel visible threadRef={threadRef} />);
+    canvasStream.feed = operations;
+    await screen.rerender(<CanvasPanel visible threadRef={threadRef} />);
+
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector('[data-part="R1"]')).toBeTruthy();
+    });
+    expect(screen.container.querySelector('[data-part="R1"] .canvas-part-draw')).toBeTruthy();
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector('[data-part="C1"]')).toBeTruthy();
+    });
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector("line.canvas-wire-draw")).toBeTruthy();
+    });
+
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector("line.canvas-wire-draw")).toBeNull();
+    });
+  });
+});
