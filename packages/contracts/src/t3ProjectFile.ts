@@ -5,7 +5,14 @@ import { ThreadEnvMode, WorktreeSubmodules } from "./environment.ts";
 import { ProjectScriptIcon } from "./project.ts";
 import type { ProjectScopedServerSettingKey, ServerSettings } from "./settings.ts";
 
+export const KILBY_PROJECT_FILE_NAME = "kilby.json";
+
+/** Read for repositories written before the rename; new projects use kilby.json. */
 export const T3_PROJECT_FILE_NAME = "t3.json";
+
+/** In preference order: a repository's kilby.json wins over a legacy t3.json. */
+export const PROJECT_FILE_NAMES = [KILBY_PROJECT_FILE_NAME, T3_PROJECT_FILE_NAME] as const;
+export type ProjectFileName = (typeof PROJECT_FILE_NAMES)[number];
 
 export const T3_PROJECT_FILE_SCHEMA_URL = "https://t3.codes/schema/t3.json";
 
@@ -149,13 +156,13 @@ export const T3ProjectFile = Schema.Struct({
       .check(Schema.isMaxLength(T3_PROJECT_FILE_MAX_SCRIPTS)),
   ),
 }).annotate({
-  title: "T3 project file",
+  title: "Kilby project file",
   description:
-    "Checked-in project configuration for T3 Code (t3.json at the repository root). See https://t3.codes for documentation.",
+    "Checked-in project configuration for Kilby (kilby.json at the repository root; t3.json is still read). See https://t3.codes for documentation.",
 });
 export type T3ProjectFile = typeof T3ProjectFile.Type;
 
-/** Keys must be nullable in ServerSettings so both environment and project overrides can inherit t3.json. */
+/** Keys must be nullable in ServerSettings so both environment and project overrides can inherit kilby.json. */
 export const PROJECT_FILE_BACKED_SETTINGS = {
   defaultThreadEnvMode: { field: "defaultThreadEnvMode", builtIn: "local" },
   worktreeSubmodules: { field: "worktreeSubmodules", builtIn: "recursive" },

@@ -3,12 +3,12 @@ import {
   issueTrackerBindingScopes,
   type IssueRef,
   type IssueTrackerConnectionList,
-} from "@t3tools/contracts";
+} from "@kilby/contracts";
 import {
   LINEAR_HOST,
   LINEAR_KIND,
   parseLinearIssueUrl,
-} from "@t3tools/issue-tracker-linear/shared/issueUrl";
+} from "@kilby/issue-tracker-linear/shared/issueUrl";
 
 import { sourceControlClients } from "./sourceControlClients.ts";
 import type { EnvironmentProject } from "./state/shell.ts";

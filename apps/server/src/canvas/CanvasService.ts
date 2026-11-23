@@ -7,7 +7,7 @@ import type {
   CanvasRotation,
   CanvasStreamEvent,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@kilby/contracts";
 import {
   CANVAS_DEFAULT_BOX_MM,
   CANVAS_MAX_PARTS,
@@ -19,14 +19,14 @@ import {
   clampCanvasX,
   clampCanvasY,
   separateCanvasParts,
-} from "@t3tools/shared/canvasModel";
+} from "@kilby/shared/canvasModel";
 import {
   boxPins,
   isKnownSymbol,
   nextDesignator,
   symbolMeta,
   symbolPins,
-} from "@t3tools/shared/canvasSymbols";
+} from "@kilby/shared/canvasSymbols";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -132,7 +132,7 @@ export class CanvasService extends Context.Service<
     /** Repairs a design drawn before placement cleanup existed; a no-op when it is already clean. */
     readonly normalize: (threadId: ThreadId) => Effect.Effect<CanvasDocument>;
   }
->()("t3/canvas/CanvasService") {}
+>()("kilby/canvas/CanvasService") {}
 
 const make = Effect.gen(function* CanvasServiceMake() {
   const documents = yield* SynchronizedRef.make<ReadonlyMap<ThreadId, CanvasDocument>>(new Map());

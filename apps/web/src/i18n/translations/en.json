@@ -412,13 +412,13 @@
   "9cf0001d0c442fe2": "T3 Connect could not reach {host}'s tunnel",
   "e7d37a933a7e89f5": "T3 Code on {host} did not accept this device",
   "b7e1fa98dd44a903": "T3 Code on {host} did not answer",
-  "5d11910833c27d35": "On {host}, check Settings > Sharing & access or run `t3 connect status`.",
+  "17ec0501901e8bfb": "On {host}, check Settings > Sharing & access or run `kilby connect status`.",
   "b73e30d8d9cf80ae": "Connect this device to the internet. T3 Code reconnects on its own.",
   "c8a0daf6db0928f3": "Wait a moment. T3 Code retries on its own.",
   "25bb53e6f08b6ce6": "If it keeps waiting, reload or restart T3 Code on this device.",
   "570aaeb32dc600a7": "On a device already connected to {host}, open Settings > Sharing & access and approve the device showing {code}.",
   "08a2d57d02f30799": "On a device already connected to {host}, open Settings > Sharing & access and approve this device.",
-  "9cc57bb41f513f35": "Or run `t3 auth connect-device approve {code}` on {host}.",
+  "f44cda01bbea6690": "Or run `kilby auth connect-device approve {code}` on {host}.",
   "6c043146ff104471": "Update T3 Code on {host}.",
   "3c35e0980e06bfa6": "Turn on automatic date and time on this device and on {host}, then retry.",
   "0f441d0e53f2e965": "Check that this device is signed in to the same T3 Connect account as the host.",
@@ -737,12 +737,12 @@
   "339ffa49ff8e4a68": "Environment {environmentId} is offline.",
   "2574eee97a9f01eb": "Environment {environmentId} is blocked.",
   "95efbae93de841bb": "Environment {environmentId} is not connected.",
-  "7a5c2dc712b4b896": "Could not confirm that the server resumed on t3@{version}. Reconnect to check the update outcome.",
-  "dc81fbf58295c211": "The t3@{version} update ended before the server accepted the restart.",
+  "b0285a4b1d91ee21": "Could not confirm that the server resumed on kilby@{version}. Reconnect to check the update outcome.",
+  "4f84d3d451121b40": "The kilby@{version} update ended before the server accepted the restart.",
   "9c46ed057279682d": "The desktop app resumed without installing the prepared update.",
-  "43bddded3b3e2fff": "The t3@{version} update committed.",
-  "b50da99bbfd59a6d": "The t3@{version} update rolled-back.",
-  "31dc4da5813e0846": "The t3@{version} update failed.",
+  "cae5c3a8df27c422": "The kilby@{version} update committed.",
+  "70aae8e526cb5b25": "The kilby@{version} update rolled-back.",
+  "1e35c08b9c1bd6ee": "The kilby@{version} update failed.",
   "b060872e18e91755": "Server update failed.",
   "77231250643f4943": "This {build, select, nightly {Nightly} other {Stable}} build can't update from the {saved, select, nightly {Nightly} other {Stable}} track on its own. Switch the update track back to {build, select, nightly {Nightly} other {Stable}}, or use Review beside Update track to retry the switch to {saved, select, nightly {Nightly} other {Stable}}.",
   "43ed503038717b90": "Server update failed:",
@@ -2201,19 +2201,19 @@
   "bc8ab792af1d656f": "Run on your computer:",
   "0ba14e4e920cfa00": "Or download the desktop app",
   "0e79b7a6508a6286": "Then",
-  "363b9991fa23d36b": [
+  "a4954124c61b252a": [
     "Skip the install if you already have ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "kilby"
     },
     ". If",
     " ",
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "kilby"
     },
     " is not found after installing, add the folder the installer names to your PATH."
   ],
@@ -2444,7 +2444,7 @@
   "14c6474d167e703d": "{serverLabel} update failed",
   "42276d8ce4986860": "{serverLabel} updated",
   "6dc325bc8a355b3c": "Desktop app relaunched on {version}.",
-  "9bbe83d7e15acf08": "Reconnected on t3@{version}.",
+  "3869f9a3c7bc1ef0": "Reconnected on kilby@{version}.",
   "530f8d6d56cedc3b": "Clipboard API is unavailable while copying update command.",
   "d8e50e9835a12e8d": "Failed to copy update command to the clipboard.",
   "9b947c837e3756c0": "Clipboard API is unavailable while copying relaunch command.",
@@ -2453,8 +2453,8 @@
   "b25472ef70df9b5d": "Update all",
   "febf4ec3cdcdf372": "Update command copied",
   "bee440d0da53841c": "Relaunch command copied",
-  "9e17a8beb64d6130": "Run `{command}` on {serverLabel}, then restart t3 with your usual options.",
-  "218253b96de09d5d": "Stop t3 on {serverLabel}, then relaunch with `{command}` using the same subcommand and options. This does not update an installed t3 command.",
+  "8037f53a94773559": "Run `{command}` on {serverLabel}, then restart kilby with your usual options.",
+  "a98330e8ea551d92": "Stop kilby on {serverLabel}, then relaunch with `{command}` using the same subcommand and options. This does not update an installed kilby command.",
   "3cb4fcae1546e2eb": "Could not copy update command",
   "c10262062b7f9a5e": "Update the T3 Code desktop app that runs the {serverLabel}? It will close and relaunch on that machine.",
   "a1581c125ff5ba06": "Copy update command",
@@ -3049,8 +3049,8 @@
   "62450481c00d2ef3": "The draft's environment is unavailable for transcript cleanup.",
   "c64cb58d9cecbcd2": "Transcript cleanup failed",
   "0674544195fcdc39": "The original transcript was added.",
-  "296496693cdac0db": "The t3 command is unavailable.",
-  "efbcef7bc9bbda01": "Failed to load the t3 command state.",
+  "8880c031f7c9dfb8": "The kilby command is unavailable.",
+  "d3ecb1ecff332204": "Failed to load the kilby command state.",
   "1bf6910332426e62": "Desktop network access is unavailable.",
   "453d2f1825d6e763": "Failed to load desktop server exposure state.",
   "2f388f3d76869c03": "Failed to load advertised desktop endpoints.",
@@ -3170,7 +3170,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "on the computer that opened this page"]
+      "c": [
+        " ",
+        "on the computer that opened this page"
+      ]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3182,18 +3185,21 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· whoever runs it gets this access"]
+      "c": [
+        " ",
+        "· whoever runs it gets this access"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
   "e9f4b93c4ec30453": "Sign-in code",
-  "33194f3e1b80f838": [
+  "cf030805898f7365": [
     "Get one from Use T3 Code in another app (MCP), Settings → Sharing & access, or",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "kilby auth pairing create"
     },
     " on this machine."
   ],
@@ -5280,7 +5286,7 @@
   "c246e33dafd359cc": "Add",
   "b0c1beb79a87d97b": "Authorization request",
   "0311d7ed2b7eb2f6": "This connect link is incomplete",
-  "09e69d04f7e588eb": "The link is missing its authorization request. Re-run `t3 connect` in your terminal and open the freshly printed URL.",
+  "80a0d201813ad517": "The link is missing its authorization request. Re-run `kilby connect` in your terminal and open the freshly printed URL.",
   "55ee748307f0cd6a": "Browser authorization",
   "1ccae6b48df9cf15": "Connecting your terminal",
   "b3e7da67bc047933": "Redirecting to authorize T3 Connect for your CLI…",
@@ -6415,7 +6421,7 @@
     "in this terminal."
   ],
   "9d9b9624c7bd95df": "Other folders",
-  "1eb8f3d4695033fb": [
+  "1e19651974333119": [
     "Added to ",
     {
       "i": 1,
@@ -6427,16 +6433,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "kilby"
     },
     "."
   ],
-  "ad72bb102aa39c31": [
+  "636f62f09d4bcc14": [
     "Use ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "kilby"
     },
     " from any terminal. Adds one line to",
     " ",
@@ -7565,7 +7571,7 @@
   "8a333daf9b7fd03f": "Connect to {environment}",
   "7662025844bf543f": "Add Environment",
   "65b1d784a5e84254": "Pair this machine again over another address, such as its Tailscale name. It joins the existing routes instead of adding a second machine.",
-  "e1cb1c8599e84e26": "Create a pairing code on {environment}, in its Settings → Sharing & access or with `t3 auth pairing create`, and enter it here.",
+  "90d1bad0842585a7": "Create a pairing code on {environment}, in its Settings → Sharing & access or with `kilby auth pairing create`, and enter it here.",
   "1bea4864d46d70d0": "Pair another environment to this client.",
   "9b24ef052b321e57": "Enter a backend host and pairing code.",
   "3e20f17f71edf0ad": "Use local SSH config, agent, and tunnels for the backend.",
@@ -8011,17 +8017,17 @@
       "v": "v"
     }
   ],
-  "d0e747ae0c4f68a5": "Could not install t3",
-  "ba3ac338f36cba74": "Could not remove t3",
-  "9c942b53b58119b8": "Could not add t3 to PATH",
-  "dbd9a279df913da0": "Another t3 at {path} runs first in a new terminal. Remove it to use T3 Code's.",
-  "20a48e388fd71c1d": "Run T3 Code's CLI as `t3` from any terminal.",
+  "2aa185c63528f5e8": "Could not install kilby",
+  "0aba7cc61106a0f2": "Could not remove kilby",
+  "0599be62bae6e2e0": "Could not add kilby to PATH",
+  "a64d6bc52489247a": "Another kilby at {path} runs first in a new terminal. Remove it to use T3 Code's.",
+  "7f9f2ec1e89efaaf": "Run T3 Code's CLI as `kilby` from any terminal.",
   "4f6e93011ef2da6f": "Installed at {path}. Open a new terminal to use it.",
   "371ca438cf467125": "Installed at {path} and added to PATH in {file}. Open a new terminal to use it.",
   "fd3eece9d1a7ea38": "Installed at {path}, which is not on your PATH yet.",
-  "5fff98fa978bd008": "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `t3`.",
-  "dc06294dd4078b00": "Remove",
-  "b707d919dbf0222a": "Install",
+  "0cffb1867e0570a1": "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `kilby`.",
+  "3c0113b6d10c3c3f": "Remove",
+  "b5b62e8340180b49": "Install",
   "9a284b5893dc04a2": "OpenRouter model",
   "c8361c16c47d5fb5": "Search transcription models",
   "d72eccdd92d4f989": "Couldn’t save this change. Check your connection and try again.",
@@ -9101,7 +9107,7 @@
   "ca4e4015b89ed9a8": "Could not link {target} back to {source}",
   "64ac3d1579ca9f5b": "Link {source} to {target}",
   "5f2e20c62a4fece3": "{via} links to {target} at full access, so it gets the pairing code. No code to paste.",
-  "fb71127e5746a6bc": "From Sharing & access there, or t3 pair",
+  "13172073e3534343": "From Sharing & access there, or kilby pair",
   "1e3fee7084791773": "Also link {target} back to {source}",
   "ea34a190b0bd804c": "Agents on {target} can then work on {source} too.",
   "ad5ed0ce61b966eb": "Forget {label}? Agents here stop working there. Revoke \"T3 Code · …\" in {label}''s Sharing & access to end the session there too.",
@@ -9823,7 +9829,7 @@
   "cdacfb87d557007b": "Failed to copy MCP URL to the clipboard.",
   "a9f514109c355d42": "Could not copy trace ID",
   "7ae6db00431a85fe": "MCP URL copied",
-  "6e824889a09c2f09": "Add it to an agent, e.g. claude mcp add --transport http t3 {url}",
+  "0f663d85c1cbebe9": "Add it to an agent, e.g. claude mcp add --transport http kilby {url}",
   "69f1a5115bd716c8": "Could not copy MCP URL",
   "4112c1a7b3c1d029": "Restarting",
   "543ef9fcaf8aa96f": "Switched off",
@@ -9858,8 +9864,8 @@
   "ae3971c4379c262f": "T3 Connect is on, but other devices cannot reach this environment.",
   "8fddf21c28c34154": "T3 Connect is on. Reachability has not been checked yet.",
   "b2cf3dccd52f02ec": "T3 Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn T3 Connect on to repair it.",
-  "bf1a82ceb6a864f5": "This environment was removed from T3 Connect. Run `t3 connect link` on the host to link it again.",
-  "818e1ff39ebdf4a6": "Run `t3 connect link` on the host, then restart T3 Code there.",
+  "346238914df530a1": "This environment was removed from T3 Connect. Run `kilby connect link` on the host to link it again.",
+  "a55253329e9bbe2d": "Run `kilby connect link` on the host, then restart T3 Code there.",
   "0a3123a6ce981075": "Sign in to send activity to mobile notifications and Live Activities.",
   "c42a0de969f4133f": "Send activity to mobile notifications and Live Activities without T3 Connect.",
   "5f8ca828eca1ce1a": "Publish agent activity to mobile clients",
@@ -12021,7 +12027,7 @@
   "0c5fc3b5e41e1956": "generated thread titles prompt custom style naming rename regenerate",
   "a83570bcb45d8fa1": "about check for updates download install upgrade release",
   "d65bdf6748801734": "release channel stable latest nightly prerelease",
-  "0767c794edea8f03": "t3 command",
+  "8b8746a70b15831e": "kilby command",
   "46dd4dc08c1e552f": "cli terminal shell path install command line",
   "86479042bae0e2db": "Mobile app",
   "dc2a999ca67ccf31": "phone tablet iPhone iPad iOS Android App Store Google Play QR",

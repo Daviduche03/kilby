@@ -27,7 +27,7 @@ once it has one.
 | Principal                                                                                        | How it gets in                              | What it may do                                                                                                                                                                             |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Anyone who reaches the port                                                                      | Network                                     | Read the environment descriptor, pair with a valid one-time credential, run OAuth flows. Nothing else.                                                                                     |
-| Full-scope client (desktop, paired browser or phone, `t3 auth session issue`, T3 Connect device) | Pairing, token exchange, Connect mint       | Everything the server's OS user can do. This is the default grant.                                                                                                                         |
+| Full-scope client (desktop, paired browser or phone, `kilby auth session issue`, T3 Connect device) | Pairing, token exchange, Connect mint       | Everything the server's OS user can do. This is the default grant.                                                                                                                         |
 | Narrow client                                                                                    | Pairing link with explicit scopes           | Only the RPCs and routes its scopes allow. Can never widen its own grant.                                                                                                                  |
 | MCP client (outside agent, subject `mcp-client`)                                                 | OAuth on `/mcp`                             | Only `/mcp`, within a read-only grant or a runtime-mode ceiling. Every other route rejects it.                                                                                             |
 | Linked environment (peer link)                                                                   | OAuth client `t3code-peer-link`             | Work it starts carries an immutable `linkOrigin` and never exceeds the access it was paired with.                                                                                          |
@@ -76,7 +76,7 @@ once it has one.
   others" removes them.
 - `filesystem:read` reads anything the server's user can read, including paths
   outside projects.
-- Plain HTTP on a LAN or tailnet is the user's choice. `t3 serve` warns when it
+- Plain HTTP on a LAN or tailnet is the user's choice. `kilby serve` warns when it
   advertises a non-loopback HTTP address. The iOS app allows arbitrary loads so
   it can reach these addresses.
 - `access-control-allow-origin: *` on the environment API. Auth is a bearer

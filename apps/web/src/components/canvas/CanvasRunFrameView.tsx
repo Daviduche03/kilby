@@ -1,5 +1,5 @@
-import type { CanvasDocument } from "@t3tools/contracts";
-import { canvasDocumentToTscircuitTsx } from "@t3tools/shared/circuitCodec";
+import type { CanvasDocument } from "@kilby/contracts";
+import { canvasDocumentToTscircuitTsx } from "@kilby/shared/circuitCodec";
 import { useState } from "react";
 import { useGT } from "gt-react";
 

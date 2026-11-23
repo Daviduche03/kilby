@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { AnyCircuitElement } from "circuit-json";
 import { msg, useGT, useMessages } from "gt-react";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@kilby/contracts";
 import {
   Activity,
   Box,
@@ -49,8 +49,8 @@ import {
 import { useCanvasPlayback } from "./useCanvasPlayback";
 import { useCanvasFeed } from "~/state/canvas";
 import { canvasFeedBends } from "~/state/canvasFeed";
-import { canvasToPx } from "@t3tools/shared/canvasLayout";
-import { circuitJsonToCanvasDocument } from "@t3tools/shared/circuitCodec";
+import { canvasToPx } from "@kilby/shared/canvasLayout";
+import { circuitJsonToCanvasDocument } from "@kilby/shared/circuitCodec";
 import { SymbolLibrary } from "./SymbolLibrary";
 import {
   CANVAS_FIT,

@@ -5,7 +5,7 @@ import {
   CANVAS_SHEET_HEIGHT,
   CANVAS_SHEET_WIDTH,
   type CanvasBounds,
-} from "@t3tools/shared/canvasLayout";
+} from "@kilby/shared/canvasLayout";
 import { cn } from "~/lib/utils";
 
 export interface CanvasView {

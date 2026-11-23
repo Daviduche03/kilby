@@ -6,7 +6,7 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as Effect from "effect/Effect";
 
-import { resolveGitWorktreePath, resolveWorktreeT3Home } from "./devHome.ts";
+import { resolveGitWorktreePath, resolveWorktreeDevHome } from "./devHome.ts";
 
 const makeRepo = (
   kind:
@@ -71,13 +71,38 @@ describe("resolveGitWorktreePath", () => {
   );
 });
 
-describe("resolveWorktreeT3Home", () => {
-  it.effect("answers with .t3 before the dev runner creates it", () =>
+describe("resolveWorktreeDevHome", () => {
+  it.effect("answers with .kilby before the dev runner creates it", () =>
     Effect.gen(function* () {
       const { root, nested } = yield* makeRepo("worktree");
-      const home = yield* resolveWorktreeT3Home(nested);
-      assert.equal(home, NodePath.join(NodePath.resolve(root), ".t3"));
+      const home = yield* resolveWorktreeDevHome(nested);
+      assert.equal(home, NodePath.join(NodePath.resolve(root), ".kilby"));
       assert.isFalse(NodeFS.existsSync(home ?? ""));
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect("prefers .kilby once it holds state", () =>
+    Effect.gen(function* () {
+      const { root, nested } = yield* makeRepo("worktree");
+      NodeFS.mkdirSync(NodePath.join(root, ".kilby"));
+      assert.equal(yield* resolveWorktreeDevHome(nested), NodePath.join(root, ".kilby"));
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect("keeps a worktree that already has .t3 dev state on the legacy name", () =>
+    Effect.gen(function* () {
+      const { root, nested } = yield* makeRepo("worktree");
+      NodeFS.mkdirSync(NodePath.join(root, ".t3", "dev"), { recursive: true });
+      assert.equal(yield* resolveWorktreeDevHome(nested), NodePath.join(root, ".t3"));
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect("ignores setup markers when .t3 holds no state", () =>
+    Effect.gen(function* () {
+      const { root, nested } = yield* makeRepo("worktree");
+      NodeFS.mkdirSync(NodePath.join(root, ".t3"), { recursive: true });
+      NodeFS.writeFileSync(NodePath.join(root, ".t3", "setup-done"), "");
+      assert.equal(yield* resolveWorktreeDevHome(nested), NodePath.join(root, ".kilby"));
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 });

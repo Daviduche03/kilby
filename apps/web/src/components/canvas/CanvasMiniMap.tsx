@@ -1,5 +1,5 @@
-import type { CanvasDocument } from "@t3tools/contracts";
-import { renderCanvasSvg } from "@t3tools/shared/canvasRender";
+import type { CanvasDocument } from "@kilby/contracts";
+import { renderCanvasSvg } from "@kilby/shared/canvasRender";
 
 /** The hand-drawn circuit as a static thumbnail, generated from the same document. */
 export function CanvasMiniMap(props: {

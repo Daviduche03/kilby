@@ -9,12 +9,11 @@ import {
   type WorkspaceListFoldersResult,
   type WorkspaceScanFoldersInput,
   type WorkspaceScanFoldersResult,
-} from "@t3tools/contracts";
-import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { fromLenientJson } from "@t3tools/shared/schemaJson";
-import { T3_PROJECT_FILE_NAME } from "@t3tools/contracts";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+} from "@kilby/contracts";
+import { expandHomePath } from "@kilby/provider-core/server/pathExpansion";
+import * as HostProcess from "@kilby/shared/HostProcess";
+import { fromLenientJson } from "@kilby/shared/schemaJson";
+import { parseT3ProjectFile, readPreferredProjectFile } from "@kilby/shared/t3ProjectFile";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -72,7 +71,7 @@ export class WorkspaceFolders extends Context.Service<
       input: WorkspaceScanFoldersInput,
     ) => Effect.Effect<WorkspaceScanFoldersResult, WorkspaceFoldersError>;
   }
->()("t3/workspace/WorkspaceFolders") {}
+>()("kilby/workspace/WorkspaceFolders") {}
 
 const DETECTION_CONCURRENCY = 8;
 // What `ProjectTrackedFolder.name` allows.
@@ -267,7 +266,7 @@ const scanFolders = Effect.fn("WorkspaceFolders.scan")(function* (
 
 /**
  * The repositories inside a project folder, read from disk: the ones a scan finds there, less
- * those the project's `t3.json` leaves out. A folder outside it is never found this way, since
+ * those the project's `kilby.json` leaves out. A folder outside it is never found this way, since
  * tracking one grants agents a place they could not reach before.
  */
 export const discoverFolders = Effect.fn("WorkspaceFolders.discover")(function* (
@@ -281,12 +280,15 @@ export const discoverFolders = Effect.fn("WorkspaceFolders.discover")(function* 
   if (Option.isNone(scan)) return [];
   const root = scan.value.workspaceRoot;
   const realRoot = yield* realPath(root);
+  const projectFileSource = yield* readPreferredProjectFile((fileName) =>
+    fileSystem.readFileString(path.join(root, fileName)).pipe(
+      Effect.map((contents) => ({ contents })),
+      Effect.orElseSucceed(() => undefined),
+    ),
+  );
   const ignored = (
-    parseT3ProjectFile(
-      yield* fileSystem
-        .readFileString(path.join(root, T3_PROJECT_FILE_NAME))
-        .pipe(Effect.orElseSucceed(() => "")),
-    )?.ignoreRepositories ?? []
+    (projectFileSource === undefined ? null : parseT3ProjectFile(projectFileSource.contents))
+      ?.ignoreRepositories ?? []
   ).map((entry) => path.resolve(root, entry));
   const inside = yield* Effect.filter(
     scan.value.folders.filter(

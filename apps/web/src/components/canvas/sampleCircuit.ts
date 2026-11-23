@@ -1,4 +1,4 @@
-import type { CanvasPart, CanvasRotation } from "@t3tools/contracts";
+import type { CanvasPart, CanvasRotation } from "@kilby/contracts";
 import {
   partBox,
   partSize,
@@ -6,8 +6,8 @@ import {
   pinKey,
   pinOffset,
   pinPoint,
-} from "@t3tools/shared/canvasGeometry";
-import { symbolPins, type CanvasSymbolPin } from "@t3tools/shared/canvasSymbols";
+} from "@kilby/shared/canvasGeometry";
+import { symbolPins, type CanvasSymbolPin } from "@kilby/shared/canvasSymbols";
 import type {
   AnyCircuitElement,
   SchematicComponent,

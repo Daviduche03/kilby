@@ -1,4 +1,4 @@
-import { CanvasConnection, CanvasRotation, OrchestratorMcpFailure } from "@t3tools/contracts";
+import { CanvasConnection, CanvasRotation, OrchestratorMcpFailure } from "@kilby/contracts";
 import * as Schema from "effect/Schema";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
 

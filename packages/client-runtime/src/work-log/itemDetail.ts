@@ -1,11 +1,11 @@
-import type { AssetResource, OrchestrationV2TurnItem } from "@t3tools/contracts";
-import { commandItemOutput } from "@t3tools/shared/commandOutput";
-import { MCP_APP_OUTPUT_KEY } from "@t3tools/shared/mcpApp";
+import type { AssetResource, OrchestrationV2TurnItem } from "@kilby/contracts";
+import { commandItemOutput } from "@kilby/shared/commandOutput";
+import { MCP_APP_OUTPUT_KEY } from "@kilby/shared/mcpApp";
 import {
   mcpToolResultOutput,
   toolOutputImageBlocks,
   toolOutputImages,
-} from "@t3tools/shared/toolOutput";
+} from "@kilby/shared/toolOutput";
 import * as DateTime from "effect/DateTime";
 
 const MAX_TEXT_BLOCK_DEPTH = 4;

@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import { createEnvironmentRpcSubscriptionAtomFamily } from "@t3tools/client-runtime/state/runtime";
-import { type CanvasStreamEvent, type ScopedThreadRef, WS_METHODS } from "@t3tools/contracts";
+import { createEnvironmentRpcSubscriptionAtomFamily } from "@kilby/client-runtime/state/runtime";
+import { type CanvasStreamEvent, type ScopedThreadRef, WS_METHODS } from "@kilby/contracts";
 import * as Stream from "effect/Stream";
 import { AsyncResult } from "effect/reactivity";
 

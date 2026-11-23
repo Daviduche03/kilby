@@ -1,4 +1,4 @@
-import type { CanvasDocument } from "@t3tools/contracts";
+import type { CanvasDocument } from "@kilby/contracts";
 
 import {
   canvasPartLabel,

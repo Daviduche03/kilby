@@ -1,6 +1,6 @@
-import { desktopTrackMismatchText } from "@t3tools/client-runtime/state/server";
-import type { DesktopUpdateActionResult, DesktopUpdateState } from "@t3tools/contracts";
-import { desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
+import { desktopTrackMismatchText } from "@kilby/client-runtime/state/server";
+import type { DesktopUpdateActionResult, DesktopUpdateState } from "@kilby/contracts";
+import { desktopUpdateChannelOf } from "@kilby/shared/cliRelease";
 import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "../i18n/messages";

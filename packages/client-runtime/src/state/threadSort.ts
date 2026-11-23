@@ -1,9 +1,9 @@
-import type { ProjectId } from "@t3tools/contracts";
-import type { SidebarProjectSortOrder, SidebarThreadSortOrder } from "@t3tools/contracts/settings";
-import { generateSpreadPinOrderKeys, pinOrderKeyBetween } from "@t3tools/shared/pinOrderKey";
+import type { ProjectId } from "@kilby/contracts";
+import type { SidebarProjectSortOrder, SidebarThreadSortOrder } from "@kilby/contracts/settings";
+import { generateSpreadPinOrderKeys, pinOrderKeyBetween } from "@kilby/shared/pinOrderKey";
 import type { EnvironmentThreadShell } from "./models.ts";
 
-export { generateSpreadPinOrderKeys, pinOrderKeyBetween } from "@t3tools/shared/pinOrderKey";
+export { generateSpreadPinOrderKeys, pinOrderKeyBetween } from "@kilby/shared/pinOrderKey";
 
 export interface ThreadSortInput {
   readonly createdAt: string;

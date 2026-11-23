@@ -4,7 +4,7 @@ import type {
   CanvasPart,
   CanvasPin,
   CanvasRotation,
-} from "@t3tools/contracts";
+} from "@kilby/contracts";
 import {
   canvasPartLabel,
   partBoundsMm,
@@ -12,8 +12,8 @@ import {
   pinFacing,
   pinPoint,
   type CanvasPoint,
-} from "@t3tools/shared/canvasGeometry";
-import { CANVAS_PPM, canvasToMm, canvasToPx } from "@t3tools/shared/canvasLayout";
+} from "@kilby/shared/canvasGeometry";
+import { CANVAS_PPM, canvasToMm, canvasToPx } from "@kilby/shared/canvasLayout";
 import {
   CANVAS_DEFAULT_BOX_MM,
   CANVAS_SYMBOL_SCALE,
@@ -21,15 +21,15 @@ import {
   clampCanvasX,
   clampCanvasY,
   separateCanvasParts,
-} from "@t3tools/shared/canvasModel";
-import { routeWire, simplifyRoute, type RoutePoint } from "@t3tools/shared/canvasRouting";
+} from "@kilby/shared/canvasModel";
+import { routeWire, simplifyRoute, type RoutePoint } from "@kilby/shared/canvasRouting";
 import {
   boxPins,
   isKnownSymbol,
   nextDesignator,
   symbolMeta,
   symbolPins,
-} from "@t3tools/shared/canvasSymbols";
+} from "@kilby/shared/canvasSymbols";
 
 import { canvasNets } from "./CanvasRead.ts";
 

@@ -1,14 +1,15 @@
 import {
-  T3_PROJECT_FILE_NAME,
+  PROJECT_FILE_NAMES,
   type EnvironmentId,
   type T3ProjectFile,
   type T3ProjectFileScript,
-} from "@t3tools/contracts";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+} from "@kilby/contracts";
+import { parseT3ProjectFile } from "@kilby/shared/t3ProjectFile";
 
 import { useProjectFileQuery } from "~/components/files/projectFilesQueryState";
 
 const NO_SCRIPTS: ReadonlyArray<T3ProjectFileScript> = [];
+const [PREFERRED_PROJECT_FILE, LEGACY_PROJECT_FILE] = PROJECT_FILE_NAMES;
 
 export interface T3ProjectFileState {
   status: "loading" | "missing" | "invalid" | "valid";
@@ -20,9 +21,13 @@ export function useT3ProjectFileState(
   environmentId: EnvironmentId,
   cwd: string | null,
 ): T3ProjectFileState {
-  const query = useProjectFileQuery(environmentId, cwd ?? "", T3_PROJECT_FILE_NAME, cwd !== null);
+  const enabled = cwd !== null;
+  const preferred = useProjectFileQuery(environmentId, cwd ?? "", PREFERRED_PROJECT_FILE, enabled);
+  const legacy = useProjectFileQuery(environmentId, cwd ?? "", LEGACY_PROJECT_FILE, enabled);
+  const query = preferred.data !== null || preferred.isPending ? preferred : legacy;
   const contents = query.data && !query.data.truncated ? query.data.contents : null;
-  const isPending = query.isPending;
+  const isPending =
+    preferred.data === null && (preferred.isPending || (query === legacy && legacy.isPending));
   if (contents === null) {
     return {
       status: isPending ? "loading" : "missing",

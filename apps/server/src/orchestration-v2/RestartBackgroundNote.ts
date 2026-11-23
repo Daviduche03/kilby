@@ -9,10 +9,10 @@ import type {
   OrchestrationV2RunAttempt,
   OrchestrationV2Subagent,
   OrchestrationV2TurnItem,
-} from "@t3tools/contracts";
-import { subagentHoldsCompletion } from "@t3tools/provider-core/server/subagentProjection";
-import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
-import { latestRootProviderFailure, runRanAfter } from "@t3tools/shared/orchestrationV2ThreadError";
+} from "@kilby/contracts";
+import { subagentHoldsCompletion } from "@kilby/provider-core/server/subagentProjection";
+import { backgroundWorkHoldsCompletion } from "@kilby/shared/orchestrationV2PendingBackgroundWork";
+import { latestRootProviderFailure, runRanAfter } from "@kilby/shared/orchestrationV2ThreadError";
 
 type Work = OrchestrationV2RestartCancelledBackgroundWork;
 type Attempt = Pick<OrchestrationV2RunAttempt, "id" | "runId">;

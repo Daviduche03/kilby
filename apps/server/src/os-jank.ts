@@ -1,4 +1,4 @@
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as HostProcess from "@kilby/shared/HostProcess";
 import {
   buildEnvironmentCaptureCommand,
   extractEnvironmentValues,
@@ -10,7 +10,7 @@ import {
   resolveWindowsEnvironment,
   setWindowsPath,
   WindowsShellEnvironment,
-} from "@t3tools/shared/shell";
+} from "@kilby/shared/shell";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -245,10 +245,59 @@ export const expandHomePath = Effect.fn(function* (input: string) {
   return input;
 });
 
-export const resolveBaseDir = Effect.fn(function* (raw: string | undefined) {
-  const { join, resolve } = yield* Path.Path;
-  if (!raw || raw.trim().length === 0) {
-    return join(yield* HostProcess.HomeDirectory, ".t3");
+export const DEFAULT_HOME_DIR_NAME = ".kilby";
+export const LEGACY_HOME_DIR_NAME = ".t3";
+
+export interface HomeDirectorySelection {
+  readonly path: string;
+  readonly legacy: boolean;
+}
+
+/**
+ * `~/.kilby`, or `~/.t3` when only that exists and no explicit home was given.
+ * The legacy directory is adopted in place rather than copied: a copy of a live WAL
+ * database can be inconsistent, and two homes would diverge. Adoption is idempotent.
+ */
+export const selectHomeDirectoryAt = Effect.fn("os-jank.selectHomeDirectoryAt")(function* (
+  homeDirectory: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const current = path.join(homeDirectory, DEFAULT_HOME_DIR_NAME);
+  const legacy = path.join(homeDirectory, LEGACY_HOME_DIR_NAME);
+  const exists = (target: string) => fs.exists(target).pipe(Effect.orElseSucceed(() => false));
+
+  if (yield* exists(current)) {
+    return { path: current, legacy: false } satisfies HomeDirectorySelection;
   }
-  return resolve(yield* expandHomePath(raw.trim()));
+  if (yield* exists(legacy)) {
+    return { path: legacy, legacy: true } satisfies HomeDirectorySelection;
+  }
+  return { path: current, legacy: false } satisfies HomeDirectorySelection;
+});
+
+export const selectHomeDirectory = Effect.fn("os-jank.selectHomeDirectory")(function* () {
+  return yield* selectHomeDirectoryAt(yield* HostProcess.HomeDirectory);
+});
+
+const announcedLegacyHomes = new Set<string>();
+
+const announceLegacyHome = (homeDirectory: string): void => {
+  if (announcedLegacyHomes.has(homeDirectory)) return;
+  announcedLegacyHomes.add(homeDirectory);
+  // stderr, not Effect logging: quiet CLI paths resolve this before any logger applies.
+  process.stderr.write(
+    `[kilby] Using the existing legacy state directory ${homeDirectory}. Kilby keeps it in place; rename it to ${DEFAULT_HOME_DIR_NAME} while no server is running to move to the new name.\n`,
+  );
+};
+
+export const resolveBaseDir = Effect.fn(function* (raw: string | undefined) {
+  const { resolve } = yield* Path.Path;
+  if (raw && raw.trim().length > 0) {
+    return resolve(yield* expandHomePath(raw.trim()));
+  }
+
+  const selection = yield* selectHomeDirectory();
+  if (selection.legacy) announceLegacyHome(selection.path);
+  return selection.path;
 });

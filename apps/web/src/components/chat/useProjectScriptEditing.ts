@@ -1,22 +1,22 @@
 import { msg } from "gt-react";
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { thrownErrorMessage } from "@kilby/client-runtime/errors";
 import { m } from "~/i18n/messages";
 import type {
   KeybindingCommand,
   ProjectId,
   ProjectScript,
   EnvironmentId,
-} from "@t3tools/contracts";
-import { AuthSettingsWriteScope, EnvironmentAuthorizationError } from "@t3tools/contracts";
-import type { UnifiedSettings } from "@t3tools/contracts/settings";
+} from "@kilby/contracts";
+import { AuthSettingsWriteScope, EnvironmentAuthorizationError } from "@kilby/contracts";
+import type { UnifiedSettings } from "@kilby/contracts/settings";
 import {
   isAtomCommandInterrupted,
   mapAtomCommandResult,
   squashAtomCommandFailure,
   type AtomCommandResult,
-} from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import { resolveProjectScripts } from "@t3tools/shared/projectScripts";
+} from "@kilby/client-runtime/state/runtime";
+import type { EnvironmentProject } from "@kilby/client-runtime/state/shell";
+import { resolveProjectScripts } from "@kilby/shared/projectScripts";
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
 import { useStableCallback } from "../../hooks/useStableCallback";

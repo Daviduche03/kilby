@@ -1,5 +1,5 @@
-import { ProjectId, SourceControlProviderKind } from "@t3tools/contracts";
-import { makeBuiltInSourceControlDefinitions } from "@t3tools/source-control-definitions/registry";
+import { ProjectId, SourceControlProviderKind } from "@kilby/contracts";
+import { makeBuiltInSourceControlDefinitions } from "@kilby/source-control-definitions/registry";
 import { describe, expect, it } from "vite-plus/test";
 
 import { appSignInTargetForRemote, sourceControlClients } from "./sourceControlClients.ts";

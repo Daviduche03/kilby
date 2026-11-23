@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { ComposerContextId, GuestMessageId, ScheduledTaskId } from "@t3tools/contracts";
-import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@t3tools/shared/composerContextReferences";
+import { ComposerContextId, GuestMessageId, ScheduledTaskId } from "@kilby/contracts";
+import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@kilby/shared/composerContextReferences";
 
 import {
   resolveUserMessageFileCards,

@@ -1,6 +1,6 @@
-import { CanvasConnection, OrchestratorMcpFailure } from "@t3tools/contracts";
-import { canvasRenderPage, canvasRenderResult } from "@t3tools/shared/canvasRender";
-import { searchSymbols, symbolPins } from "@t3tools/shared/canvasSymbols";
+import { CanvasConnection, OrchestratorMcpFailure } from "@kilby/contracts";
+import { canvasRenderPage, canvasRenderResult } from "@kilby/shared/canvasRender";
+import { searchSymbols, symbolPins } from "@kilby/shared/canvasSymbols";
 import * as Effect from "effect/Effect";
 
 import * as CanvasService from "../../../canvas/CanvasService.ts";

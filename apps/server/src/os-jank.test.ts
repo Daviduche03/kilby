@@ -1,14 +1,23 @@
+// @effect-diagnostics nodeBuiltinImport:off - builds real home layouts on disk.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { it as effectIt } from "@effect/vitest";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { CommandAvailability, WindowsShellEnvironment } from "@t3tools/shared/shell";
+import * as HostProcess from "@kilby/shared/HostProcess";
+import { CommandAvailability, WindowsShellEnvironment } from "@kilby/shared/shell";
 import * as Effect from "effect/Effect";
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- Observe the existing synchronous shell probe without launching the user's login shell.
 import * as NodeChildProcess from "node:child_process";
+import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
+import * as NodePath from "node:path";
 import { assert, it, vi } from "vite-plus/test";
 
-import { fixPath, hydratePosixHome, refreshWindowsPath } from "./os-jank.ts";
+import {
+  fixPath,
+  hydratePosixHome,
+  refreshWindowsPath,
+  resolveBaseDir,
+  selectHomeDirectory,
+} from "./os-jank.ts";
 
 vi.mock("node:child_process", { spy: true });
 
@@ -62,6 +71,62 @@ effectIt.effect("hydrates PATH when the desktop handoff is absent", () =>
       }),
     (probe) => Effect.sync(() => probe.mockRestore()),
   ),
+);
+
+const makeHome = Effect.acquireRelease(
+  Effect.sync(() => NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "kilby-home-"))),
+  (home) => Effect.sync(() => NodeFS.rmSync(home, { recursive: true, force: true })),
+);
+
+const selectIn = (home: string) =>
+  selectHomeDirectory().pipe(Effect.provideService(HostProcess.HomeDirectory, home));
+
+effectIt.effect("prefers ~/.kilby when both homes exist", () =>
+  Effect.gen(function* () {
+    const home = yield* makeHome;
+    NodeFS.mkdirSync(NodePath.join(home, ".kilby"));
+    NodeFS.mkdirSync(NodePath.join(home, ".t3"));
+
+    const selection = yield* selectIn(home).pipe(Effect.provide(NodeServices.layer));
+
+    assert.deepEqual(selection, { path: NodePath.join(home, ".kilby"), legacy: false });
+  }).pipe(Effect.scoped),
+);
+
+effectIt.effect("adopts an existing ~/.t3 when ~/.kilby does not exist", () =>
+  Effect.gen(function* () {
+    const home = yield* makeHome;
+    NodeFS.mkdirSync(NodePath.join(home, ".t3", "userdata"), { recursive: true });
+
+    const selection = yield* selectIn(home).pipe(Effect.provide(NodeServices.layer));
+
+    assert.deepEqual(selection, { path: NodePath.join(home, ".t3"), legacy: true });
+  }).pipe(Effect.scoped),
+);
+
+effectIt.effect("creates ~/.kilby when neither home exists", () =>
+  Effect.gen(function* () {
+    const home = yield* makeHome;
+
+    const selection = yield* selectIn(home).pipe(Effect.provide(NodeServices.layer));
+
+    assert.deepEqual(selection, { path: NodePath.join(home, ".kilby"), legacy: false });
+    assert.isFalse(NodeFS.existsSync(NodePath.join(home, ".kilby")));
+  }).pipe(Effect.scoped),
+);
+
+effectIt.effect("lets an explicit base directory win over either home", () =>
+  Effect.gen(function* () {
+    const home = yield* makeHome;
+    NodeFS.mkdirSync(NodePath.join(home, ".t3"));
+
+    const baseDir = yield* resolveBaseDir("~/custom").pipe(
+      Effect.provideService(HostProcess.HomeDirectory, home),
+      Effect.provide(NodeServices.layer),
+    );
+
+    assert.equal(baseDir, NodePath.join(home, "custom"));
+  }).pipe(Effect.scoped),
 );
 
 const timedOut = (file: string) =>

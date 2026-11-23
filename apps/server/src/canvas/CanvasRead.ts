@@ -4,9 +4,9 @@ import type {
   CanvasPart,
   CanvasPin,
   CanvasRotation,
-} from "@t3tools/contracts";
-import { pinFacing, pinKey, pinOffset } from "@t3tools/shared/canvasGeometry";
-import { symbolMeta } from "@t3tools/shared/canvasSymbols";
+} from "@kilby/contracts";
+import { pinFacing, pinKey, pinOffset } from "@kilby/shared/canvasGeometry";
+import { symbolMeta } from "@kilby/shared/canvasSymbols";
 
 export type CanvasPinRole = "C" | "B" | "E" | "D" | "G" | "S" | "A" | "K";
 

@@ -1,4 +1,4 @@
-import type { CanvasPart } from "@t3tools/contracts";
+import type { CanvasPart } from "@kilby/contracts";
 
 import { partBoundsMm, pinFacing, pinPoint } from "./canvasGeometry.ts";
 import { CANVAS_PPM, CANVAS_SHEET_HEIGHT, canvasToPx } from "./canvasLayout.ts";
