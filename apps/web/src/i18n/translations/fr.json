@@ -3222,7 +3222,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "sur l’ordinateur qui a ouvert cette page"]
+      "c": [
+        " ",
+        "sur l’ordinateur qui a ouvert cette page"
+      ]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3234,7 +3237,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· quiconque l’exécute obtient cet accès"]
+      "c": [
+        " ",
+        "· quiconque l’exécute obtient cet accès"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "N’approuvez qu’une connexion que vous venez de lancer.",
@@ -3321,6 +3327,10 @@
   "e0a1cc92bd08aa24": "Power",
   "848658c7fca34c78": "Connector",
   "78344b60f407928e": "Autre",
+  "a25a942164288ffc": "Labels above",
+  "d9bd216647f0eaec": "Labels below",
+  "a4b02f5a2bfd3a98": "Labels left",
+  "e3c744922e1b83df": "Labels right",
   "49c728fc59303ecf": "Part inspector",
   "448140f4244da55e": "Expand inspector",
   "f694074d11299ffb": "Collapse inspector",
@@ -3332,6 +3342,12 @@
   "42381857145dc6f4": "90°",
   "92656d8155592e71": "Rotate {ref} clockwise 90 degrees",
   "8ed102ff687eedbc": "{angle}°",
+  "60df8d6b6f282d7c": "Mirror",
+  "42c8497edafcae96": "Mirror {ref}",
+  "82750bfcaef60d24": "On",
+  "90a258fff61fd77e": "Désactivé",
+  "c78c0974dbdb66c2": "Libellés",
+  "ea02c361a1cfe2a4": "Label side of {ref}",
   "43936a33c129f8e6": "Position",
   "ce7310256e3cd944": "x {x} mm",
   "390cbb2eefc5af7d": "y {y} mm",
@@ -3344,8 +3360,13 @@
   "357e720188ba7c30": "Waves",
   "655ace1b049d1c8e": "Checks",
   "8798955cddb2f975": "BOM",
+  "da029435be9815f7": "Rename sheet",
   "6287d0b765bce266": "Design views",
   "3b6c3a685a122542": "Toggle components",
+  "628799e25f2ae9fd": "Feuilles",
+  "6d4a69a909cfb856": "Show sheet {name}",
+  "fa3ac96228795587": "Remove sheet {name}",
+  "4b0407919a468e93": "Add sheet",
   "0615742a02af145e": "Fit to panel",
   "419719298a7acaea": "Zoom arrière",
   "8c32e9085e525c19": "Zoom avant",
@@ -6071,7 +6092,6 @@
   "8ab83a75cae667a2": "Impossible d’actualiser ce ticket",
   "78398e2d7d040498": "Titre du ticket",
   "7b4fa0f856528bb0": "Modifier le titre",
-  "c78c0974dbdb66c2": "Libellés",
   "ba8f9bd99a417bc9": "La modification des libellés nécessite un accès de triage sur ce gestionnaire de tickets.",
   "c2ed09c676ad0e9a": "Assignés",
   "29104e67cd9cd72b": "La modification des assignés nécessite un accès de triage sur ce gestionnaire de tickets.",
@@ -12805,7 +12825,6 @@
   "04751aaf24771828": "Cette ligne ou colonne n’a pas pu être redimensionnée.",
   "86ab844572d44936": "Sélectionnez moins de 200 000 cellules à copier.",
   "6f7a040ff9765c38": "Les cellules sélectionnées n’ont pas pu être copiées.",
-  "628799e25f2ae9fd": "Feuilles",
   "60aa1b1bd2558b88": "{count}+ pages",
   "59dff62c096fda75": "Aperçu limité à 1 000 pages.",
   "16929a241a6bc9e3": "{total, plural, one {code supprimé, {shown} ligne de diff affichée sur {total}} other {code supprimé, {shown} lignes de diff affichées sur {total}}}",

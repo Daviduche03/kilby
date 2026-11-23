@@ -1,7 +1,12 @@
 import type { CanvasDocument } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { canvasDesignWarnings, canvasRenderPage, canvasRenderResult, renderCanvasSvg } from "./canvasRender.ts";
+import {
+  canvasDesignWarnings,
+  canvasRenderPage,
+  canvasRenderResult,
+  renderCanvasSvg,
+} from "./canvasRender.ts";
 
 const document: CanvasDocument = {
   revision: 1,

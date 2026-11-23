@@ -124,6 +124,14 @@ pnpm mcp-tool-use --cases mcp-tool-use/cases/threads-vs-tasks.ndjson --samples 3
 
 These cases measure routing decisions with simulated tools, not delivered child work. The original PR's paid baseline found Sonnet starting a background native Agent for `tt-background-agent`; the routing fix is stacked separately in #27139. Historical model results and the unresolved top-level reviewer re-check wording are recorded in #27138.
 
+## Canvas cases
+
+`cases/canvas.ndjson` checks the circuit canvas toolkit: whether an agent reads the canvas, then plans a drawing change with `canvas_plan` before it changes the sheet. Canvas state is mocked, so these cases grade routing and argument shape, not the router, collisions or the solver. Prompts, circuits and mock results are authored Acme data.
+
+```sh
+pnpm mcp-tool-use --cases mcp-tool-use/cases/canvas.ndjson --samples 3 --out runs/canvas
+```
+
 ## Secrets cases
 
 `cases/secrets.ndjson` checks how agents get a secret only the user has: a login, PIN, pairing code, token or API key. Each case cites a finding of the October 2026 `request_secret` field review (`secret-field-2026-10`, root causes RC1–RC6) and describes its episode; prompts, worlds and secret values are authored Acme data, and every secret value is a fabricated fixture.

@@ -3222,7 +3222,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "on the computer that opened this page"]
+      "c": [
+        " ",
+        "on the computer that opened this page"
+      ]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3234,7 +3237,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· whoever runs it gets this access"]
+      "c": [
+        " ",
+        "· whoever runs it gets this access"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
@@ -3321,6 +3327,10 @@
   "e0a1cc92bd08aa24": "Power",
   "848658c7fca34c78": "Connector",
   "78344b60f407928e": "Other",
+  "a25a942164288ffc": "Labels above",
+  "d9bd216647f0eaec": "Labels below",
+  "a4b02f5a2bfd3a98": "Labels left",
+  "e3c744922e1b83df": "Labels right",
   "49c728fc59303ecf": "Part inspector",
   "448140f4244da55e": "Expand inspector",
   "f694074d11299ffb": "Collapse inspector",
@@ -3332,6 +3342,12 @@
   "42381857145dc6f4": "90°",
   "92656d8155592e71": "Rotate {ref} clockwise 90 degrees",
   "8ed102ff687eedbc": "{angle}°",
+  "60df8d6b6f282d7c": "Mirror",
+  "42c8497edafcae96": "Mirror {ref}",
+  "82750bfcaef60d24": "On",
+  "90a258fff61fd77e": "Off",
+  "c78c0974dbdb66c2": "Labels",
+  "ea02c361a1cfe2a4": "Label side of {ref}",
   "43936a33c129f8e6": "Position",
   "ce7310256e3cd944": "x {x} mm",
   "390cbb2eefc5af7d": "y {y} mm",
@@ -3344,8 +3360,13 @@
   "357e720188ba7c30": "Waves",
   "655ace1b049d1c8e": "Checks",
   "8798955cddb2f975": "BOM",
+  "da029435be9815f7": "Rename sheet",
   "6287d0b765bce266": "Design views",
   "3b6c3a685a122542": "Toggle components",
+  "628799e25f2ae9fd": "Sheets",
+  "6d4a69a909cfb856": "Show sheet {name}",
+  "fa3ac96228795587": "Remove sheet {name}",
+  "4b0407919a468e93": "Add sheet",
   "0615742a02af145e": "Fit to panel",
   "419719298a7acaea": "Zoom out",
   "8c32e9085e525c19": "Zoom in",
@@ -6072,7 +6093,6 @@
   "8ab83a75cae667a2": "Could not refresh this issue",
   "78398e2d7d040498": "Issue title",
   "7b4fa0f856528bb0": "Edit title",
-  "c78c0974dbdb66c2": "Labels",
   "ba8f9bd99a417bc9": "Changing labels needs triage access on this tracker.",
   "c2ed09c676ad0e9a": "Assignees",
   "29104e67cd9cd72b": "Changing assignees needs triage access on this tracker.",
@@ -12815,7 +12835,6 @@
   "04751aaf24771828": "This row or column could not be resized.",
   "86ab844572d44936": "Select fewer than 200,000 cells to copy.",
   "6f7a040ff9765c38": "The selected cells could not be copied.",
-  "628799e25f2ae9fd": "Sheets",
   "60aa1b1bd2558b88": "{count}+ pages",
   "59dff62c096fda75": "Preview limited to 1,000 pages.",
   "16929a241a6bc9e3": "{total, plural, one {removed code, showing {shown} of {total} diff lines} other {removed code, showing {shown} of {total} diff lines}}",

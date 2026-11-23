@@ -208,29 +208,38 @@ export function buildCanvasWireGeometry(
       });
     }
     if (taps.length > 0) buses.push({ kind, y: busY, pins: group.pins });
-    const sortedTaps = [...taps].sort((left, right) => left.x - right.x);
-    if (sortedTaps.length > 1) {
-      const from = sortedTaps[0]!;
-      const to = sortedTaps[sortedTaps.length - 1]!;
-      busRouteIndices.add(routes.length);
-      routes.push([from, to]);
-      routeNetIds.push(representative);
-      renderedWires.push({
-        from: {
-          x: from.x,
-          y: from.y,
-          facing: kind === "power" ? "right" : "left",
-        },
-        to: {
-          x: to.x,
-          y: to.y,
-          facing: kind === "power" ? "left" : "right",
-        },
-        fromKey: `bus:${kind}:${representative}:start`,
-        toKey: `bus:${kind}:${representative}:end`,
-        source: group.sources[0] ?? -1,
-        sources: group.sources,
-      });
+    const railTaps: RoutePoint[] = [];
+    for (const tap of [...taps].sort((left, right) => left.x - right.x)) {
+      const previous = railTaps[railTaps.length - 1];
+      if (previous !== undefined && Math.abs(previous.x - tap.x) < 0.1) continue;
+      railTaps.push(tap);
+    }
+    if (railTaps.length > 1) {
+      // One route per gap, so each tap is a real branch point: the rail splits into visible
+      // segments there and a junction dot appears where a tap meets it.
+      for (let index = 1; index < railTaps.length; index += 1) {
+        const from = railTaps[index - 1]!;
+        const to = railTaps[index]!;
+        busRouteIndices.add(routes.length);
+        routes.push([from, to]);
+        routeNetIds.push(representative);
+        renderedWires.push({
+          from: {
+            x: from.x,
+            y: from.y,
+            facing: kind === "power" ? "right" : "left",
+          },
+          to: {
+            x: to.x,
+            y: to.y,
+            facing: kind === "power" ? "left" : "right",
+          },
+          fromKey: `bus:${kind}:${representative}:${index}:start`,
+          toKey: `bus:${kind}:${representative}:${index}:end`,
+          source: group.sources[0] ?? -1,
+          sources: group.sources,
+        });
+      }
     }
   }
 
