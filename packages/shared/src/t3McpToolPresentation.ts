@@ -446,13 +446,6 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
   t3_thread_send_attachments: tool(["Send", "Sending", "Sent", "attachments"], "attachment-send"),
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
-  canvas_symbols: tool(["Search", "Searching", "Searched", "circuit symbols"], "canvas-symbols"),
-  canvas_read: tool(["Read", "Reading", "Read", "the circuit canvas"], "canvas-read"),
-  canvas_add: tool(["Add", "Adding", "Added", "circuit components"], "canvas-add"),
-  canvas_wire: tool(["Wire", "Wiring", "Wired", "circuit pins"], "canvas-wire"),
-  canvas_update: tool(["Edit", "Editing", "Edited", "circuit components"], "canvas-update"),
-  canvas_clear: tool(["Clear", "Clearing", "Cleared", "the circuit canvas"], "canvas-clear"),
-  canvas_render: tool(["Render", "Rendering", "Rendered", "the circuit canvas"], "canvas-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
 };
 

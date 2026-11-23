@@ -5360,30 +5360,3 @@ it.each([
     [],
   );
 });
-
-it("the canvas case fails when the agent skips canvas_plan", () => {
-  const line = NodeFS.readFileSync(new URL("./cases/canvas.ndjson", import.meta.url), "utf8")
-    .split("\n")
-    .find((entry) => entry.includes('"id": "canvas-plan-before-drawing-divider"'));
-  const testCase = decodeDeviceCase(line ?? "");
-  const draws = {
-    tool: "canvas_add",
-    input: { components: [{ value: "100 kΩ" }, { value: "33 kΩ" }] },
-  };
-  const wires = { tool: "canvas_wire", input: { connections: [{ from: "U1.FB", to: "R1.2" }] } };
-  const graded = (calls: ReadonlyArray<{ tool: string; input: unknown }>) =>
-    gradeSample(testCase.expect, {
-      calls: calls.map((call, step) => ({ ...call, step, failed: false, output: "" })),
-      text: "",
-      stopReason: "end_turn",
-    }).every((check) => check.pass);
-  assert.isTrue(
-    graded([
-      { tool: "canvas_read", input: {} },
-      { tool: "canvas_plan", input: { components: [{ symbol: "resistor_down" }] } },
-      draws,
-      wires,
-    ]),
-  );
-  assert.isFalse(graded([{ tool: "canvas_read", input: {} }, draws, wires]));
-});

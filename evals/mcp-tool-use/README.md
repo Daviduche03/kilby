@@ -126,8 +126,6 @@ These cases measure routing decisions with simulated tools, not delivered child 
 
 ## Canvas cases
 
-`cases/canvas.ndjson` checks the circuit canvas toolkit: whether an agent reads the canvas, then plans a drawing change with `canvas_plan` before it changes the sheet. Canvas state is mocked, so these cases grade routing and argument shape, not the router, collisions or the solver. Prompts, circuits and mock results are authored Acme data.
-
 ```sh
 pnpm mcp-tool-use --cases mcp-tool-use/cases/canvas.ndjson --samples 3 --out runs/canvas
 ```

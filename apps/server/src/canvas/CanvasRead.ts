@@ -75,7 +75,7 @@ function pinRole(
 }
 
 /** One part as an agent needs it: every pin keyed, placed and named in the part's own frame. */
-export function canvasReadPart(part: CanvasPart): CanvasReadPart {
+function canvasReadPart(part: CanvasPart): CanvasReadPart {
   const pinNames = part.pins.map((pin) => pin.name);
   return {
     ref: part.ref,

@@ -35,7 +35,6 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as DeviceService from "../device/DeviceService.ts";
 import * as HtmlRender from "../htmlRender/HtmlRender.ts";
 import * as ThreadCommandExecutor from "../orchestration-v2/ThreadCommandExecutor.ts";
-import * as CanvasService from "../canvas/CanvasService.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
@@ -94,8 +93,6 @@ import {
   DeviceStandardToolkit,
 } from "./toolkits/device/tools.ts";
 import * as HtmlHandlers from "./toolkits/html/handlers.ts";
-import * as CanvasHandlers from "./toolkits/canvas/handlers.ts";
-import { CanvasRenderTool, CanvasRenderToolkit, CanvasToolkit } from "./toolkits/canvas/tools.ts";
 import { MessageToolkit } from "./toolkits/message/tools.ts";
 import * as MessageHandlers from "./toolkits/message/handlers.ts";
 import { HtmlPreviewTool, HtmlPreviewToolkit, HtmlRenderToolkit } from "./toolkits/html/tools.ts";
@@ -979,31 +976,6 @@ const registerDeviceScreenshot = Effect.fn("McpHttpServer.registerDeviceScreensh
 const isOrchestratorMcpFailure = Schema.is(OrchestratorMcpFailure);
 const isDeviceToolError = Schema.is(DeviceToolError);
 
-const registerCanvasRender = Effect.fn("McpHttpServer.registerCanvasRender")(function* () {
-  const htmlRender = yield* HtmlRender.HtmlRender;
-  const canvas = yield* CanvasService.CanvasService;
-  const threads = yield* ThreadManagementService.ThreadManagementService;
-  const built = yield* decodeAsAdvertised(CanvasRenderToolkit);
-  yield* registerImageTool(
-    CanvasRenderTool,
-    (payload) =>
-      built
-        .handle("canvas_render", payload)
-        .pipe(Stream.unwrap, Stream.run(Sink.last()), Effect.flatMap(Effect.fromOption)),
-    (effect) =>
-      effect.pipe(
-        Effect.provideService(HtmlRender.HtmlRender, htmlRender),
-        Effect.provideService(CanvasService.CanvasService, canvas),
-        Effect.provideService(ThreadManagementService.ThreadManagementService, threads),
-      ),
-    "render",
-    (error) =>
-      isOrchestratorMcpFailure(error) || AiError.isAiError(error)
-        ? error.message
-        : "Canvas render failed.",
-  );
-});
-
 const registerHtmlPreview = Effect.fn("McpHttpServer.registerHtmlPreview")(function* () {
   const htmlRender = yield* HtmlRender.HtmlRender;
   const threads = yield* ThreadManagementService.ThreadManagementService;
@@ -1338,11 +1310,6 @@ export const layerHtmlToolkit = Layer.mergeAll(
   imageToolRegistration(registerHtmlPreview(), HtmlHandlers.layerPreview),
 ).pipe(Layer.provide(HtmlRender.layer));
 
-const layerCanvasToolkit = Layer.mergeAll(
-  toolkitRegistration(CanvasToolkit, CanvasHandlers.layer),
-  imageToolRegistration(registerCanvasRender(), CanvasHandlers.layerRender),
-).pipe(Layer.provide(HtmlRender.layer));
-
 const layerPreviewStandardToolkitRegistration = toolkitRegistration(
   PreviewStandardToolkit,
   PreviewHandlers.layerStandard,
@@ -1459,7 +1426,6 @@ export const layerTools = Layer.mergeAll(
   layerIssuesToolkit,
   layerDeviceToolkit,
   layerHtmlToolkit,
-  layerCanvasToolkit,
   layerMessageToolkit,
 );
 
