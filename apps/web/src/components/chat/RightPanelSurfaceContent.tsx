@@ -33,8 +33,8 @@ const PreviewPanel = lazy(() =>
   import("../preview/PreviewPanel").then((module) => ({ default: module.PreviewPanel })),
 );
 const DiffPanel = lazy(() => import("../DiffPanel"));
-const CanvasPanel = lazy(() =>
-  import("../canvas/CanvasPanel").then((module) => ({ default: module.CanvasPanel })),
+const CanvasSurface = lazy(() =>
+  import("../canvas/CanvasSurface").then((module) => ({ default: module.CanvasSurface })),
 );
 const DevicePanel = lazy(() =>
   import("../device/DevicePanel").then((module) => ({ default: module.DevicePanel })),
@@ -131,7 +131,13 @@ export function RightPanelSurfaceContent(props: {
     case "canvas":
       return (
         <Suspense fallback={null}>
-          <CanvasPanel key={scopedThreadKey(threadRef)} visible={visible} threadRef={threadRef} />
+          <CanvasSurface
+            environmentId={props.environmentId}
+            workspaceRoot={props.files.workspaceRoot}
+            workspaceMutationId={props.workspaceMutationId}
+            visible={visible}
+            threadRef={threadRef}
+          />
         </Suspense>
       );
     case "pull-request": {

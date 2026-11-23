@@ -4,7 +4,7 @@ import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { render } from "../../../test/render";
-import { symbolPins } from "./sampleCircuit";
+import { buildCircuitJson, symbolPins } from "./sampleCircuit";
 
 const canvasStream = vi.hoisted(() => ({
   feed: null as import("~/state/canvasFeed").CanvasFeed | null,
@@ -18,6 +18,40 @@ import { CanvasPanel } from "./CanvasPanel";
 const threadRef = {
   environmentId: EnvironmentId.make("environment:canvas-test"),
   threadId: ThreadId.make("thread:canvas-test"),
+};
+
+const panelElement = (
+  codeSource?: { path: string; source: string } | null,
+  circuitJson?: readonly import("circuit-json").AnyCircuitElement[] | null,
+) => (
+  <div
+    style={{
+      display: "flex",
+      flexDirection: "column",
+      height: "100%",
+      width: "100%",
+      minHeight: 0,
+    }}
+  >
+    <CanvasPanel
+      visible
+      threadRef={threadRef}
+      {...(codeSource === undefined ? {} : { codeSource })}
+      {...(circuitJson === undefined ? {} : { circuitJson })}
+    />
+  </div>
+);
+
+const renderPanel = (
+  codeSource?: { path: string; source: string } | null,
+  circuitJson?: readonly import("circuit-json").AnyCircuitElement[] | null,
+) => {
+  const container = document.createElement("div");
+  container.style.width = "1000px";
+  container.style.height = "800px";
+  container.style.display = "flex";
+  container.style.flexDirection = "column";
+  return render(panelElement(codeSource, circuitJson), { container });
 };
 
 const parts = [
@@ -101,6 +135,39 @@ const agentParts = [
   },
 ];
 
+it("shows evaluation progress instead of an empty viewer while the circuit file runs", async () => {
+  setup();
+  await using screen = await renderPanel({
+    path: "index.circuit.tsx",
+    source: 'export default () => <board width="10mm" height="10mm" />',
+  });
+  await vi.waitFor(() => {
+    expect(screen.container.textContent).toContain("Evaluating circuit…");
+  });
+  expect(screen.container.querySelector("[data-runframe-view]")).toBeNull();
+  expect(screen.container.textContent).not.toContain("No circuit file yet.");
+});
+
+it("renders evaluated Circuit JSON through the tscircuit viewer", async () => {
+  setup();
+  const circuitJson = buildCircuitJson(
+    agentParts,
+    [
+      ["R1.2", "D1.1"],
+      ["D1.2", "R1.1"],
+    ],
+    { includeSampleNets: false },
+  );
+  await using screen = await renderPanel(
+    { path: "index.circuit.tsx", source: "code" },
+    circuitJson,
+  );
+  await vi.waitFor(() => {
+    expect(screen.container.querySelector("svg")).not.toBeNull();
+  });
+  expect(screen.container.textContent).toContain("Circuit layout");
+});
+
 describe("CanvasPanel agent playback", () => {
   it("draws a shared VCC net as one bus with taps, not pairwise runs to the power pin", async () => {
     setup();
@@ -135,7 +202,8 @@ describe("CanvasPanel agent playback", () => {
       },
       operations: [],
     };
-    await using screen = await render(<CanvasPanel visible threadRef={threadRef} />);
+    await using screen = await renderPanel();
+    await screen.getByRole("button", { name: "Open hand-drawn sketch" }).click();
     await vi.waitFor(() => {
       expect(screen.container.querySelector('[data-part="VCC"]')).toBeTruthy();
     });
@@ -160,7 +228,8 @@ describe("CanvasPanel agent playback", () => {
       },
       operations: [],
     };
-    await using screen = await render(<CanvasPanel visible threadRef={threadRef} />);
+    await using screen = await renderPanel();
+    await screen.getByRole("button", { name: "Open hand-drawn sketch" }).click();
     await vi.waitFor(() => {
       expect(screen.container.querySelector('[data-part="R1"]')).toBeTruthy();
     });
@@ -182,7 +251,8 @@ describe("CanvasPanel agent playback", () => {
       base: { revision: 2, parts, wires: [{ from: "R1.2", to: "C1.1" }] },
       operations: [],
     };
-    await using screen = await render(<CanvasPanel visible threadRef={threadRef} />);
+    await using screen = await renderPanel();
+    await screen.getByRole("button", { name: "Open hand-drawn sketch" }).click();
     await vi.waitFor(() => {
       expect(screen.container.querySelector('[data-part="R1"] .canvas-part-draw')).toBeTruthy();
     });
@@ -191,13 +261,14 @@ describe("CanvasPanel agent playback", () => {
 
   it("draws parts and wires as their operations play, in order", async () => {
     setup();
-    await using screen = await render(<CanvasPanel visible threadRef={threadRef} />);
-    await screen.rerender(<CanvasPanel visible threadRef={threadRef} />);
+    await using screen = await renderPanel();
+    await screen.getByRole("button", { name: "Open hand-drawn sketch" }).click();
+    await screen.rerender(panelElement());
 
     canvasStream.feed = snapshot;
-    await screen.rerender(<CanvasPanel visible threadRef={threadRef} />);
+    await screen.rerender(panelElement());
     canvasStream.feed = operations;
-    await screen.rerender(<CanvasPanel visible threadRef={threadRef} />);
+    await screen.rerender(panelElement());
 
     await vi.waitFor(() => {
       expect(screen.container.querySelector('[data-part="R1"]')).toBeTruthy();

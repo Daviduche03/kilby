@@ -12,7 +12,10 @@
       "~/*": ["./src/*"],
       // Words' entry compiles its WebAssembly on import; these reach its parts without doing so.
       "@pierre/words/core": ["./node_modules/@pierre/words/dist/core"],
-      "@pierre/words/wasm": ["./node_modules/@pierre/words/dist/words.wasm.mjs"]
+      "@pierre/words/wasm": ["./node_modules/@pierre/words/dist/words.wasm.mjs"],
+      "@tscircuit/eval": ["./src/types/tscircuit-eval.d.ts"],
+      "@tscircuit/schematic-viewer": ["./src/types/tscircuit-schematic-viewer.d.ts"],
+      "@tscircuit/pcb-viewer": ["./src/types/tscircuit-pcb-viewer.d.ts"]
     },
     "plugins": [
       {

@@ -195,6 +195,10 @@
       "types": "./src/canvasSymbols.ts",
       "import": "./src/canvasSymbols.ts"
     },
+    "./circuitCodec": {
+      "types": "./src/circuitCodec.ts",
+      "import": "./src/circuitCodec.ts"
+    },
     "./favicon": {
       "types": "./src/favicon.ts",
       "import": "./src/favicon.ts"

@@ -350,11 +350,18 @@ export async function createCanvas3dRenderer(
 
   const onContextMenu = (event: Event) => event.preventDefault();
 
+  // A GPU reset drops the drawing buffer; repaint once the browser hands the context back.
+  const onContextRestored = () => {
+    width = 0;
+    render();
+  };
+
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", endDrag);
   canvas.addEventListener("pointercancel", endDrag);
   canvas.addEventListener("contextmenu", onContextMenu);
+  canvas.addEventListener("webglcontextrestored", onContextRestored);
   canvas.addEventListener("wheel", onWheel, { passive: false });
 
   const stopObserving = observeResize(canvas, () => render());
@@ -390,13 +397,15 @@ export async function createCanvas3dRenderer(
       canvas.removeEventListener("pointerup", endDrag);
       canvas.removeEventListener("pointercancel", endDrag);
       canvas.removeEventListener("contextmenu", onContextMenu);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
       canvas.removeEventListener("wheel", onWheel);
       drag = null;
       for (const resource of resources) resource.dispose();
       resources = [];
       content.clear();
+      // Never force context loss: StrictMode remounts reuse this canvas, and a lost context
+      // makes the next renderer fail in getShaderPrecisionFormat.
       renderer.dispose();
-      renderer.forceContextLoss();
     },
   };
 }

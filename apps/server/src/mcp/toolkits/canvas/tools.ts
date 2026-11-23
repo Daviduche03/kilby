@@ -7,6 +7,8 @@ import * as HtmlRender from "../../../htmlRender/HtmlRender.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
+const SKETCH_ONLY =
+  "Sketch mode only: this edits the hand-drawn Canvas, not the project's tscircuit code. For a real circuit, edit index.circuit.tsx with the tscircuit skill. ";
 const COORDINATES =
   "Positions are millimetres on a 140 × 100 mm sheet centred at (0, 0), with +Y up and a 1.27 mm grid. Omit x and y to place parts in reading order.";
 
@@ -212,7 +214,7 @@ const CanvasSymbolsTool = Tool.make("canvas_symbols", {
 
 const CanvasAddTool = Tool.make("canvas_add", {
   ...shared,
-  description: `Add parts to this thread's Canvas. Place every part in one call, then connect their pins with canvas_wire. Returns each part's ref and pin names for wiring. ${COORDINATES}`,
+  description: `${SKETCH_ONLY}Add parts to the hand-drawn sketch. Place every part in one call, then connect their pins with canvas_wire. Returns each part's ref and pin names for wiring. ${COORDINATES}`,
   parameters: Schema.Struct({ components: Components }),
   success: Schema.Struct({ parts: Schema.Array(CompactPartSchema) }),
 })
@@ -225,8 +227,7 @@ const CanvasAddTool = Tool.make("canvas_add", {
 
 const CanvasWireTool = Tool.make("canvas_wire", {
   ...shared,
-  description:
-    "Connect pins with wires on this thread's Canvas. Use REF.PIN names from canvas_add and canvas_read, for example U1.SW to L1.1. Batch all connections in one call; each wire draws in order.",
+  description: `${SKETCH_ONLY}Connect sketch pins with wires. Use REF.PIN names from canvas_add and canvas_read, for example U1.SW to L1.1. Batch all connections in one call; each wire draws in order.`,
   parameters: Schema.Struct({
     connections: Schema.Array(CanvasConnection).check(Schema.isMaxLength(100)),
   }),
@@ -294,8 +295,7 @@ const CanvasUpdateTool = Tool.make("canvas_update", {
 
 const CanvasClearTool = Tool.make("canvas_clear", {
   ...shared,
-  description:
-    "Clear this thread's Canvas, parts and wires, before drawing a new circuit. Do this at the start of a fresh design.",
+  description: `${SKETCH_ONLY}Clear the hand-drawn sketch, parts and wires.`,
   parameters: Schema.Struct({}),
   success: Schema.Struct({ cleared: Schema.Boolean }),
 })

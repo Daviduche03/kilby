@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import type { AnyCircuitElement } from "circuit-json";
 import { msg, useGT, useMessages } from "gt-react";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import {
@@ -7,9 +8,11 @@ import {
   CircuitBoard,
   Maximize2,
   PanelLeft,
+  Play,
   ShieldCheck,
   Table2,
   Waypoints,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -18,7 +21,7 @@ import { cn } from "~/lib/utils";
 import { useRenderedAppearance } from "~/hooks/useTheme";
 import { observeResize } from "~/lib/observeResize";
 import { CANVAS_SAMPLE_DESIGN } from "./canvasDesign";
-import { buildCircuitJson, partSize, symbolPins } from "./sampleCircuit";
+import { buildCircuitJson, partSize, symbolPins, type DesignPart } from "./sampleCircuit";
 import { nextDesignator, symbolMeta } from "./symbolMeta";
 import { runOperatingPoint, type OperatingPoint } from "./simulation/engine";
 import {
@@ -47,6 +50,7 @@ import { useCanvasPlayback } from "./useCanvasPlayback";
 import { useCanvasFeed } from "~/state/canvas";
 import { canvasFeedBends } from "~/state/canvasFeed";
 import { canvasToPx } from "@t3tools/shared/canvasLayout";
+import { circuitJsonToCanvasDocument } from "@t3tools/shared/circuitCodec";
 import { SymbolLibrary } from "./SymbolLibrary";
 import {
   CANVAS_FIT,
@@ -60,6 +64,11 @@ import {
 import { ComponentList } from "./ComponentList";
 import { CanvasInspector } from "./CanvasInspector";
 import { CanvasSchematicView } from "./CanvasSchematicView";
+import { CanvasMiniMap } from "./CanvasMiniMap";
+import { CircuitViewBoundary } from "./CircuitViewBoundary";
+import { CanvasRunFrameView } from "./CanvasRunFrameView";
+import { TscircuitSchematicView } from "./TscircuitSchematicView";
+import { TscircuitPcbView } from "./TscircuitPcbView";
 import { CanvasBoardView } from "./CanvasBoardView";
 import { CanvasWavesView } from "./CanvasWavesView";
 import { CanvasChecksView } from "./CanvasChecksView";
@@ -67,6 +76,10 @@ import { CanvasBomView } from "./CanvasBomView";
 
 const VIEWS = ["schematic", "board", "3d", "waves", "checks", "bom"] as const;
 type CanvasViewName = (typeof VIEWS)[number];
+
+const Canvas3dView = lazy(() =>
+  import("./Canvas3dView").then((module) => ({ default: module.Canvas3dView })),
+);
 
 const TABS = [
   { id: "schematic", label: msg("Schematic"), icon: Waypoints, badge: null },
@@ -78,11 +91,6 @@ const TABS = [
 ] as const;
 
 /** Views that show the design itself, so the stage, the part list and the selection apply. */
-const SPATIAL_VIEWS: ReadonlySet<CanvasViewName> = new Set(["schematic", "board", "3d"]);
-
-const Canvas3dView = lazy(() =>
-  import("./Canvas3dView").then((module) => ({ default: module.Canvas3dView })),
-);
 
 /** A design's sheets and one undo stack per sheet, so switching sheets keeps both. */
 interface CanvasWorkspace {
@@ -184,11 +192,32 @@ function renameWorkspaceSheet(
   return sheets === workspace.sheets ? workspace : { ...workspace, sheets };
 }
 
-export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRef }) {
+function CircuitEvaluating() {
+  const gt = useGT();
+  return (
+    <div className="flex size-full flex-col items-center justify-center gap-3 bg-background p-6">
+      <div className="size-5 animate-spin rounded-full border-2 border-border border-t-foreground/50" />
+      <p className="text-xs text-muted-foreground">{gt("Evaluating circuit…")}</p>
+    </div>
+  );
+}
+
+export function CanvasPanel(props: {
+  visible: boolean;
+  threadRef: ScopedThreadRef;
+  /** The project tscircuit file to render, when one exists. */
+  codeSource?: { readonly path: string; readonly source: string } | null;
+  circuitJson?: readonly AnyCircuitElement[] | null;
+  circuitError?: string | null;
+  circuitWarnings?: number;
+  evaluating?: boolean;
+}) {
   const gt = useGT();
   const messages = useMessages();
   const [view, setView] = useState<CanvasViewName>("schematic");
   const [stage, setStage] = useState<CanvasView>(CANVAS_FIT);
+  const [stageHeight, setStageHeight] = useState(600);
+  const [sketchOpen, setSketchOpen] = useState(false);
   const [selectedRefs, setSelectedRefs] = useState<readonly string[]>([]);
   // The inspector edits one part; the canvas can select many.
   const selectedRef = selectedRefs.length === 1 ? selectedRefs[0]! : null;
@@ -197,7 +226,19 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
   const [workspace, setWorkspace] = useState(createWorkspace);
   const sheetList = workspace.sheets.sheets;
   const activeSheetId = workspace.sheets.activeId;
-  const { parts, wires } = activeDocument(workspace.sheets);
+  const { parts: sketchParts, wires: sketchWires } = activeDocument(workspace.sheets);
+  const derivedDocument =
+    props.circuitJson !== null && props.circuitJson !== undefined && props.circuitJson.length > 0
+      ? circuitJsonToCanvasDocument(props.circuitJson)
+      : null;
+  const parts = (derivedDocument?.parts ?? sketchParts) as readonly DesignPart[];
+  const wires: ReadonlyArray<readonly [string, string]> =
+    derivedDocument === null
+      ? sketchWires
+      : derivedDocument.wires.map(({ from, to }) => [from, to] as const);
+  const readOnly = derivedDocument !== null;
+  // A code file exists but its first evaluation has not landed, so there is nothing real to draw yet.
+  const awaitingCode = props.codeSource != null && derivedDocument === null;
   const selectedPart = parts.find((part) => part.ref === selectedRef) ?? null;
   const selectPart = (ref: string | null, additive = false) => {
     setSelectedRefs((current) => {
@@ -218,8 +259,15 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
     setPendingPin(null);
     setOperatingPoint(null);
   };
-  const circuitJson = buildCircuitJson(parts, wires);
+  const fallbackCircuitJson = buildCircuitJson(parts, wires, { includeSampleNets: false });
+  const viewerCircuitJson = props.circuitJson ?? fallbackCircuitJson;
+  const renderedDocument = {
+    revision: 0,
+    parts,
+    wires: wires.map(([from, to]) => ({ from, to })),
+  };
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const sketchStageRef = useRef<HTMLDivElement | null>(null);
   const appearance = useRenderedAppearance();
   const design = CANVAS_SAMPLE_DESIGN;
   const canvasFeed = useCanvasFeed(props.threadRef);
@@ -241,7 +289,6 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
     },
   });
 
-  const spatial = SPATIAL_VIEWS.has(view);
   const designFittedRef = useRef(false);
   const userAdjustedViewRef = useRef(false);
 
@@ -268,15 +315,27 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
     setStage(fitCanvasView(designBounds(), viewport.width, viewport.height));
   };
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fits the sketch to its own overlay when it opens
+  useEffect(() => {
+    if (!sketchOpen) return;
+    const element = sketchStageRef.current;
+    if (element === null) return;
+    const viewport = element.getBoundingClientRect();
+    if (viewport.width === 0 || viewport.height === 0) return;
+    setStage(fitCanvasView(designBounds(), viewport.width, viewport.height));
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- fit once per open, not on every drawing change
+  }, [sketchOpen]);
+
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fits the first layout and follows panel resizes until the user pans or zooms
   useEffect(() => {
     const element = stageRef.current;
     if (element === null) return;
-    const stop = observeResize(element, () => {
+    const measure = () => {
+      setStageHeight(element.clientHeight);
       if (!userAdjustedViewRef.current) fitToPanel();
-    });
-    fitToPanel();
-    return stop;
+    };
+    measure();
+    return observeResize(element, measure);
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- fitToPanel reads the live stage and current parts through refs
   }, []);
 
@@ -418,44 +477,7 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
           <PanelLeft className="size-3.5" />
         </button>
 
-        <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-            const selected = view === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                data-canvas-tab={tab.id}
-                onClick={() => setView(tab.id)}
-                className={cn(
-                  "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-(--control-radius) border border-transparent px-2 text-xs transition-colors",
-                  selected
-                    ? "border-border bg-accent/70 text-foreground"
-                    : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
-                )}
-              >
-                <Icon className="size-3.5 shrink-0" />
-                <span className="truncate">{messages(tab.label)}</span>
-                {tab.badge ? (
-                  <span
-                    className={cn(
-                      "rounded px-1 font-mono text-3xs tabular-nums",
-                      tab.id === "checks"
-                        ? "bg-warning-surface text-warning-foreground"
-                        : "bg-muted text-muted-foreground",
-                    )}
-                  >
-                    {tab.badge}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-
+        <div className="flex-1" />
         <div
           role="group"
           aria-label={gt("Sheets")}
@@ -509,32 +531,65 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
           </button>
         </div>
 
-        <div className="flex shrink-0 items-center gap-0.5">
-          <IconButton label={gt("Fit to panel")} onClick={fitToPanel}>
-            <Maximize2 className="size-3.5" />
-          </IconButton>
-          <IconButton label={gt("Zoom out")} onClick={() => zoomBy(1 / 1.25)}>
-            <ZoomOut className="size-3.5" />
-          </IconButton>
-          <span className="w-9 text-center font-mono text-2xs text-muted-foreground tabular-nums">
-            {Math.round(stage.scale * 100)}%
-          </span>
-          <IconButton label={gt("Zoom in")} onClick={() => zoomBy(1.25)}>
-            <ZoomIn className="size-3.5" />
-          </IconButton>
-          <button
-            type="button"
-            onClick={runSimulation}
-            disabled={running}
-            className="ml-1 h-7 shrink-0 cursor-pointer rounded-(--control-radius) border border-border bg-accent/70 px-2 text-2xs font-medium text-foreground disabled:opacity-50"
-          >
-            {running ? gt("Running…") : gt("Run")}
-          </button>
-        </div>
+        {sketchOpen ? (
+          <div className="flex shrink-0 items-center gap-0.5">
+            <IconButton label={gt("Fit to panel")} onClick={fitToPanel}>
+              <Maximize2 className="size-3.5" />
+            </IconButton>
+            <IconButton label={gt("Zoom out")} onClick={() => zoomBy(1 / 1.25)}>
+              <ZoomOut className="size-3.5" />
+            </IconButton>
+            <span className="w-9 text-center font-mono text-2xs text-muted-foreground tabular-nums">
+              {Math.round(stage.scale * 100)}%
+            </span>
+            <IconButton label={gt("Zoom in")} onClick={() => zoomBy(1.25)}>
+              <ZoomIn className="size-3.5" />
+            </IconButton>
+            <button
+              type="button"
+              onClick={runSimulation}
+              disabled={running}
+              aria-label={running ? gt("Running simulation") : gt("Run simulation")}
+              className="ml-1 grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-border bg-accent/70 text-foreground transition-colors hover:bg-accent disabled:opacity-50"
+            >
+              <Play className={running ? "size-3.5 animate-pulse" : "size-3.5"} />
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <TurnRail />
+        <div
+          role="tablist"
+          aria-label={gt("Design views")}
+          className="flex w-9 shrink-0 flex-col items-center gap-0.5 border-r border-border py-1"
+        >
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={view === tab.id}
+                aria-label={messages(tab.label)}
+                data-canvas-tab={tab.id}
+                onClick={() => {
+                  setView(tab.id);
+                  if (tab.id !== "schematic") setSketchOpen(false);
+                }}
+                className={cn(
+                  "grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent transition-colors",
+                  view === tab.id
+                    ? "border-border bg-accent/70 text-foreground"
+                    : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
+                )}
+              >
+                <Icon className="size-3.5" />
+              </button>
+            );
+          })}
+        </div>
         {listOpen ? (
           <aside
             style={{ width: sidebarWidth }}
@@ -585,6 +640,7 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
                 parts={parts}
                 selectedRef={selectedRef}
                 onSelect={(ref) => setSelectedRefs(ref === null ? [] : [ref])}
+                {...(awaitingCode ? { emptyMessage: gt("Reading index.circuit.tsx…") } : {})}
               />
             ) : (
               <SymbolLibrary onPlace={placeSymbol} />
@@ -592,20 +648,139 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
           </aside>
         ) : null}
         <div ref={stageRef} className="relative flex min-w-0 flex-1">
-          {spatial ? (
-            <CanvasStage
-              view={stage}
-              onViewChange={(next) => {
-                userAdjustedViewRef.current = true;
-                setStage(next);
-              }}
-              onBackgroundClick={() => {
-                setSelectedRefs([]);
-                setSelectedWire(null);
-              }}
+          {view === "schematic" ? (
+            derivedDocument !== null ? (
+              <CircuitViewBoundary>
+                <TscircuitSchematicView
+                  circuitJson={viewerCircuitJson}
+                  height={Math.max(320, stageHeight)}
+                />
+              </CircuitViewBoundary>
+            ) : awaitingCode ? (
+              <CircuitEvaluating />
+            ) : (
+              <CanvasRunFrameView
+                document={renderedDocument}
+                {...(props.codeSource === null || props.codeSource === undefined
+                  ? {}
+                  : { source: props.codeSource.source, filePath: props.codeSource.path })}
+                activeTab="schematic"
+                className="size-full"
+              />
+            )
+          ) : view === "board" ? (
+            derivedDocument !== null ? (
+              <CircuitViewBoundary>
+                <TscircuitPcbView
+                  circuitJson={viewerCircuitJson}
+                  height={Math.max(320, stageHeight)}
+                />
+              </CircuitViewBoundary>
+            ) : awaitingCode ? (
+              <CircuitEvaluating />
+            ) : (
+              <CanvasBoardView />
+            )
+          ) : view === "3d" ? (
+            awaitingCode ? (
+              <CircuitEvaluating />
+            ) : (
+              <Suspense fallback={null}>
+                <Canvas3dView circuitJson={viewerCircuitJson} theme={appearance} />
+              </Suspense>
+            )
+          ) : (
+            <div className="flex min-h-0 flex-1 overflow-auto">
+              {view === "waves" ? <CanvasWavesView /> : null}
+              {view === "checks" ? <CanvasChecksView /> : null}
+              {view === "bom" ? <CanvasBomView /> : null}
+            </div>
+          )}
+          {view === "schematic" && props.codeSource === null && parts.length === 0 ? (
+            <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 p-6 text-center">
+              <p className="text-sm font-medium">{gt("No circuit file yet.")}</p>
+              <p className="max-w-sm text-xs text-muted-foreground">
+                {gt("Ask the agent to create index.circuit.tsx, or draw by hand.")}
+              </p>
+            </div>
+          ) : null}
+
+          {props.evaluating && !awaitingCode ? (
+            <div className="pointer-events-none absolute top-3 left-1/2 z-10 -translate-x-1/2 rounded-md border border-border bg-background/90 px-2 py-1 text-2xs text-muted-foreground shadow-sm backdrop-blur">
+              {gt("Evaluating circuit…")}
+            </div>
+          ) : null}
+          {(props.circuitWarnings ?? 0) > 0 ? (
+            <div className="pointer-events-none absolute top-3 right-3 z-10 rounded-md border border-warning/40 bg-warning-surface px-2 py-1 text-2xs text-warning-foreground shadow-sm">
+              {gt("{count} checks", { count: props.circuitWarnings ?? 0 })}
+            </div>
+          ) : null}
+          {props.circuitError !== null && props.circuitError !== undefined ? (
+            <div className="absolute inset-x-3 top-3 z-10 max-h-40 overflow-auto rounded-md border border-error/40 bg-error-surface p-2 text-2xs text-error-foreground shadow-sm">
+              <p className="font-medium">{gt("Circuit error")}</p>
+              <pre className="mt-1 whitespace-pre-wrap font-mono text-2xs">
+                {props.circuitError}
+              </pre>
+            </div>
+          ) : null}
+
+          {view === "schematic" && !awaitingCode ? (
+            <button
+              type="button"
+              aria-label={gt("Open hand-drawn sketch")}
+              onClick={() => setSketchOpen(true)}
+              className="absolute bottom-3 left-3 z-20 flex w-40 cursor-pointer flex-col overflow-hidden rounded-lg border border-border bg-background/95 text-left shadow-lg backdrop-blur transition-colors hover:border-foreground/30"
             >
-              <div className="flex size-full">
-                {view === "schematic" ? (
+              <div className="aspect-[7/5] w-full bg-muted/20">
+                <CanvasMiniMap parts={parts} wires={wires} appearance={appearance} />
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-border px-2 py-1.5">
+                <span className="text-2xs font-medium">
+                  {readOnly
+                    ? gt("Circuit layout")
+                    : parts.length === 0
+                      ? gt("Draw by hand")
+                      : gt("Hand-drawn")}
+                </span>
+                <span className="font-mono text-3xs text-muted-foreground tabular-nums">
+                  {gt("{count} parts", { count: parts.length })}
+                </span>
+              </div>
+            </button>
+          ) : null}
+
+          {view === "schematic" && sketchOpen ? (
+            <div className="absolute inset-0 z-[200] flex min-h-0 flex-col bg-background">
+              <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3">
+                <span className="text-sm font-medium">
+                  {readOnly ? gt("Circuit layout") : gt("Hand-drawn sketch")}
+                </span>
+                <span className="hidden text-2xs text-muted-foreground sm:inline">
+                  {readOnly
+                    ? gt("Read-only · edit index.circuit.tsx")
+                    : gt("Not part of the rendered circuit")}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSketchOpen(false)}
+                  className="ml-auto flex h-7 cursor-pointer items-center gap-1.5 rounded-(--control-radius) border border-border px-2 text-xs text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+                >
+                  <X className="size-3.5" />
+                  {readOnly ? gt("Close") : gt("Back to rendered")}
+                </button>
+              </div>
+              <div ref={sketchStageRef} className="relative flex min-h-80 flex-1">
+                <CanvasStage
+                  view={stage}
+                  onViewChange={(next) => {
+                    userAdjustedViewRef.current = true;
+                    setStage(next);
+                  }}
+                  onBackgroundClick={() => {
+                    setSelectedRefs([]);
+                    setSelectedWire(null);
+                  }}
+                >
                   <div className="flex size-full">
                     <CanvasSchematicView
                       parts={parts}
@@ -617,36 +792,29 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
                       onSelectRefs={setSelectedRefs}
                       selectedWire={selectedWire}
                       onSelectWire={setSelectedWire}
-                      onDeleteSelection={deleteSelection}
-                      pendingPin={pendingPin}
-                      onPinClick={handlePinClick}
-                      onDropSymbol={placeSymbol}
-                      onResizePart={(ref, sizeMm) =>
-                        dispatchAction({ type: "resize", ref, sizeMm })
-                      }
-                      drawingParts={drawingParts}
-                      drawingWires={drawingWires}
-                      onMovePart={(ref, x, y) => dispatchAction({ type: "move", ref, x, y })}
+                      {...(readOnly
+                        ? {}
+                        : {
+                            onDeleteSelection: deleteSelection,
+                            pendingPin,
+                            onPinClick: handlePinClick,
+                            onDropSymbol: placeSymbol,
+                            onResizePart: (ref: string, sizeMm: number) =>
+                              dispatchAction({ type: "resize", ref, sizeMm }),
+                            drawingParts,
+                            drawingWires,
+                            onMovePart: (ref: string, x: number, y: number) =>
+                              dispatchAction({ type: "move", ref, x, y }),
+                          })}
                     />
                   </div>
-                ) : null}
-                {view === "board" ? <CanvasBoardView /> : null}
-                {view === "3d" ? (
-                  <Suspense fallback={null}>
-                    <Canvas3dView circuitJson={circuitJson} theme={appearance} />
-                  </Suspense>
-                ) : null}
+                </CanvasStage>
               </div>
-            </CanvasStage>
-          ) : (
-            <div className="flex min-h-0 flex-1 overflow-auto">
-              {view === "waves" ? <CanvasWavesView /> : null}
-              {view === "checks" ? <CanvasChecksView /> : null}
-              {view === "bom" ? <CanvasBomView /> : null}
             </div>
-          )}
+          ) : null}
+
           {operatingPoint ? (
-            <div className="absolute bottom-3 left-3 z-20 w-56 rounded-lg border border-border bg-card/90 p-2 backdrop-blur shadow-composer-dark">
+            <div className="absolute bottom-3 left-44 z-20 w-56 rounded-lg border border-border bg-card/90 p-2 backdrop-blur shadow-composer-dark">
               <div className="flex items-center gap-1 text-2xs font-medium text-foreground">
                 {gt("Operating point")}
                 <button
@@ -691,7 +859,7 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
             </div>
           ) : null}
 
-          {selectedPart ? (
+          {selectedPart && !readOnly ? (
             <CanvasInspector
               part={selectedPart}
               onRotate={(by) => dispatchAction({ type: "rotate", ref: selectedPart.ref, by })}
@@ -713,36 +881,65 @@ export function CanvasPanel(props: { visible: boolean; threadRef: ScopedThreadRe
       </div>
 
       <div className="flex h-8 shrink-0 items-center overflow-hidden border-t border-border bg-card px-1 text-2xs text-muted-foreground">
-        <Stat label={gt("ERC")}>
-          <span className="text-success-foreground">{design.health.erc.errors}</span>
-          <span>/ {design.health.erc.warnings} warn</span>
-        </Stat>
-        <Stat label={gt("DRC")}>
-          <span className="text-success-foreground">{gt("clean")}</span>
-        </Stat>
-        <Stat label={gt("Run")} className="hidden @[420px]/canvas:flex">
-          <span className="font-mono tabular-nums text-foreground">#{design.health.run}</span>
-          <span>{design.health.runSeconds}s</span>
-        </Stat>
-        <Stat label={gt("Ripple")} className="hidden @[560px]/canvas:flex">
-          {/* oxlint-disable-next-line t3code/no-untranslated-copy -- sample measurement, replaced when runs land */}
-          <span className="font-mono tabular-nums text-success-foreground">18.2 mV</span>
-          <span className="rounded bg-success/15 px-1 font-mono">−5.9</span>
-        </Stat>
-        <Stat label={gt("Eff")} className="hidden @[680px]/canvas:flex">
-          <span className="font-mono tabular-nums text-success-foreground">91.2%</span>
-          <span className="rounded bg-success/15 px-1 font-mono">+1.8</span>
-        </Stat>
-        <Stat label={gt("Margins")} className="hidden @[820px]/canvas:flex">
-          <span className="font-mono tabular-nums text-foreground">{design.health.margins}</span>
-        </Stat>
-        <div className="ml-auto hidden items-center gap-1.5 pl-2 @[560px]/canvas:flex">
-          <span className="truncate">{gt("sample design")}</span>
-          <span className="size-1 shrink-0 rounded-full bg-muted-foreground/40" />
-          <span className="hidden font-mono @[720px]/canvas:inline">
-            {gt("turn 7 · checkpointed")}
-          </span>
-        </div>
+        {props.codeSource != null ? (
+          <>
+            <Stat label={gt("Parts")}>
+              <span className="font-mono tabular-nums text-foreground">{parts.length}</span>
+            </Stat>
+            <Stat label={gt("Warnings")}>
+              <span
+                className={cn(
+                  "font-mono tabular-nums",
+                  (props.circuitWarnings ?? 0) > 0
+                    ? "text-warning-foreground"
+                    : "text-success-foreground",
+                )}
+              >
+                {props.circuitWarnings ?? 0}
+              </span>
+            </Stat>
+            <div className="ml-auto hidden items-center gap-1.5 pl-2 @[560px]/canvas:flex">
+              <span className="truncate font-mono">{props.codeSource?.path}</span>
+              <span className="size-1 shrink-0 rounded-full bg-muted-foreground/40" />
+              <span className="hidden @[720px]/canvas:inline">{gt("rendered from code")}</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <Stat label={gt("ERC")}>
+              <span className="text-success-foreground">{design.health.erc.errors}</span>
+              <span>/ {design.health.erc.warnings} warn</span>
+            </Stat>
+            <Stat label={gt("DRC")}>
+              <span className="text-success-foreground">{gt("clean")}</span>
+            </Stat>
+            <Stat label={gt("Run")} className="hidden @[420px]/canvas:flex">
+              <span className="font-mono tabular-nums text-foreground">#{design.health.run}</span>
+              <span>{design.health.runSeconds}s</span>
+            </Stat>
+            <Stat label={gt("Ripple")} className="hidden @[560px]/canvas:flex">
+              {/* oxlint-disable-next-line t3code/no-untranslated-copy -- sample measurement, replaced when runs land */}
+              <span className="font-mono tabular-nums text-success-foreground">18.2 mV</span>
+              <span className="rounded bg-success/15 px-1 font-mono">−5.9</span>
+            </Stat>
+            <Stat label={gt("Eff")} className="hidden @[680px]/canvas:flex">
+              <span className="font-mono tabular-nums text-success-foreground">91.2%</span>
+              <span className="rounded bg-success/15 px-1 font-mono">+1.8</span>
+            </Stat>
+            <Stat label={gt("Margins")} className="hidden @[820px]/canvas:flex">
+              <span className="font-mono tabular-nums text-foreground">
+                {design.health.margins}
+              </span>
+            </Stat>
+            <div className="ml-auto hidden items-center gap-1.5 pl-2 @[560px]/canvas:flex">
+              <span className="truncate">{gt("sample design")}</span>
+              <span className="size-1 shrink-0 rounded-full bg-muted-foreground/40" />
+              <span className="hidden font-mono @[720px]/canvas:inline">
+                {gt("turn 7 · checkpointed")}
+              </span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -771,31 +968,6 @@ function Stat(props: { label: string; className?: string; children: React.ReactN
     >
       <span className="text-muted-foreground/70">{props.label}</span>
       <span className="flex items-center gap-1">{props.children}</span>
-    </div>
-  );
-}
-
-/** One dot per checkpointed turn: the history scrubber a text diff panel cannot offer. */
-function TurnRail() {
-  const gt = useGT();
-  return (
-    <div
-      aria-label={gt("Turn history")}
-      className="relative flex w-7 shrink-0 flex-col items-center gap-1.5 border-r border-border py-2"
-    >
-      <span aria-hidden className="absolute top-4 bottom-4 w-px bg-border" />
-      {CANVAS_SAMPLE_DESIGN.turns.map((turn) => (
-        <span
-          key={turn.id}
-          className={cn(
-            "relative size-2 shrink-0 rounded-full border",
-            turn.state === "current" && "border-success bg-success ring-2 ring-success/25",
-            turn.state === "done" && "border-success/50 bg-success/15",
-            turn.state === "warning" && "border-warning/60 bg-warning-surface",
-            turn.state === "empty" && "border-border bg-background",
-          )}
-        />
-      ))}
     </div>
   );
 }

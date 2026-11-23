@@ -22,7 +22,7 @@ export function clampCanvasY(mm: number): number {
 }
 
 /** Drawn size of a part, including the canvas's symbol scale. */
-export function canvasPartSize(part: Pick<CanvasPlacement, "symbol" | "sizeMm">): number {
+function canvasPartSize(part: Pick<CanvasPlacement, "symbol" | "sizeMm">): number {
   return (
     (part.sizeMm ?? (part.symbol === "" ? CANVAS_DEFAULT_BOX_MM : symbolMeta(part.symbol).sizeMm)) *
     CANVAS_SYMBOL_SCALE
