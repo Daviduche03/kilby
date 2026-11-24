@@ -1,10 +1,7 @@
 import { msg } from "gt-react";
 import { m } from "~/i18n/messages";
-import {
-  ConnectionBlockedError,
-  ConnectionTransientError,
-} from "@t3tools/client-runtime/connection";
-import { EnvironmentRpcUnavailableError } from "@t3tools/client-runtime/rpc";
+import { ConnectionBlockedError, ConnectionTransientError } from "@kilby/client-runtime/connection";
+import { EnvironmentRpcUnavailableError } from "@kilby/client-runtime/rpc";
 import * as Cause from "effect/Cause";
 import * as Schema from "effect/Schema";
 import type { RefObject } from "react";
@@ -15,7 +12,7 @@ import {
   type ComposerContextRecord,
   type EnvironmentId,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-} from "@t3tools/contracts";
+} from "@kilby/contracts";
 import {
   type ComposerFileAttachment,
   type ComposerImageAttachment,
@@ -50,7 +47,7 @@ import { readComposerImageBytes } from "./composerAttachmentFiles";
 import { randomUUID } from "~/lib/utils";
 import { readPreparedConnection } from "~/state/session";
 import { resolveAssetUrl } from "~/assets/assetUrls";
-import { toKindScopedComposerContextId } from "@t3tools/shared/composerContextReferences";
+import { toKindScopedComposerContextId } from "@kilby/shared/composerContextReferences";
 import { toastManager } from "../ui/toast";
 import {
   type ComposerDraftContextRecords,

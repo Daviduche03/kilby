@@ -1,11 +1,7 @@
 import { m } from "../i18n/messages";
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import {
-  AuthOrchestrationOperateScope,
-  type EditorId,
-  type EnvironmentId,
-} from "@t3tools/contracts";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import { thrownErrorMessage } from "@kilby/client-runtime/errors";
+import { AuthOrchestrationOperateScope, type EditorId, type EnvironmentId } from "@kilby/contracts";
+import { squashAtomCommandFailure } from "@kilby/client-runtime/state/runtime";
 import { T, useGT, Var } from "gt-react";
 
 import { useOpenInPreferredEditor } from "../editorPreferences";

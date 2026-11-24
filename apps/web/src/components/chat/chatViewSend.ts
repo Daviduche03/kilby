@@ -5,17 +5,17 @@ import {
   type ScopedThreadRef,
   type ThreadId,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-} from "@t3tools/contracts";
+} from "@kilby/contracts";
 import {
   wasBootstrapThreadDeleted,
   wasBootstrapThreadNotCreated,
-} from "@t3tools/client-runtime/errors";
+} from "@kilby/client-runtime/errors";
 import { Atom } from "effect/reactivity";
 import { msg } from "gt-react";
 import {
   squashAtomCommandFailure,
   type AtomCommandResult,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@kilby/client-runtime/state/runtime";
 import { m } from "../../i18n/messages";
 import { readLocalApi } from "../../localApi";
 import {
@@ -34,8 +34,8 @@ import {
   useComposerDraftStore,
   DraftId,
 } from "../../composerDraftStore";
-import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@t3tools/shared/composerContextReferences";
-import { createModelSelection } from "@t3tools/shared/model";
+import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@kilby/shared/composerContextReferences";
+import { createModelSelection } from "@kilby/shared/model";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { getComposerPromptInjectionState, getComposerProviderState } from "./composerProviderState";
 import {

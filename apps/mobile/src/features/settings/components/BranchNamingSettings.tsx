@@ -1,5 +1,5 @@
 import { msg, T, useGT, useMessages } from "gt-react-native";
-import { BranchNamingMode, type ServerSettingsPatch } from "@t3tools/contracts";
+import { BranchNamingMode, type ServerSettingsPatch } from "@kilby/contracts";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { View } from "react-native";
 
@@ -87,9 +87,9 @@ export function BranchNamingSettings(props: {
         <View className="gap-2 px-4 py-3">
           <Text className="text-sm text-foreground-muted">
             {gt("Use {short} or {slash} for {example}. Leave empty for no prefix.", {
-              short: "t3",
-              slash: "t3/",
-              example: "t3/add-search",
+              short: "kilby",
+              slash: "kilby/",
+              example: "kilby/add-search",
             })}
           </Text>
           <AppTextInput

@@ -76,7 +76,7 @@ function buildDeck(netlist: SimNetlist): Deck {
   const taken = new Set<string>();
   const bySpiceName = new Map<string, SimElement>();
   const skipped: string[] = [];
-  const lines = ["* T3 Code DC operating point"];
+  const lines = ["* Kilby DC operating point"];
   const saveDeviceCurrents: string[] = [];
   const models = new Set<DeviceModelName>();
 

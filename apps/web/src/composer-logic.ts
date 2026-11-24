@@ -1,19 +1,15 @@
-import type { ClientSettings } from "@t3tools/contracts/settings";
-import type {
-  AssistantCitation,
-  EnvironmentId,
-  ResolvedKeybindingsConfig,
-} from "@t3tools/contracts";
-import type { ComposerPathSearchTarget } from "@t3tools/client-runtime/state/threads";
+import type { ClientSettings } from "@kilby/contracts/settings";
+import type { AssistantCitation, EnvironmentId, ResolvedKeybindingsConfig } from "@kilby/contracts";
+import type { ComposerPathSearchTarget } from "@kilby/client-runtime/state/threads";
 import {
   serializeAssistantCitation,
   withAssistantCitationComment,
-} from "@t3tools/shared/assistantCitations";
+} from "@kilby/shared/assistantCitations";
 import {
   detectComposerPullRequestTrigger,
   isCurrencyAmountQuery,
   isPathWord,
-} from "@t3tools/shared/composerTrigger";
+} from "@kilby/shared/composerTrigger";
 import {
   splitPromptIntoComposerSegments,
   type ComposerPromptSegment,
@@ -337,4 +333,4 @@ export function extendReplacementRangeForTrailingSpace(
   return text[rangeEnd] === " " ? rangeEnd + 1 : rangeEnd;
 }
 
-export { replaceTextRange } from "@t3tools/shared/composerTrigger";
+export { replaceTextRange } from "@kilby/shared/composerTrigger";

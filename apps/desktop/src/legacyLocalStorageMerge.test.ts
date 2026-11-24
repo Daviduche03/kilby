@@ -33,11 +33,11 @@ describe("mergeLegacyLocalStorage", () => {
     mergeLegacyLocalStorage(storage, {
       "t3code:theme": "dark",
       "t3code:prompt-stash:v2": stash("a"),
-      "t3.backgroundActivity.clientId": "v1-client",
+      "kilby.backgroundActivity.clientId": "v1-client",
     });
     assert.equal(storage.getItem("t3code:theme"), "dark");
     assert.equal(storage.getItem("t3code:prompt-stash:v2"), stash("a"));
-    assert.equal(storage.getItem("t3.backgroundActivity.clientId"), null);
+    assert.equal(storage.getItem("kilby.backgroundActivity.clientId"), null);
   });
 
   it("keeps V2 values for plain keys", () => {

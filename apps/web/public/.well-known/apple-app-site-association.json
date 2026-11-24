@@ -3,9 +3,9 @@
     "details": [
       {
         "appIDs": [
-          "ARK85ZXQ4Z.com.t3tools.t3code",
-          "ARK85ZXQ4Z.com.t3tools.t3code.preview",
-          "ARK85ZXQ4Z.com.t3tools.t3code.dev"
+          "ARK85ZXQ4Z.codes.kilby.app",
+          "ARK85ZXQ4Z.codes.kilby.app.preview",
+          "ARK85ZXQ4Z.codes.kilby.app.dev"
         ],
         "components": [{ "/": "/threads/*" }]
       }

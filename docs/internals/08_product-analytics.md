@@ -39,4 +39,4 @@ an authenticated connection does not count as product use.
   UUID per event, backs off on failure, and drops batches after bounded retries so a stuck batch
   cannot loop forever.
 - Dev-runner servers and CI smoke tests disable telemetry (and relay tracing) by default so they do
-  not inflate install counts; set `T3CODE_TELEMETRY_ENABLED=true` to test locally.
+  not inflate install counts; set `KILBY_TELEMETRY_ENABLED=true` to test locally.

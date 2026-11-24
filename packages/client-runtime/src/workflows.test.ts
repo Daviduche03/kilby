@@ -3,7 +3,7 @@ import type {
   WorkflowRun,
   WorkflowRunReference,
   WorkflowStep,
-} from "@t3tools/contracts";
+} from "@kilby/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

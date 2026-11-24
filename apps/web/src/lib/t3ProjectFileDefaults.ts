@@ -1,11 +1,12 @@
 import {
-  T3_PROJECT_FILE_NAME,
+  PROJECT_FILE_NAMES,
   type EnvironmentId,
+  type ProjectFileName,
   type ProjectReadFileResult,
   type T3ProjectFile,
-} from "@t3tools/contracts";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
-import { executeAtomQuery } from "@t3tools/client-runtime/state/runtime";
+} from "@kilby/contracts";
+import { parseT3ProjectFile } from "@kilby/shared/t3ProjectFile";
+import { executeAtomQuery } from "@kilby/client-runtime/state/runtime";
 import { AsyncResult } from "effect/reactivity";
 
 import {
@@ -17,43 +18,47 @@ import { appAtomRegistry } from "~/rpc/atomRegistry";
 function toT3ProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
+  fileName: ProjectFileName,
   result: ProjectReadFileResult | null,
-): T3ProjectFile | null {
-  const data = resolveProjectFileQueryData(
-    environmentId,
-    workspaceRoot,
-    T3_PROJECT_FILE_NAME,
-    result,
-  );
-  if (data === null || data.exists === false || data.truncated) return null;
-  return parseT3ProjectFile(data.contents);
+): T3ProjectFile | null | undefined {
+  const data = resolveProjectFileQueryData(environmentId, workspaceRoot, fileName, result);
+  if (data === null || data.exists === false) return undefined;
+  return data.truncated ? null : parseT3ProjectFile(data.contents);
 }
 
 export async function readT3ProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
 ): Promise<T3ProjectFile | null> {
-  const result = await executeAtomQuery(
-    appAtomRegistry,
-    getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME),
-    { reportDefect: false, reportFailure: false },
-  );
-  return toT3ProjectFile(
-    environmentId,
-    workspaceRoot,
-    result._tag === "Success" ? result.value : null,
-  );
+  for (const fileName of PROJECT_FILE_NAMES) {
+    const result = await executeAtomQuery(
+      appAtomRegistry,
+      getProjectFileQueryAtom(environmentId, workspaceRoot, fileName),
+      { reportDefect: false, reportFailure: false },
+    );
+    const file = toT3ProjectFile(
+      environmentId,
+      workspaceRoot,
+      fileName,
+      result._tag === "Success" ? result.value : null,
+    );
+    if (file !== undefined) return file;
+  }
+  return null;
 }
 
-/** The project's t3.json from an earlier read, or `undefined` when none has loaded yet. */
+/** The project's file from an earlier read, or `undefined` when none has loaded yet. */
 export function peekT3ProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
 ): T3ProjectFile | null | undefined {
-  const result = appAtomRegistry.get(
-    getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME),
-  );
-  return AsyncResult.isSuccess(result)
-    ? toT3ProjectFile(environmentId, workspaceRoot, result.value)
-    : undefined;
+  for (const fileName of PROJECT_FILE_NAMES) {
+    const result = appAtomRegistry.get(
+      getProjectFileQueryAtom(environmentId, workspaceRoot, fileName),
+    );
+    if (!AsyncResult.isSuccess(result)) return undefined;
+    const file = toT3ProjectFile(environmentId, workspaceRoot, fileName, result.value);
+    if (file !== undefined) return file;
+  }
+  return undefined;
 }

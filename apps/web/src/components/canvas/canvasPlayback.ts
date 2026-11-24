@@ -1,4 +1,4 @@
-import type { CanvasDocument, CanvasOperation } from "@t3tools/contracts";
+import type { CanvasDocument, CanvasOperation } from "@kilby/contracts";
 
 import { canvasWireKey } from "~/state/canvasFeed";
 

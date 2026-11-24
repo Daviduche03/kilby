@@ -1,10 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
-import { AVAILABLE_CONNECTION_STATE } from "@t3tools/client-runtime/connection";
+import { AVAILABLE_CONNECTION_STATE } from "@kilby/client-runtime/connection";
 import {
   nudgeReconnectDuringUpdateRestart,
   serverUpdateStateAtom,
-} from "@t3tools/client-runtime/state/server";
-import { EnvironmentId, type ServerConfig } from "@t3tools/contracts";
+} from "@kilby/client-runtime/state/server";
+import { EnvironmentId, type ServerConfig } from "@kilby/contracts";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -411,7 +411,7 @@ export function startDesktopUpdateLaunchNotice(): () => void {
           type: "error",
           title: m(msg("Update did not apply")),
           description: m(
-            msg("T3 Code is still on {current}. Install {version} again from the update button.", {
+            msg("Kilby is still on {current}. Install {version} again from the update button.", {
               current: APP_VERSION,
               version: notAppliedVersion,
             }),

@@ -1,4 +1,6 @@
-import { fromLenientJson } from "@t3tools/shared/schemaJson";
+// @effect-diagnostics nodeBuiltinImport:off - reads the home selection before Electron is ready.
+import * as NodeFS from "node:fs";
+import { fromLenientJson } from "@kilby/shared/schemaJson";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
@@ -20,6 +22,7 @@ interface EarlyDesktopSettingsInput {
   readonly homeDirectory: string;
   readonly joinPath: JoinPath;
   readonly readFileString: (path: string) => string;
+  readonly pathExists?: (path: string) => boolean;
 }
 
 type EarlyLinuxElectronOptionsInput = EarlyDesktopSettingsInput;
@@ -31,7 +34,7 @@ export interface EarlyLinuxElectronOptions {
 }
 
 export const resolveLinuxDesktopEntryName = (isDevelopment: boolean): string =>
-  isDevelopment ? "com.t3tools.T3Code.Development.desktop" : "com.t3tools.T3Code.desktop";
+  isDevelopment ? "codes.kilby.app.Development.desktop" : "codes.kilby.app.desktop";
 
 const trimNonEmpty = (value: string | undefined): string | null => {
   const trimmed = value?.trim();
@@ -52,18 +55,20 @@ function resolveEarlyDesktopSettingsPath(input: {
   readonly env: NodeJS.ProcessEnv;
   readonly homeDirectory: string;
   readonly joinPath: JoinPath;
+  readonly pathExists?: (path: string) => boolean;
 }): string {
-  const t3Home = Option.fromUndefinedOr(input.env.T3CODE_HOME);
+  const kilbyHome = Option.fromUndefinedOr(input.env.KILBY_HOME ?? input.env.T3CODE_HOME);
   const baseDir = resolveDesktopBaseDir({
     homeDirectory: input.homeDirectory,
     joinPath: input.joinPath,
-    t3Home,
+    kilbyHome,
+    pathExists: input.pathExists ?? ((target) => NodeFS.existsSync(target)),
   });
   const stateDir = resolveDesktopStateDir({
     baseDir,
     isDevelopment: isDevelopmentEnvironment(input.env),
     joinPath: input.joinPath,
-    t3Home,
+    kilbyHome,
   });
   return input.joinPath(stateDir, "desktop-settings.json");
 }

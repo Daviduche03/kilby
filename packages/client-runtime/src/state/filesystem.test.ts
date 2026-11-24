@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { AuthFilesystemReadScope, AuthOrchestrationReadScope } from "@t3tools/contracts";
+import { AuthFilesystemReadScope, AuthOrchestrationReadScope } from "@kilby/contracts";
 
 import {
   createBrowseNavigationCoordinator,
@@ -71,10 +71,10 @@ describe("filesystem read access", () => {
 
 describe("filesystem browse model", () => {
   it("derives the browse target and navigation state", () => {
-    expect(getFilesystemBrowsePath("~/projects/t3")).toEqual({
+    expect(getFilesystemBrowsePath("~/projects/kilby")).toEqual({
       isBrowsing: true,
       directoryPath: "~/projects/",
-      filterQuery: "t3",
+      filterQuery: "kilby",
       parentPath: "~/",
       canBrowseUp: true,
     });
@@ -115,7 +115,9 @@ describe("filesystem browse model", () => {
     });
     expect(getFilesystemBrowseTabCompletion([], "x")).toBeNull();
     // The list also shows substring and fuzzy matches; Tab completes only the typed name.
-    expect(getFilesystemBrowseTabCompletion([entry("t3code"), entry("my-t3code")], "t3")).toEqual({
+    expect(
+      getFilesystemBrowseTabCompletion([entry("t3code"), entry("my-t3code")], "kilby"),
+    ).toEqual({
       name: "t3code",
       isComplete: true,
     });
@@ -177,7 +179,7 @@ describe("browse navigation", () => {
 });
 
 describe("browse entry filtering", () => {
-  const entries = ["my-t3code", "t3code", "cotton", "T3Code-old", ".t3", "docs"].map((name) => ({
+  const entries = ["my-t3code", "t3code", "cotton", "T3Code-old", ".kilby", "docs"].map((name) => ({
     name,
     fullPath: `~/code/${name}`,
   }));
@@ -207,8 +209,8 @@ describe("browse entry filtering", () => {
   });
 
   it("shows dot folders only when the query starts with a dot", () => {
-    expect(names("t3")).not.toContain(".t3");
-    expect(filterFilesystemBrowseEntries(entries, ".t3")).toEqual({
+    expect(names("kilby")).not.toContain(".kilby");
+    expect(filterFilesystemBrowseEntries(entries, ".kilby")).toEqual({
       visibleEntries: [entries[4]],
       exactEntry: entries[4],
     });

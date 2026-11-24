@@ -4,7 +4,7 @@ import {
   EnvironmentId,
   MessageId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@kilby/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { serializeAssistantCitation } from "./assistantCitations.ts";
@@ -579,22 +579,22 @@ describe("threadLinkContextReferences", () => {
       [
         "https://app.t3.codes/threads/env-1/t1",
         "<t3-thread://v2/env-1/t2>",
-        "[Written](https://app.t3.codes/threads/env-2/t3)",
+        "[Written](https://app.t3.codes/threads/env-2/kilby)",
       ].join(" "),
       [],
-      ({ threadId }) => (threadId === "t3" ? undefined : `Title ${threadId}`),
+      ({ threadId }) => (threadId === "kilby" ? undefined : `Title ${threadId}`),
     );
     expect(pasted.text).toBe(
       [
         reference("env-1", "t1", "Title t1"),
         reference("env-1", "t2", "Title t2"),
-        reference("env-2", "t3", "Written"),
+        reference("env-2", "kilby", "Written"),
       ].join(" "),
     );
     expect(pasted.records).toEqual([
       threadContextRecord(thread("env-1", "t1"), "Title t1"),
       threadContextRecord(thread("env-1", "t2"), "Title t2"),
-      threadContextRecord(thread("env-2", "t3"), "Written"),
+      threadContextRecord(thread("env-2", "kilby"), "Written"),
     ]);
   });
 
@@ -616,7 +616,7 @@ describe("threadLinkContextReferences", () => {
     const text = [
       "https://app.t3.codes/threads/elsewhere/t1",
       "[Old](t3-thread://v1/t2)",
-      "`https://app.t3.codes/threads/env-1/t3`",
+      "`https://app.t3.codes/threads/env-1/kilby`",
     ].join(" ");
     const pasted = threadLinkContextReferences(
       text,

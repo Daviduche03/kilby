@@ -1,7 +1,7 @@
 import { useId, useSyncExternalStore } from "react";
 
-import type { RoutePoint } from "@t3tools/shared/canvasRouting";
-import { buildCanvasWireGeometry, type CanvasWireGeometry } from "@t3tools/shared/canvasSchematic";
+import type { RoutePoint } from "@kilby/shared/canvasRouting";
+import { buildCanvasWireGeometry, type CanvasWireGeometry } from "@kilby/shared/canvasSchematic";
 
 import { useMediaQuery } from "~/hooks/useMediaQuery";
 import type { DesignPart } from "../sampleCircuit";

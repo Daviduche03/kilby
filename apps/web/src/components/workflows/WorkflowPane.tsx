@@ -1,6 +1,6 @@
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { workflowReferenceLabel } from "@t3tools/client-runtime/workflows";
-import { EnvironmentId, ThreadId, type WorkflowRunReference } from "@t3tools/contracts";
+import { scopeThreadRef } from "@kilby/client-runtime/environment";
+import { workflowReferenceLabel } from "@kilby/client-runtime/workflows";
+import { EnvironmentId, ThreadId, type WorkflowRunReference } from "@kilby/contracts";
 import { useGT } from "gt-react";
 import { BotIcon, Maximize2Icon, XIcon } from "lucide-react";
 

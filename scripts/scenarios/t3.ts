@@ -1,4 +1,4 @@
-// `test` for web scenarios: e2e's web test plus `t3`, which seeds state and opens the signed-in
+// `test` for web scenarios: e2e's web test plus `kilby`, which seeds state and opens the signed-in
 // app. `t3-mobile.ts` is the same for the iOS app.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -11,8 +11,8 @@ import {
   type ProjectMutation,
   ProjectId,
   WsRpcGroup,
-} from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+} from "@kilby/contracts";
+import * as HostProcess from "@kilby/shared/HostProcess";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -33,7 +33,7 @@ import {
 import { RpcClient, RpcSerialization } from "effect/rpc";
 import { Socket } from "effect/socket";
 
-import { APP_DIR, T3_HOME } from "../e2e.config.ts";
+import { APP_DIR, KILBY_HOME } from "../e2e.config.ts";
 import { run, ScenarioError } from "./shell.ts";
 
 export interface T3State {
@@ -61,7 +61,7 @@ export interface T3Thread {
 
 export interface T3 extends T3State {
   /**
-   * Opens the app, signed in, at a path or on a thread `t3.thread` returned. Opening the thread
+   * Opens the app, signed in, at a path or on a thread `kilby.thread` returned. Opening the thread
    * by its link is the reliable way to reach it: a sidebar row covers its own title text.
    */
   readonly open: (target?: string | T3Thread) => Promise<void>;
@@ -244,7 +244,7 @@ const sameSite = { lax: "Lax", strict: "Strict", none: "None" } as const;
 const signIn = Effect.fn("scenario.signIn")(function* (baseUrl: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const credential = yield* fs.readFileString(path.join(T3_HOME, "browser-dev-token"));
+  const credential = yield* fs.readFileString(path.join(KILBY_HOME, "browser-dev-token"));
   const client = yield* HttpApiClient.make(EnvironmentHttpApi, { baseUrl });
   // Only the cookies are read: a proof runs this against a base server whose body may differ.
   const response = yield* client.auth
@@ -287,7 +287,7 @@ const signIn = Effect.fn("scenario.signIn")(function* (baseUrl: string) {
 
 /** The id every thread link starts with, asked of the server the app talks to. */
 export const environmentId = (baseUrl: string) =>
-  HttpClient.get(`${baseUrl}/.well-known/t3/environment`).pipe(
+  HttpClient.get(`${baseUrl}/.well-known/kilby/environment`).pipe(
     Effect.flatMap(HttpClientResponse.filterStatusOk),
     Effect.flatMap(
       HttpClientResponse.schemaBodyJson(Schema.Struct({ environmentId: Schema.String })),
@@ -325,7 +325,7 @@ export const rpcClient = Effect.fn("scenario.rpcClient")(function* (home: string
 
 export const test = base.extend<{ t3: T3 }>({
   t3: async ({ app, browser }, use) => {
-    const { state, cleanup } = makeState(T3_HOME);
+    const { state, cleanup } = makeState(KILBY_HOME);
     await use({
       ...state,
       open: async (target = "/") => {

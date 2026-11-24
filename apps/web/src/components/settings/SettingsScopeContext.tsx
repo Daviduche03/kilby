@@ -1,5 +1,10 @@
-import { type EnvironmentId, T3_PROJECT_FILE_NAME, type T3ProjectFile } from "@t3tools/contracts";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+import {
+  type EnvironmentId,
+  PROJECT_FILE_NAMES,
+  type ProjectFileName,
+  type T3ProjectFile,
+} from "@kilby/contracts";
+import { parseT3ProjectFile } from "@kilby/shared/t3ProjectFile";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useMessages } from "gt-react";
@@ -27,20 +32,37 @@ const memberProjectFilesAtom = Atom.family((membersKey: string) => {
   const members = JSON.parse(membersKey) as ReadonlyArray<ProjectFileMember>;
   return Atom.make((get) => {
     const files = new Map<string, T3ProjectFile | null>();
-    for (const [environmentId, workspaceRoot, physicalProjectKey] of members) {
-      const result = get(
-        getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME),
-      );
-      if (result.waiting) continue;
+    const readMemberFile = (
+      environmentId: EnvironmentId,
+      workspaceRoot: string,
+      physicalProjectKey: string,
+      fileName: ProjectFileName,
+    ) => {
+      const result = get(getProjectFileQueryAtom(environmentId, workspaceRoot, fileName));
+      if (result.waiting) return { waiting: true } as const;
       const data =
-        get(optimisticFileAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME))?.data ??
+        get(optimisticFileAtom(environmentId, workspaceRoot, fileName))?.data ??
         AsyncResult.getOrElse(result, () => null);
-      files.set(
-        physicalProjectKey,
-        data === null || data.exists === false || data.truncated
-          ? null
-          : parseT3ProjectFile(data.contents),
-      );
+      if (data === null) return { waiting: false, file: null } as const;
+      if (data.exists === false) return undefined;
+      return {
+        waiting: false,
+        file: data.truncated ? null : parseT3ProjectFile(data.contents),
+      } as const;
+    };
+    for (const [environmentId, workspaceRoot, physicalProjectKey] of members) {
+      let resolved: { readonly waiting: boolean; readonly file?: T3ProjectFile | null } = {
+        waiting: false,
+        file: null,
+      };
+      for (const fileName of PROJECT_FILE_NAMES) {
+        const value = readMemberFile(environmentId, workspaceRoot, physicalProjectKey, fileName);
+        if (value === undefined) continue;
+        resolved = value;
+        break;
+      }
+      if (resolved.waiting) continue;
+      files.set(physicalProjectKey, resolved.file ?? null);
     }
     return files;
   }).pipe(Atom.withLabel(`web-settings-member-project-files:${membersKey}`));

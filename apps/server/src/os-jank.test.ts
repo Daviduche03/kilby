@@ -1,7 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { it as effectIt } from "@effect/vitest";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { CommandAvailability, WindowsShellEnvironment } from "@t3tools/shared/shell";
+import * as HostProcess from "@kilby/shared/HostProcess";
+import { CommandAvailability, WindowsShellEnvironment } from "@kilby/shared/shell";
 import * as Effect from "effect/Effect";
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- Observe the existing synchronous shell probe without launching the user's login shell.
 import * as NodeChildProcess from "node:child_process";
@@ -127,9 +127,9 @@ effectIt.effect("keeps mise's PATH record with the login shell PATH", () =>
             "__T3CODE_ENV_PATH_START__",
             "/home/me/.local/bin:/mise/installs/claude/latest:/mise/shims",
             "__T3CODE_ENV_PATH_END__",
-            "__T3CODE_ENV___MISE_DIFF_START__",
+            "__KILBY_ENV___MISE_DIFF_START__",
             "mise-diff",
-            "__T3CODE_ENV___MISE_DIFF_END__",
+            "__KILBY_ENV___MISE_DIFF_END__",
           ].join("\n"),
         ),
     ),
@@ -161,12 +161,12 @@ effectIt.effect(
               "__T3CODE_ENV_PATH_START__",
               "/opt/homebrew/bin",
               "__T3CODE_ENV_PATH_END__",
-              "__T3CODE_ENV_JAVA_HOME_START__",
+              "__KILBY_ENV_JAVA_HOME_START__",
               "/opt/homebrew/opt/openjdk@17",
-              "__T3CODE_ENV_JAVA_HOME_END__",
-              "__T3CODE_ENV_T3CODE_FEATURE_FLAGS_START__",
+              "__KILBY_ENV_JAVA_HOME_END__",
+              "__KILBY_ENV_KILBY_FEATURE_FLAGS_START__",
               "tanstack_source",
-              "__T3CODE_ENV_T3CODE_FEATURE_FLAGS_END__",
+              "__KILBY_ENV_KILBY_FEATURE_FLAGS_END__",
             ].join("\n"),
           ),
       ),
@@ -177,7 +177,7 @@ effectIt.effect(
             SHELL: "/bin/zsh",
             PATH: "/usr/bin",
             JAVA_HOME: "/custom/jdk",
-            T3CODE_FEATURE_FLAGS: "",
+            KILBY_FEATURE_FLAGS: "",
           };
 
           for (const env of [missing, explicit]) {
@@ -190,8 +190,8 @@ effectIt.effect(
 
           assert.equal(missing.JAVA_HOME, "/opt/homebrew/opt/openjdk@17");
           assert.equal(explicit.JAVA_HOME, "/custom/jdk");
-          assert.equal(missing.T3CODE_FEATURE_FLAGS, "tanstack_source");
-          assert.equal(explicit.T3CODE_FEATURE_FLAGS, "");
+          assert.equal(missing.KILBY_FEATURE_FLAGS, "tanstack_source");
+          assert.equal(explicit.KILBY_FEATURE_FLAGS, "");
         }),
       (probe) => Effect.sync(() => probe.mockRestore()),
     ),

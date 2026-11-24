@@ -47,13 +47,13 @@ import {
   ThreadId,
   SERVER_BROWSER_AUTOMATION_CLIENT_ID,
   type PreviewAppearancePreference,
-} from "@t3tools/contracts";
-import { AgentScope, agentScopeLauncherScript } from "@t3tools/shared/AgentScope";
-import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { appLinkUrl } from "@t3tools/shared/appLinks";
-import { normalizePreviewUrl } from "@t3tools/shared/preview";
-import { resolvePreviewViewport } from "@t3tools/shared/previewViewport";
+} from "@kilby/contracts";
+import { AgentScope, agentScopeLauncherScript } from "@kilby/shared/AgentScope";
+import { writeFileStringAtomically } from "@kilby/shared/atomicWrite";
+import * as HostProcess from "@kilby/shared/HostProcess";
+import { appLinkUrl } from "@kilby/shared/appLinks";
+import { normalizePreviewUrl } from "@kilby/shared/preview";
+import { resolvePreviewViewport } from "@kilby/shared/previewViewport";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
@@ -304,7 +304,7 @@ export class ServerBrowser extends Context.Service<
 
     readonly profileReporter: Effect.Effect<ProfileReporter, never, Scope.Scope>;
   }
->()("t3/preview/ServerBrowser") {}
+>()("kilby/preview/ServerBrowser") {}
 
 interface ViewerState {
   readonly id: string;
@@ -2885,7 +2885,7 @@ const make = Effect.gen(function* () {
           throw new ServerBrowserPage.ServerBrowserOperationError({
             tag: "PreviewAutomationExecutionError",
             message:
-              "The desktop did not draw the page at the new size. Show or restore the T3 Code window and try again.",
+              "The desktop did not draw the page at the new size. Show or restore the Kilby window and try again.",
           });
         }
         // Only a read after the draw, with no page resize or load during it, measures this resize.

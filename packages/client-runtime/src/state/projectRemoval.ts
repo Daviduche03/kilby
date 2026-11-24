@@ -1,4 +1,4 @@
-import { isListedThreadLineage } from "@t3tools/contracts";
+import { isListedThreadLineage } from "@kilby/contracts";
 
 import type { EnvironmentProject, EnvironmentThreadShell } from "./models.ts";
 import { mFallback, msg } from "gt-i18n";
@@ -71,15 +71,11 @@ export function planProjectRemoval<
       ? [
           resolve(
             msg(
-              "Those threads and any archived threads are deleted from T3 Code. Provider sessions are kept.",
+              "Those threads and any archived threads are deleted from Kilby. Provider sessions are kept.",
             ),
           ),
         ]
-      : [
-          resolve(
-            msg("Any archived threads are deleted from T3 Code. Provider sessions are kept."),
-          ),
-        ]),
+      : [resolve(msg("Any archived threads are deleted from Kilby. Provider sessions are kept."))]),
     isWholeGroup && !hasOtherMembers
       ? resolve(msg("This removes only the project entries, not the files on disk."))
       : resolve(msg("Other entries in this grouped project are unaffected.")),

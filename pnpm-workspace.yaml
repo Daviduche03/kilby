@@ -100,6 +100,10 @@ catalog:
   unified: 11.0.5
 
 overrides:
+  # The tscircuit viewer packages depend on TypeScript 5.9 for their evaluator. A second
+  # TypeScript also resolved a second @volar/typescript peer and with it a second vite-plus
+  # copy, which loaded two vitest registries and broke `it.layer` in tests. One compiler.
+  typescript: 5.9.3
   # tscircuit viewers pulled by the demo route need this newer utility; older
   # copies resolved through other tscircuit packages lack exports they import.
   "@tscircuit/circuit-json-util": "0.0.131"

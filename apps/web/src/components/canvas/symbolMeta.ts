@@ -1,1 +1,1 @@
-export { nextDesignator, symbolMeta, type SymbolMeta } from "@t3tools/shared/canvasSymbols";
+export { nextDesignator, symbolMeta, type SymbolMeta } from "@kilby/shared/canvasSymbols";

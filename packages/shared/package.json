@@ -1,5 +1,5 @@
 {
-  "name": "@t3tools/shared",
+  "name": "@kilby/shared",
   "private": true,
   "type": "module",
   "exports": {
@@ -447,6 +447,10 @@
       "types": "./src/httpReadiness.ts",
       "import": "./src/httpReadiness.ts"
     },
+    "./legacyEnv": {
+      "types": "./src/legacyEnv.ts",
+      "import": "./src/legacyEnv.ts"
+    },
     "./devHome": {
       "types": "./src/devHome.ts",
       "import": "./src/devHome.ts"
@@ -721,9 +725,9 @@
     "test": "vp test run --config ../../vite.config.ts --dir ."
   },
   "dependencies": {
+    "@kilby/contracts": "workspace:*",
     "@noble/curves": "catalog:",
     "@noble/hashes": "catalog:",
-    "@t3tools/contracts": "workspace:*",
     "effect": "catalog:",
     "ffi-rs": "1.3.2",
     "get-east-asian-width": "^1.6.0",

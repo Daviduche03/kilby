@@ -2,11 +2,8 @@ import {
   downscalableImageMimeType,
   fitImageAttachmentSize,
   IMAGE_ATTACHMENT_MAX_EDGE,
-} from "@t3tools/client-runtime/image-attachment-size";
-import {
-  IMAGE_DIMENSIONS_HEADER_BYTES,
-  readImageDimensions,
-} from "@t3tools/shared/imageDimensions";
+} from "@kilby/client-runtime/image-attachment-size";
+import { IMAGE_DIMENSIONS_HEADER_BYTES, readImageDimensions } from "@kilby/shared/imageDimensions";
 import { msg } from "gt-react";
 
 import { m } from "../i18n/messages";

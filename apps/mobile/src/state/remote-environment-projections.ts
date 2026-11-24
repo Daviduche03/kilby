@@ -1,9 +1,6 @@
-import type {
-  EnvironmentPresentation,
-  PreparedConnection,
-} from "@t3tools/client-runtime/connection";
-import { connectionCatalogDisplayUrl } from "@t3tools/client-runtime/connection";
-import type { EnvironmentId, ServerConfig } from "@t3tools/contracts";
+import type { EnvironmentPresentation, PreparedConnection } from "@kilby/client-runtime/connection";
+import { connectionCatalogDisplayUrl } from "@kilby/client-runtime/connection";
+import type { EnvironmentId, ServerConfig } from "@kilby/contracts";
 import * as Option from "effect/Option";
 import { Atom } from "effect/reactivity";
 

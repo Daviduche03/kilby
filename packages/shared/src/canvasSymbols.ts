@@ -1,4 +1,4 @@
-import type { CanvasPin } from "@t3tools/contracts";
+import type { CanvasPin } from "@kilby/contracts";
 import { getSvg, symbols } from "schematic-symbols";
 
 import { CANVAS_GRID_MM } from "./canvasLayout.ts";

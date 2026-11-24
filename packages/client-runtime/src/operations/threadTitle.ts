@@ -1,10 +1,10 @@
 import { mFallback, msg } from "gt-i18n";
 import type { MFunctionType } from "gt-i18n/types";
-import type { ChatAttachment } from "@t3tools/contracts";
-import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
-import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
-import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
-import { truncate } from "@t3tools/shared/String";
+import type { ChatAttachment } from "@kilby/contracts";
+import { assistantCitationsToPlainText } from "@kilby/shared/assistantCitations";
+import { replaceComposerContextReferences } from "@kilby/shared/composerContextReferences";
+import { composerFileLinksToPlainText } from "@kilby/shared/composerInlineTokens";
+import { truncate } from "@kilby/shared/String";
 
 import { collectComposerModelMentions } from "../composerModelMentions.ts";
 

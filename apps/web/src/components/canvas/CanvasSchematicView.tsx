@@ -7,10 +7,10 @@ import { withMirroredPins, type CanvasDocumentPart, type CanvasLabelSide } from 
 import { canvasWireKey } from "./canvasPlayback";
 import { CanvasSimOverlay } from "./simulation/CanvasSimOverlay";
 import { useLiveSimulation } from "./simulation/useLiveSimulation";
-import { routeMidpoint, routeToPoints, routeWire } from "@t3tools/shared/canvasRouting";
-import { buildCanvasWireGeometry } from "@t3tools/shared/canvasSchematic";
+import { routeMidpoint, routeToPoints, routeWire } from "@kilby/shared/canvasRouting";
+import { buildCanvasWireGeometry } from "@kilby/shared/canvasSchematic";
 import { CANVAS_PPM, CANVAS_SHEET_HEIGHT, CANVAS_SHEET_WIDTH } from "./CanvasStage";
-import { canvasToMm, canvasToPx } from "@t3tools/shared/canvasLayout";
+import { canvasToMm, canvasToPx } from "@kilby/shared/canvasLayout";
 
 /** Pixels per millimetre at 100% zoom. The stage applies zoom and pan on top. */
 const PPM = CANVAS_PPM;

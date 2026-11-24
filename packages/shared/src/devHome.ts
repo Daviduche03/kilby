@@ -1,4 +1,4 @@
-/** Worktrees use isolated .t3 state; ambient T3CODE_HOME could otherwise select the live userdata database. */
+/** Worktrees use isolated .kilby state; ambient KILBY_HOME could otherwise select the live userdata database. */
 
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -51,10 +51,10 @@ export const resolveGitWorktreePath = Effect.fn("devHome.resolveGitWorktreePath"
 });
 
 /**
- * Deliberately does not require the directory to exist yet: falling back
- * because it is missing would send callers at the shared home.
+ * Setup markers live in `.t3` for every worktree, so only actual dev/userdata state
+ * keeps a worktree on the legacy name; a fresh worktree starts in `.kilby`.
  */
-export const resolveWorktreeT3Home = Effect.fn("devHome.resolveWorktreeT3Home")(function* (
+export const resolveWorktreeDevHome = Effect.fn("devHome.resolveWorktreeDevHome")(function* (
   cwd: string,
 ): Effect.fn.Return<string | undefined, never, FileSystem.FileSystem | Path.Path> {
   const worktreePath = yield* resolveGitWorktreePath(cwd);
@@ -62,5 +62,27 @@ export const resolveWorktreeT3Home = Effect.fn("devHome.resolveWorktreeT3Home")(
     return undefined;
   }
   const path = yield* Path.Path;
-  return path.join(worktreePath, ".t3");
+  const fileSystem = yield* FileSystem.FileSystem;
+  const current = path.join(worktreePath, ".kilby");
+  const legacy = path.join(worktreePath, ".t3");
+  const cwdPath = path.resolve(cwd);
+  const inside = (directory: string) =>
+    cwdPath === directory || cwdPath.startsWith(`${directory}${path.sep}`);
+  const exists = (target: string) =>
+    fileSystem.exists(target).pipe(Effect.orElseSucceed(() => false));
+
+  // A caller already pointed at one of the homes (storage cleanup asks about its base dir).
+  if (inside(current)) {
+    return current;
+  }
+  if (inside(legacy)) {
+    return legacy;
+  }
+  if (yield* exists(current)) {
+    return current;
+  }
+  if ((yield* exists(path.join(legacy, "userdata"))) || (yield* exists(path.join(legacy, "dev")))) {
+    return legacy;
+  }
+  return current;
 });

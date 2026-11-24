@@ -1,5 +1,5 @@
 {
-  "name": "@t3tools/kicad-import",
+  "name": "@kilby/kicad-import",
   "private": true,
   "type": "module",
   "exports": {

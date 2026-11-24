@@ -1,5 +1,9 @@
+import { aliasLegacyEnv } from "@kilby/shared/legacyEnv";
 import * as MacPermissions from "./permissions/MacPermissions.ts";
 import { handleStdioError } from "./app/stdioErrors.ts";
+
+// Before DesktopConfig or the server child process reads anything.
+aliasLegacyEnv();
 
 for (const stream of [process.stdout, process.stderr]) {
   stream.on("error", handleStdioError);
@@ -19,8 +23,8 @@ import * as Layer from "effect/Layer";
 
 import * as Electron from "electron";
 
-import * as NetService from "@t3tools/shared/Net";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as NetService from "@kilby/shared/Net";
+import * as HostProcess from "@kilby/shared/HostProcess";
 
 import * as DesktopIpc from "./ipc/DesktopIpc.ts";
 import * as ElectronApp from "./electron/ElectronApp.ts";

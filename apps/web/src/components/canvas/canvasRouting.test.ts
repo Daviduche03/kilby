@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { CANVAS_PPM, CANVAS_SHEET_HEIGHT, CANVAS_SHEET_WIDTH } from "./CanvasStage";
-import { separateCanvasParts } from "@t3tools/shared/canvasModel";
+import { separateCanvasParts } from "@kilby/shared/canvasModel";
 import {
   routeToPoints,
   routeWire,
@@ -10,7 +10,7 @@ import {
   visualNetTree,
   type RouteBox,
   type RoutePoint,
-} from "@t3tools/shared/canvasRouting";
+} from "@kilby/shared/canvasRouting";
 import { partBox, pinFacing, pinPoint, symbolPins } from "./sampleCircuit";
 
 const box: RouteBox = { ref: "U1", left: 40, right: 60, top: 40, bottom: 60 };

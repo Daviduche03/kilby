@@ -4,6 +4,10 @@ import * as NodeSea from "node:sea";
 import * as NodeURL from "node:url";
 
 import { isEntrypoint } from "./entrypoint.ts";
+import { aliasLegacyEnv } from "@kilby/shared/legacyEnv";
+
+// Before any config is read: a shell that still exports T3CODE_* keeps working.
+aliasLegacyEnv();
 
 // Loads the CLI outside the launcher's module graph. Packaged builds embed it as a raw asset.
 async function loadCliMain(): Promise<typeof import("./binMain.ts")> {
