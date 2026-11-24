@@ -310,6 +310,8 @@ peerDependencyRules:
     "jscad-electronics>three": "*"
     "jscad-electronics>circuit-json": "*"
     "jscad-electronics>@tscircuit/alphabet": "*"
+    "@tscircuit/3d-viewer>react": "*"
+    "@tscircuit/3d-viewer>react-dom": "*"
     "jscad-fiber>react": "*"
     "jscad-fiber>react-dom": "*"
     "use-mouse-matrix-transform>react": "*"

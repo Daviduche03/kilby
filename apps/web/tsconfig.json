@@ -11,6 +11,7 @@
     "paths": {
       "~/*": ["./src/*"],
       "@tscircuit/eval": ["./src/types/tscircuit-eval.d.ts"],
+      "@tscircuit/3d-viewer": ["./src/types/tscircuit-3d-viewer.d.ts"],
       "@tscircuit/schematic-viewer": ["./src/types/tscircuit-schematic-viewer.d.ts"],
       "@tscircuit/pcb-viewer": ["./src/types/tscircuit-pcb-viewer.d.ts"]
     },

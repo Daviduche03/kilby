@@ -1066,6 +1066,78 @@
         "licenseId": "MIT",
         "copyrights": ["Copyright (c) 2024 tscircuit"]
       }
+    },
+    {
+      "name": "@tscircuit/3d-viewer",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/3d-viewer",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "jscad-electronics",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/jscad-electronics",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@jscad/regl-renderer",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/jscad/OpenJSCAD.org",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@jscad/stl-serializer",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/jscad/OpenJSCAD.org",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "troika-three-text",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/protectwise/troika",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "three-stdlib",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/pmndrs/three-stdlib",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "react-hot-toast",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/timolins/react-hot-toast",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/cableprinter",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/cableprinter",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
     }
   ]
 }

@@ -1099,9 +1099,6 @@ importers:
       '@fontsource-variable/inter':
         specifier: ^5.3.0
         version: 5.3.0
-      '@jscad/modeling':
-        specifier: ^2.13.0
-        version: 2.13.0
       '@kilby/client-runtime':
         specifier: workspace:*
         version: link:../../packages/client-runtime
@@ -1183,12 +1180,15 @@ importers:
       '@tiptap/starter-kit':
         specifier: ^3.31.3
         version: 3.31.3
+      '@tscircuit/3d-viewer':
+        specifier: 0.0.654
+        version: 0.0.654(@jscad/modeling@2.13.0)(@tscircuit/alphabet@0.0.24(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(@tscircuit/core@0.0.2462(c603f0fbd43138ed1725fed7f51b46a2))(@tscircuit/footprinter@0.0.451(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(format-si-unit@0.0.12(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3)(zod@3.25.76)
       '@tscircuit/core':
         specifier: 0.0.2462
-        version: 0.0.2462(412688e50f5ea218bede263f9a47bef7)
+        version: 0.0.2462(c603f0fbd43138ed1725fed7f51b46a2)
       '@tscircuit/eval':
         specifier: 0.0.1850
-        version: 0.0.1850(@tscircuit/core@0.0.2462(412688e50f5ea218bede263f9a47bef7))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)
+        version: 0.0.1850(@tscircuit/core@0.0.2462(c603f0fbd43138ed1725fed7f51b46a2))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)
       '@tscircuit/pcb-viewer':
         specifier: 1.11.453
         version: 1.11.453(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(@types/react@19.3.0)(@voidzero-dev/vite-plus-core@1.4.0(@types/node@24.12.4)(@volar/typescript@2.4.28(typescript@5.9.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(typescript@5.9.3)(unrun@0.2.39)(yaml@2.9.0))(format-si-unit@0.0.12(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@8.1.1)(typescript@5.9.3)
@@ -1197,7 +1197,7 @@ importers:
         version: 0.0.744(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(react@19.3.0)(zod@3.25.76)
       '@tscircuit/schematic-viewer':
         specifier: 2.0.111
-        version: 2.0.111(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(format-si-unit@0.0.12(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.180.0)(typescript@5.9.3))(typescript@5.9.3)(zod@3.25.76)
+        version: 2.0.111(@tscircuit/alphabet@0.0.24(typescript@5.9.3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(format-si-unit@0.0.12(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.165.0)(typescript@5.9.3))(typescript@5.9.3)(zod@3.25.76)
       canvas-confetti:
         specifier: 1.9.4
         version: 1.9.4
@@ -1297,9 +1297,6 @@ importers:
       tailwind-merge:
         specifier: ^3.4.0
         version: 3.6.0
-      three:
-        specifier: 0.180.0
-        version: 0.180.0
       tiff:
         specifier: 7.1.3
         version: 7.1.3
@@ -1333,7 +1330,7 @@ importers:
         version: 1.168.13(@tanstack/react-router@1.170.10(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@voidzero-dev/vite-plus-core@1.4.0(@types/node@24.12.4)(@volar/typescript@2.4.28(typescript@5.9.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(typescript@5.9.3)(unrun@0.2.39)(yaml@2.9.0))(supports-color@8.1.1)
       '@tscircuit/runframe':
         specifier: 0.0.3323
-        version: 0.0.3323(1dd8f56de2c5f98741a53278d811fae3)
+        version: 0.0.3323(c63a9e2f857e760dd86e4741af706e50)
       '@types/canvas-confetti':
         specifier: 1.9.0
         version: 1.9.0
@@ -4999,8 +4996,17 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
+  '@jscad/array-utils@2.1.4':
+    resolution: {integrity: sha512-c31r4zSKsE+4Xfwk2V8monDA0hx5G89QGzaakWVUvuGNowYS9WSsYCwHiTIXodjR+HEnDu4okQ7k/whmP0Ne2g==}
+
   '@jscad/modeling@2.13.0':
     resolution: {integrity: sha512-Thv/JJZZOMzQ9rfhP+75PbgrNbBTZduRL+ClaGfGFts9+JdIXcUueqRL3NtZZ/v/hyZCUBkPSRxHIi4icz04tQ==}
+
+  '@jscad/regl-renderer@2.6.15':
+    resolution: {integrity: sha512-skjI+ZAgEHBFwHF2cmWaDZXGvaCGbRRMGr7ua7ZoZB67Vh5DlpdqV/7rAIPyWWE/8pGsUrxjqSm3TUOeLxzg+w==}
+
+  '@jscad/stl-serializer@2.1.23':
+    resolution: {integrity: sha512-bSaz2hte30ig2kT1ogBQIjQVGD0Nu1dDyQ4q+fHBFKKmJ8A7ximnFZj7hgQegm3XUD6pSE5KwzPWspCyRWQ5kA==}
 
   '@jscadui/3mf-export@0.5.0':
     resolution: {integrity: sha512-y5vZktqCjyi7wA38zqNlLIdZUIRZoOO9vCjLzwmL4bR0hk7B/Zm1IeffzJPFe1vFc0C1IEv3hm8caDv3doRk9g==}
@@ -8043,6 +8049,21 @@ packages:
   '@ts-morph/common@0.29.0':
     resolution: {integrity: sha512-35oUmphHbJvQ/+UTwFNme/t2p3FoKiGJ5auTjjpNTop2dyREspirjMy82PLSC1pnDJ8ah1GU98hwpVt64YXQsg==}
 
+  '@tscircuit/3d-viewer@0.0.654':
+    resolution: {integrity: sha512-txEtXrZ8aA5glS9mwAkfRigILFxfcejEkR6yzr4cjZ8uIBe7zrbzL85DvIGfNsHpbrZ4SxDZdlOQcLKbLoaXSA==}
+    engines: {node: 24.x}
+    peerDependencies:
+      '@tscircuit/circuit-json-util': 0.0.131
+      '@tscircuit/core': 0.0.2462
+      react: 19.1.0
+      react-dom: 19.1.0
+      zod: '*'
+
+  '@tscircuit/alphabet@0.0.24':
+    resolution: {integrity: sha512-vYYLwDwpTULFDwuqB5+U4RlTiHJ3Ez4Sf5OEv7rB1oVbhmh8p3Xl7h3vsi5eD4SE+x+0e8eSXKSlwSLCN94vZA==}
+    peerDependencies:
+      typescript: ^5.0.0
+
   '@tscircuit/alphabet@0.0.25':
     resolution: {integrity: sha512-PWLjptI6AlLEtF/wjN1N8uC+n3G7vtg0j3xKE1fgWHDhahtnlQRqHDrtPSLlkIR9aJjRfjplzLuaUEaCRvJmZA==}
     peerDependencies:
@@ -8206,6 +8227,11 @@ packages:
     peerDependencies:
       typescript: ^5.0.0
 
+  '@tscircuit/modelprinter@0.0.17':
+    resolution: {integrity: sha512-hp38JVsQFIAQNTTItEBQpGXlqqetiTSJpEvgHktRDZdEKCXYJphlOQ//B7oB49ETq1wjeoxSBhR96qvX9j6DcA==}
+    peerDependencies:
+      zod: ^3.25.67
+
   '@tscircuit/modelprinter@0.0.37':
     resolution: {integrity: sha512-YEe/fgWIFeAANAfMDaqAuy4gkEWbH8CqMQo/B9BvbshQti2hYJOcgX2LhJCVowK4/vXJhJMzMHeGHI3fT9jLqQ==}
     peerDependencies:
@@ -8330,6 +8356,9 @@ packages:
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
 
+  '@types/draco3d@1.4.10':
+    resolution: {integrity: sha512-AX22jp8Y7wwaBgAixaSvkoG4M/+PlAcm3Qs4OW8yT9DM4xUpWKeFhLueTAyZF39pviAdcDdeJoACapiAceqNcw==}
+
   '@types/emscripten@1.41.5':
     resolution: {integrity: sha512-cMQm7pxu6BxtHyqJ7mQZ2kXWV5SLmugybFdHCBbJ5eHzOo6VhBckEgAT3//rP5FwPHNPeEiq4SmQ5ucBwsOo4Q==}
 
@@ -8395,6 +8424,9 @@ packages:
 
   '@types/node@24.12.4':
     resolution: {integrity: sha512-GUUEShf+PBCGW2KaXwcIt3Yk+e3pkKwWKb9GSyM9WQVE+ep2jzmHdGsHzu4wgcZy5fN9FBdVzjpBQsYlpfpgLA==}
+
+  '@types/offscreencanvas@2019.7.3':
+    resolution: {integrity: sha512-ieXiYmgSRXUDeOntE1InxjWyvEelZGP63M+cGuquuRLuIKKT1osnkXjxev9B7d1nXSug5vpunx+gNlbVxMlC9A==}
 
   '@types/parse-json@4.0.2':
     resolution: {integrity: sha512-dISoDXWWQwUquiKsyZ4Ng+HX2KsPL7LyHKHQwgGFEA3IaKac4Obd+h2a/a6waisAoepJlBcx9paWqjA8/HVjCw==}
@@ -9353,6 +9385,9 @@ packages:
     resolution: {integrity: sha512-Gmy6FhYlCY7uOElZUSbxo2UCDH8owEk996gkbrpsgGtrJLM3J7jGxl9Ic7Qwwj4ivOE5AWZWRMecDdF7hqGjFA==}
     engines: {node: '>=10'}
 
+  camera-unproject@1.0.1:
+    resolution: {integrity: sha512-IAta9EeGGa9rLJsw9Fk0lrZycDg2fF6nl6AvJ+QrkROxc4IaawosU9PQjoqgFYrOe1+kqJlod/W2TAZkTpxZQg==}
+
   caniuse-lite@1.0.30001810:
     resolution: {integrity: sha512-TITQPUkaz+aVk5GL6NhOdwk1aEaNTSDPsGFWrTuhKGtjTF70jL/Oht2W4c6rXUe5fu7Ie19VIahAXHIIiWWNeg==}
 
@@ -9492,6 +9527,11 @@ packages:
     peerDependencies:
       format-si-unit: '*'
 
+  circuit-json@0.0.548:
+    resolution: {integrity: sha512-0ie92QzhbVEV1+b/lHF/DuGZD65oAwg2xPIjjZ9+fWHGx7sBnDf1s+DHNY35qE/s8xd0DtrVTv+E15nku+CrXw==}
+    peerDependencies:
+      format-si-unit: '*'
+
   circuit-json@0.0.552:
     resolution: {integrity: sha512-d/LTCtbSlHVQE/nzEyregBvty69fUaUVFHdjhuRFEP342zO57AA4j73vr3kn4bNse729j7RugIaeziWLYU5hmQ==}
     peerDependencies:
@@ -9504,6 +9544,14 @@ packages:
 
   circuit-to-canvas@0.0.138:
     resolution: {integrity: sha512-vuS3R8xkcIpZ866wBEdbvyNW1EDUBAP0LkhuhQldCsg0QwO1u60JSCOnm5uN1jB7jdqYjiyyiwtvBAbAo1NFEA==}
+    peerDependencies:
+      '@tscircuit/alphabet': '*'
+      '@tscircuit/circuit-json-util': 0.0.131
+      circuit-json: '*'
+      typescript: ^5
+
+  circuit-to-canvas@0.0.139:
+    resolution: {integrity: sha512-rof6GlQg5VYHAaR4vPaLC9N7Jt/YvjsW0kBUHvYoLm57Sv9YSHKQ3qXJe8b0mNWSOxBuVQtrH+8n47Gjeifa0w==}
     peerDependencies:
       '@tscircuit/alphabet': '*'
       '@tscircuit/circuit-json-util': 0.0.131
@@ -10017,6 +10065,9 @@ packages:
   dotenv@16.6.1:
     resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
     engines: {node: '>=12'}
+
+  draco3d@1.5.9:
+    resolution: {integrity: sha512-MqC0eAfW5gPATGY3GABIyFWpHwdDGAyewTdek5R/e+mhI9ZDUMKb2mTDkTMUW0+Vm7an+ThEMUop3+svS72Uug==}
 
   drizzle-kit@1.0.0-rc.5:
     resolution: {integrity: sha512-8glQN7iFK3e1aOIoRit1NtslcsqE/rnlqNw/1jUC5Ph4RFVh/E5Jricxd6Nu2ugj2HlFZlZ6O4006AwqJ9e24g==}
@@ -10883,6 +10934,9 @@ packages:
   ffi-rs@1.3.2:
     resolution: {integrity: sha512-4s8dX9VbBw/jd5NOuE3EJRqXaIVdjMyiumeeDzrOhtjQRwp6Bz2za7iksWXTnvTQKV/tTdm1s1w7mObe92zPjQ==}
 
+  fflate@0.6.11:
+    resolution: {integrity: sha512-3JyEFWGjFn7zHmoa9+zG1BmW7X2okcmAB+0Cnu9UFbVs/jCBnl2A8o065ZlXiw145K3eBM3uLuzrYXC0RK7eDg==}
+
   fflate@0.8.3:
     resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
 
@@ -11067,8 +11121,14 @@ packages:
   github-slugger@2.0.0:
     resolution: {integrity: sha512-IaOQ9puYtjrkq7Y0Ygl9KDZnrf/aiUJYUpVf89y8kyaxbRG7Y1SrX/jaumrv81vc61+kiMempujsM3Yw7w5qcw==}
 
+  gl-mat4@1.2.0:
+    resolution: {integrity: sha512-sT5C0pwB1/e9G9AvAoLsoaJtbMGjfd/jfxo8jMCKqYYEnjZuFvqV5rehqar0538EmssjdDeiEWnKyBSTw7quoA==}
+
   gl-matrix@3.4.4:
     resolution: {integrity: sha512-latSnyDNt/8zYUB6VIJ6PCh2jBjJX6gnDsoCZ7LyW7GkqrD51EWwa9qCoGixj8YqBtETQK/xY7OmpTF8xz1DdQ==}
+
+  gl-vec3@1.1.3:
+    resolution: {integrity: sha512-jduKUqT0SGH02l8Yl+mV1yVsDfYgQAJyXGxkJQGyxPLHRiW25DwVIRPt6uvhrEMHftJfqhqKthRcyZqNEl9Xdw==}
 
   glob-parent@5.1.2:
     resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
@@ -11092,6 +11152,11 @@ packages:
   globalthis@1.0.4:
     resolution: {integrity: sha512-DpLKbNU4WylpxJykQujfCcwYWiV/Jhm50Goo0wrVILAv5jOr9d+H+UR3PhSCD2rCCEIg0uc+G+muBTwD54JhDQ==}
     engines: {node: '>= 0.4'}
+
+  goober@2.1.19:
+    resolution: {integrity: sha512-U7veizMqxyKlM58+Z5j2ngJBH/r9siDmxpvNxSw0PylF6WQvrASJEZrxh1hidRBJc2jqoBVSyOban5u8m+6Rxg==}
+    peerDependencies:
+      csstype: ^3.0.10
 
   gopd@1.2.0:
     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
@@ -11508,6 +11573,22 @@ packages:
 
   jsc-safe-url@0.2.4:
     resolution: {integrity: sha512-0wM3YBWtYePOjfyXQH5MWQ8H7sdk5EXSwZvmSLKk2RboVQ2Bu239jycHDz5J/8Blf3K0Qnoy2b6xD+z10MFB+Q==}
+
+  jscad-electronics@0.0.213:
+    resolution: {integrity: sha512-qRQJXz0EXNfkKyXbdfUOTu0xGEXK0K/ezIwQlVZ7XEeycNacHHFR2Aa2MkJz2hOZyyGjOdWk4arLkxwiDBaY/g==}
+    engines: {node: 24.x}
+    peerDependencies:
+      '@jscad/modeling': ^2.12.5
+      '@tscircuit/alphabet': ^0.0.24
+      '@tscircuit/footprinter': '*'
+      circuit-json: ^0.0.426
+      jscad-fiber: ^0.0.89
+      react: 19.1.0
+      react-dom: 19.1.0
+      three: ^0.179.1
+    peerDependenciesMeta:
+      jscad-fiber:
+        optional: true
 
   jscad-electronics@0.0.243:
     resolution: {integrity: sha512-vbbrAW5jHPXpdcPYL23wdSeBWdsV2x9bypuUP+MdPTiprHP/4S6TMu1Ie/nwbQoBg6H4jwQ72EthhARx9D5brQ==}
@@ -12856,6 +12937,9 @@ packages:
     engines: {node: '>=14.0.0'}
     hasBin: true
 
+  potpack@1.0.2:
+    resolution: {integrity: sha512-choctRBIV9EMT9WGAZHn3V7t0Z2pMQyl0EZE6pFc/6ml3ssw7Dlf/oAOvFwjm1HVsqfQN8GfeFyJ+d8tRzqueQ==}
+
   preact-render-to-string@6.6.5:
     resolution: {integrity: sha512-O6MHzYNIKYaiSX3bOw0gGZfEbOmlIDtDfWwN1JJdc/T3ihzRT6tGGSEWE088dWrEDGa1u7101q+6fzQnO9XCPA==}
     peerDependencies:
@@ -13056,6 +13140,20 @@ packages:
       react: '>=17.0.0'
     peerDependenciesMeta:
       react:
+        optional: true
+
+  react-hot-toast@2.6.1:
+    resolution: {integrity: sha512-gjFsf05dxcku0FkyMtFH+XmYFdA2odXfBVknEr/IZ+XpUjwsgvtY2616sOpUynK+l9ykQDRNpaJ1hYfuximUiA==}
+    engines: {node: '>=10'}
+    peerDependencies:
+      '@types/react': '*'
+      '@types/react-dom': '*'
+      react: '>=16'
+      react-dom: '>=16'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      '@types/react-dom':
         optional: true
 
   react-is@17.0.2:
@@ -13326,6 +13424,9 @@ packages:
   regjsparser@0.13.1:
     resolution: {integrity: sha512-dLsljMd9sqwRkby8zhO1gSg3PnJIBFid8f4CQj/sXx+7cKx+E7u0PKhZ+U4wmhx7EfmtvnA318oVaIkAB1lRJw==}
     hasBin: true
+
+  regl@2.1.0:
+    resolution: {integrity: sha512-oWUce/aVoEvW5l2V0LK7O5KJMzUSKeiOwFuJehzpSFd43dO5spP9r+sSUfhKtsky4u6MCqWJaRL+abzExynfTg==}
 
   rehype-raw@7.0.0:
     resolution: {integrity: sha512-/aE8hCfKlQeA8LmyeyQvQF3eBiLRGNlfBJEvWH7ivp9sBqs7TNqBL5X3v157rM4IFETqDnIOO+z5M/biZbo9Ww==}
@@ -13935,6 +14036,14 @@ packages:
     resolution: {integrity: sha512-Stg6edJXC/6/xqGwSXwFokrUhChJ18amEjpKH89WrQQ0oVFDF+pUUcTpiwWhFUrE89Vf16FBOlwhaw+lescxMQ==}
     engines: {node: '>=20'}
 
+  three-stdlib@2.36.1:
+    resolution: {integrity: sha512-XyGQrFmNQ5O/IoKm556ftwKsBg11TIb301MB5dWNicziQBEs2g3gtOYIf7pFiLa0zI2gUwhtCjv9fmjnxKZ1Cg==}
+    peerDependencies:
+      three: '>=0.128.0'
+
+  three@0.165.0:
+    resolution: {integrity: sha512-cc96IlVYGydeceu0e5xq70H8/yoVT/tXBxV/W8A/U6uOq7DXc4/s1Mkmnu6SqoYGhSRWWYFOhVwvq6V0VtbplA==}
+
   three@0.180.0:
     resolution: {integrity: sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w==}
 
@@ -14039,6 +14148,19 @@ packages:
 
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
+
+  troika-three-text@0.52.5:
+    resolution: {integrity: sha512-Ry3jRhic9pzcY4JduSvRRyDmVOSqEW19gT4vtK+aCiPNVcDlmkxvGG0YbFd36RTDq1wExOupXnvNF/j1oiHHDA==}
+    peerDependencies:
+      three: '>=0.125.0'
+
+  troika-three-utils@0.52.5:
+    resolution: {integrity: sha512-WsePbcX8RtfidRfsxK1eCZCjF81ZDzAKHH/evLs0hdV2wpoCb0vArGZHdzdOJrSS3k4zfdtbKDaBh8+phkrYnw==}
+    peerDependencies:
+      three: '>=0.125.0'
+
+  troika-worker-utils@0.52.0:
+    resolution: {integrity: sha512-W1CpvTHykaPH5brv5VHLfQo9D1OYuo0cSBEUQFFT/nBUzM8iD6Lq2/tgG/f1OelbAS1WtaTPQzE5uM49egnngw==}
 
   trough@2.2.0:
     resolution: {integrity: sha512-tmMpK00BjZiUyVyvrBK7knerNgmgvcV/KLVyuma/SC+TQN167GrMRciANTz09+k3zW8L8t60jWO1GpfkZdjTaw==}
@@ -14574,6 +14696,9 @@ packages:
 
   webcrypto-core@1.9.2:
     resolution: {integrity: sha512-gsXecm82UQNlTBURJGuqOWy1Ww08S3kZUcr3aOJS02Pk0xLtkfeUAVC0u0xhgdonFme80edSJUIJyuvL/7250Q==}
+
+  webgl-sdf-generator@1.1.1:
+    resolution: {integrity: sha512-9Z0JcMTFxeE+b2x1LJTdnaT8rT8aEp7MVxkNwoycNmJWwPdzoXzMh0BjJSh/AEFP+KPYZUli814h8bJZFIZ2jA==}
 
   webidl-conversions@3.0.1:
     resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
@@ -17604,7 +17729,22 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
+  '@jscad/array-utils@2.1.4': {}
+
   '@jscad/modeling@2.13.0': {}
+
+  '@jscad/regl-renderer@2.6.15':
+    dependencies:
+      '@jscad/array-utils': 2.1.4
+      camera-unproject: 1.0.1
+      gl-mat4: 1.2.0
+      gl-vec3: 1.1.3
+      regl: 2.1.0
+
+  '@jscad/stl-serializer@2.1.23':
+    dependencies:
+      '@jscad/array-utils': 2.1.4
+      '@jscad/modeling': 2.13.0
 
   '@jscadui/3mf-export@0.5.0': {}
 
@@ -19877,6 +20017,37 @@ snapshots:
       path-browserify: 1.0.1
       tinyglobby: 0.2.17
 
+  '@tscircuit/3d-viewer@0.0.654(@jscad/modeling@2.13.0)(@tscircuit/alphabet@0.0.24(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(@tscircuit/core@0.0.2462(c603f0fbd43138ed1725fed7f51b46a2))(@tscircuit/footprinter@0.0.451(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(format-si-unit@0.0.12(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3)(zod@3.25.76)':
+    dependencies:
+      '@jscad/regl-renderer': 2.6.15
+      '@jscad/stl-serializer': 2.1.23
+      '@tscircuit/cableprinter': 0.0.6
+      '@tscircuit/circuit-json-util': 0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76)
+      '@tscircuit/core': 0.0.2462(c603f0fbd43138ed1725fed7f51b46a2)
+      circuit-json: 0.0.548(format-si-unit@0.0.12(typescript@5.9.3))
+      circuit-to-canvas: 0.0.139(@tscircuit/alphabet@0.0.24(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json@0.0.548(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
+      jscad-electronics: 0.0.213(@jscad/modeling@2.13.0)(@tscircuit/alphabet@0.0.24(typescript@5.9.3))(@tscircuit/footprinter@0.0.451(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3))(circuit-json@0.0.548(format-si-unit@0.0.12(typescript@5.9.3)))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(three@0.165.0)(typescript@5.9.3)(zod@3.25.76)
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+      react-hot-toast: 2.6.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      three: 0.165.0
+      three-stdlib: 2.36.1(three@0.165.0)
+      troika-three-text: 0.52.5(three@0.165.0)
+      zod: 3.25.76
+    transitivePeerDependencies:
+      - '@jscad/modeling'
+      - '@tscircuit/alphabet'
+      - '@tscircuit/footprinter'
+      - '@types/react'
+      - '@types/react-dom'
+      - format-si-unit
+      - jscad-fiber
+      - typescript
+
+  '@tscircuit/alphabet@0.0.24(typescript@5.9.3)':
+    dependencies:
+      typescript: 5.9.3
+
   '@tscircuit/alphabet@0.0.25(typescript@5.9.3)':
     dependencies:
       typescript: 5.9.3
@@ -19947,9 +20118,9 @@ snapshots:
       transformation-matrix: 2.16.1
       zod: 3.25.76
 
-  '@tscircuit/cli@0.1.2482(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.180.0)(typescript@5.9.3))':
+  '@tscircuit/cli@0.1.2482(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.165.0)(typescript@5.9.3))':
     dependencies:
-      tscircuit: 0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.180.0)(typescript@5.9.3)
+      tscircuit: 0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.165.0)(typescript@5.9.3)
       typescript: 5.9.3
 
   '@tscircuit/copper-pour-solver@0.0.74(typescript@5.9.3)':
@@ -19957,55 +20128,7 @@ snapshots:
       '@tscircuit/manifold-2d': 0.0.6
       typescript: 5.9.3
 
-  '@tscircuit/core@0.0.2462(412688e50f5ea218bede263f9a47bef7)':
-    dependencies:
-      '@dagrejs/dagre': 2.0.4
-      '@flatten-js/core': 1.6.15
-      '@jscad/modeling': 2.13.0
-      '@lume/kiwi': 0.4.4
-      '@tscircuit/cableprinter': 0.0.6
-      '@tscircuit/capacity-autorouter': 0.0.1153(graphics-debug@0.0.99(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(typescript@5.9.3)
-      '@tscircuit/checks': 0.0.282(@flatten-js/core@1.6.15)(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(@tscircuit/math-utils@0.0.36(typescript@5.9.3))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
-      '@tscircuit/circuit-json-util': 0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76)
-      '@tscircuit/create-fdm-enclosure': 0.0.6(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3)
-      '@tscircuit/footprinter': 0.0.451(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
-      '@tscircuit/infgrid-ijump-astar': 0.0.35
-      '@tscircuit/manifold-2d': 0.0.8
-      '@tscircuit/matchpack': 0.0.100(typescript@5.9.3)
-      '@tscircuit/math-utils': 0.0.36(typescript@5.9.3)
-      '@tscircuit/modelprinter': 0.0.37(typescript@5.9.3)(zod@3.25.76)
-      '@tscircuit/props': 0.0.744(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(react@19.3.0)(zod@3.25.76)
-      '@tscircuit/schematic-match-adapt': 0.0.18(typescript@5.9.3)
-      bpc-graph: 0.0.57(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(typescript@5.9.3)
-      calculate-cell-boundaries: 0.0.25(@types/react@19.3.0)(graphics-debug@0.0.99(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(typescript@5.9.3)
-      calculate-packing: 0.0.90(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(typescript@5.9.3)
-      circuit-json: 0.0.559(format-si-unit@0.0.12(typescript@5.9.3))
-      circuit-json-to-bpc: 0.0.13(bpc-graph@0.0.57(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(typescript@5.9.3))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
-      circuit-json-to-connectivity-map: 0.0.36(typescript@5.9.3)
-      circuit-json-to-spice: 0.0.50(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(spicets@0.0.6(typescript@5.9.3))(typescript@5.9.3)
-      css-select: 5.1.0
-      format-si-unit: 0.0.12(typescript@5.9.3)
-      gl-matrix: 3.4.4
-      jscad-fiber: 0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.180.0)(typescript@5.9.3)
-      jscad-planner: 0.0.21(typescript@5.9.3)
-      nanoid: 5.1.16
-      performance-now: 2.1.0
-      poppygl: 0.0.38(typescript@5.9.3)
-      react-reconciler: 0.32.0(react@19.3.0)
-      schematic-symbols: 0.0.251(typescript@5.9.3)
-      spicets: 0.0.6(typescript@5.9.3)
-      svg-path-commander: 2.3.5
-      transformation-matrix: 2.16.1
-      typescript: 5.9.3
-      zod: 3.25.76
-    transitivePeerDependencies:
-      - '@types/react'
-      - graphics-debug
-      - react
-      - react-dom
-      - three
-
-  '@tscircuit/core@0.0.2462(d8572b96fb9f1550fc24f03748672c0e)':
+  '@tscircuit/core@0.0.2462(aac81dbc211166ae639a4040a6ee6eb7)':
     dependencies:
       '@dagrejs/dagre': 2.0.4
       '@flatten-js/core': 1.6.15
@@ -20034,7 +20157,55 @@ snapshots:
       css-select: 5.1.0
       format-si-unit: 0.0.12(typescript@5.9.3)
       gl-matrix: 3.4.4
-      jscad-fiber: 0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.180.0)(typescript@5.9.3)
+      jscad-fiber: 0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.165.0)(typescript@5.9.3)
+      jscad-planner: 0.0.21(typescript@5.9.3)
+      nanoid: 5.1.16
+      performance-now: 2.1.0
+      poppygl: 0.0.38(typescript@5.9.3)
+      react-reconciler: 0.32.0(react@19.3.0)
+      schematic-symbols: 0.0.251(typescript@5.9.3)
+      spicets: 0.0.6(typescript@5.9.3)
+      svg-path-commander: 2.3.5
+      transformation-matrix: 2.16.1
+      typescript: 5.9.3
+      zod: 3.25.76
+    transitivePeerDependencies:
+      - '@types/react'
+      - graphics-debug
+      - react
+      - react-dom
+      - three
+
+  '@tscircuit/core@0.0.2462(c603f0fbd43138ed1725fed7f51b46a2)':
+    dependencies:
+      '@dagrejs/dagre': 2.0.4
+      '@flatten-js/core': 1.6.15
+      '@jscad/modeling': 2.13.0
+      '@lume/kiwi': 0.4.4
+      '@tscircuit/cableprinter': 0.0.6
+      '@tscircuit/capacity-autorouter': 0.0.1153(graphics-debug@0.0.99(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(typescript@5.9.3)
+      '@tscircuit/checks': 0.0.282(@flatten-js/core@1.6.15)(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(@tscircuit/math-utils@0.0.36(typescript@5.9.3))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
+      '@tscircuit/circuit-json-util': 0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76)
+      '@tscircuit/create-fdm-enclosure': 0.0.6(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3)
+      '@tscircuit/footprinter': 0.0.451(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
+      '@tscircuit/infgrid-ijump-astar': 0.0.35
+      '@tscircuit/manifold-2d': 0.0.8
+      '@tscircuit/matchpack': 0.0.100(typescript@5.9.3)
+      '@tscircuit/math-utils': 0.0.36(typescript@5.9.3)
+      '@tscircuit/modelprinter': 0.0.17(typescript@5.9.3)(zod@3.25.76)
+      '@tscircuit/props': 0.0.744(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(react@19.3.0)(zod@3.25.76)
+      '@tscircuit/schematic-match-adapt': 0.0.18(typescript@5.9.3)
+      bpc-graph: 0.0.57(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(typescript@5.9.3)
+      calculate-cell-boundaries: 0.0.25(@types/react@19.3.0)(graphics-debug@0.0.99(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(typescript@5.9.3)
+      calculate-packing: 0.0.90(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(typescript@5.9.3)
+      circuit-json: 0.0.559(format-si-unit@0.0.12(typescript@5.9.3))
+      circuit-json-to-bpc: 0.0.13(bpc-graph@0.0.57(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(typescript@5.9.3))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
+      circuit-json-to-connectivity-map: 0.0.36(typescript@5.9.3)
+      circuit-json-to-spice: 0.0.50(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(spicets@0.0.6(typescript@5.9.3))(typescript@5.9.3)
+      css-select: 5.1.0
+      format-si-unit: 0.0.12(typescript@5.9.3)
+      gl-matrix: 3.4.4
+      jscad-fiber: 0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.165.0)(typescript@5.9.3)
       jscad-planner: 0.0.21(typescript@5.9.3)
       nanoid: 5.1.16
       performance-now: 2.1.0
@@ -20066,17 +20237,17 @@ snapshots:
       - react
       - react-dom
 
-  '@tscircuit/eval@0.0.1850(@tscircuit/core@0.0.2462(412688e50f5ea218bede263f9a47bef7))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)':
+  '@tscircuit/eval@0.0.1850(@tscircuit/core@0.0.2462(aac81dbc211166ae639a4040a6ee6eb7))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)':
     dependencies:
-      '@tscircuit/core': 0.0.2462(412688e50f5ea218bede263f9a47bef7)
-      circuit-json: 0.0.559(format-si-unit@0.0.12(typescript@5.9.3))
+      '@tscircuit/core': 0.0.2462(aac81dbc211166ae639a4040a6ee6eb7)
+      circuit-json: 0.0.552(format-si-unit@0.0.12(typescript@5.9.3))
       typescript: 5.9.3
       zod: 3.25.76
 
-  '@tscircuit/eval@0.0.1850(@tscircuit/core@0.0.2462(d8572b96fb9f1550fc24f03748672c0e))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)':
+  '@tscircuit/eval@0.0.1850(@tscircuit/core@0.0.2462(c603f0fbd43138ed1725fed7f51b46a2))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)':
     dependencies:
-      '@tscircuit/core': 0.0.2462(d8572b96fb9f1550fc24f03748672c0e)
-      circuit-json: 0.0.552(format-si-unit@0.0.12(typescript@5.9.3))
+      '@tscircuit/core': 0.0.2462(c603f0fbd43138ed1725fed7f51b46a2)
+      circuit-json: 0.0.559(format-si-unit@0.0.12(typescript@5.9.3))
       typescript: 5.9.3
       zod: 3.25.76
 
@@ -20140,9 +20311,9 @@ snapshots:
       '@jscad/modeling': 2.13.0
       typescript: 5.9.3
 
-  '@tscircuit/krt-wasm@0.1.10(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.180.0)(typescript@5.9.3))':
+  '@tscircuit/krt-wasm@0.1.10(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.165.0)(typescript@5.9.3))':
     dependencies:
-      tscircuit: 0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.180.0)(typescript@5.9.3)
+      tscircuit: 0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.165.0)(typescript@5.9.3)
 
   '@tscircuit/manifold-2d@0.0.6': {}
 
@@ -20175,6 +20346,13 @@ snapshots:
   '@tscircuit/mm@0.0.9(typescript@5.9.3)':
     dependencies:
       typescript: 5.9.3
+
+  '@tscircuit/modelprinter@0.0.17(typescript@5.9.3)(zod@3.25.76)':
+    dependencies:
+      '@tscircuit/mm': 0.0.9(typescript@5.9.3)
+      zod: 3.25.76
+    transitivePeerDependencies:
+      - typescript
 
   '@tscircuit/modelprinter@0.0.37(typescript@5.9.3)(zod@3.25.76)':
     dependencies:
@@ -20232,10 +20410,10 @@ snapshots:
       react: 19.3.0
       zod: 3.25.76
 
-  '@tscircuit/runframe@0.0.3323(1dd8f56de2c5f98741a53278d811fae3)':
+  '@tscircuit/runframe@0.0.3323(c63a9e2f857e760dd86e4741af706e50)':
     dependencies:
-      '@tscircuit/core': 0.0.2462(412688e50f5ea218bede263f9a47bef7)
-      '@tscircuit/eval': 0.0.1850(@tscircuit/core@0.0.2462(412688e50f5ea218bede263f9a47bef7))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)
+      '@tscircuit/core': 0.0.2462(c603f0fbd43138ed1725fed7f51b46a2)
+      '@tscircuit/eval': 0.0.1850(@tscircuit/core@0.0.2462(c603f0fbd43138ed1725fed7f51b46a2))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)
       '@tscircuit/solver-utils': 0.0.16(graphics-debug@0.0.99(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(typescript@5.9.3)
       debug: 4.4.3(supports-color@8.1.1)
       format-si-unit: 0.0.12(typescript@5.9.3)
@@ -20269,10 +20447,10 @@ snapshots:
       - typescript
       - zod
 
-  '@tscircuit/runframe@0.0.3324(07a2a68e471fcdfacbe2b55a8cfee4c0)':
+  '@tscircuit/runframe@0.0.3324(084f0c3f98b36223f43a7e12d0561187)':
     dependencies:
-      '@tscircuit/core': 0.0.2462(d8572b96fb9f1550fc24f03748672c0e)
-      '@tscircuit/eval': 0.0.1850(@tscircuit/core@0.0.2462(d8572b96fb9f1550fc24f03748672c0e))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)
+      '@tscircuit/core': 0.0.2462(aac81dbc211166ae639a4040a6ee6eb7)
+      '@tscircuit/eval': 0.0.1850(@tscircuit/core@0.0.2462(aac81dbc211166ae639a4040a6ee6eb7))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)
       '@tscircuit/solver-utils': 0.0.16(graphics-debug@0.0.99(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(typescript@5.9.3)
       debug: 4.4.3(supports-color@8.1.1)
       format-si-unit: 0.0.12(typescript@5.9.3)
@@ -20314,7 +20492,7 @@ snapshots:
     dependencies:
       typescript: 5.9.3
 
-  '@tscircuit/schematic-viewer@2.0.111(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(format-si-unit@0.0.12(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.180.0)(typescript@5.9.3))(typescript@5.9.3)(zod@3.25.76)':
+  '@tscircuit/schematic-viewer@2.0.111(@tscircuit/alphabet@0.0.24(typescript@5.9.3))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(format-si-unit@0.0.12(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.165.0)(typescript@5.9.3))(typescript@5.9.3)(zod@3.25.76)':
     dependencies:
       '@radix-ui/react-dialog': 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@radix-ui/react-dropdown-menu': 2.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -20323,11 +20501,11 @@ snapshots:
       '@tscircuit/props': 0.0.744(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(react@19.3.0)(zod@3.25.76)
       '@tscircuit/soup-util': 0.0.41(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76)
       circuit-json: 0.0.479(format-si-unit@0.0.12(typescript@5.9.3))
-      circuit-to-svg: 0.0.445(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(typescript@5.9.3)
+      circuit-to-svg: 0.0.445(@tscircuit/alphabet@0.0.24(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(typescript@5.9.3)
       debug: 4.4.3(supports-color@8.1.1)
       performance-now: 2.1.0
       transformation-matrix: 2.16.1
-      tscircuit: 0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.180.0)(typescript@5.9.3)
+      tscircuit: 0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.165.0)(typescript@5.9.3)
       typescript: 5.9.3
       use-mouse-matrix-transform: 1.3.5(react@19.3.0)
     transitivePeerDependencies:
@@ -20442,6 +20620,8 @@ snapshots:
 
   '@types/deep-eql@4.0.2': {}
 
+  '@types/draco3d@1.4.10': {}
+
   '@types/emscripten@1.41.5': {}
 
   '@types/estree-jsx@1.0.5':
@@ -20512,6 +20692,8 @@ snapshots:
   '@types/node@24.12.4':
     dependencies:
       undici-types: 7.16.0
+
+  '@types/offscreencanvas@2019.7.3': {}
 
   '@types/parse-json@4.0.2': {}
 
@@ -21934,6 +22116,8 @@ snapshots:
 
   camelcase@6.3.0: {}
 
+  camera-unproject@1.0.1: {}
+
   caniuse-lite@1.0.30001810: {}
 
   canvas-confetti@1.9.4: {}
@@ -22009,7 +22193,7 @@ snapshots:
       '@tscircuit/math-utils': 0.0.9(typescript@5.9.3)
       typescript: 5.9.3
 
-  circuit-json-to-gltf@0.0.164(@resvg/resvg-js@2.6.2)(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(circuit-to-svg@0.0.460(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.180.0)(typescript@5.9.3):
+  circuit-json-to-gltf@0.0.164(@resvg/resvg-js@2.6.2)(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(circuit-to-svg@0.0.460(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.165.0)(typescript@5.9.3):
     dependencies:
       '@jscad/modeling': 2.13.0
       '@tscircuit/alphabet': 0.0.25(typescript@5.9.3)
@@ -22020,7 +22204,7 @@ snapshots:
       circuit-to-svg: 0.0.460(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(typescript@5.9.3)
       earcut: 3.2.4
       gl-matrix: 3.4.4
-      jscad-electronics: 0.0.243(@jscad/modeling@2.13.0)(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@tscircuit/footprinter@0.0.431(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.180.0)(typescript@5.9.3)
+      jscad-electronics: 0.0.243(@jscad/modeling@2.13.0)(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@tscircuit/footprinter@0.0.431(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.165.0)(typescript@5.9.3)
       jscad-planner: 0.0.19(typescript@5.9.3)
       jscad-to-gltf: 0.0.5(typescript@5.9.3)
       occt-import-js: 0.0.23
@@ -22069,6 +22253,11 @@ snapshots:
     dependencies:
       format-si-unit: 0.0.12(typescript@5.9.3)
 
+  circuit-json@0.0.548(format-si-unit@0.0.12(typescript@5.9.3)):
+    dependencies:
+      format-si-unit: 0.0.12(typescript@5.9.3)
+      zod: 3.25.76
+
   circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)):
     dependencies:
       format-si-unit: 0.0.12(typescript@5.9.3)
@@ -22087,9 +22276,17 @@ snapshots:
       transformation-matrix: 3.1.0
       typescript: 5.9.3
 
-  circuit-to-svg@0.0.445(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(typescript@5.9.3):
+  circuit-to-canvas@0.0.139(@tscircuit/alphabet@0.0.24(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json@0.0.548(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3):
     dependencies:
-      '@tscircuit/alphabet': 0.0.25(typescript@5.9.3)
+      '@tscircuit/alphabet': 0.0.24(typescript@5.9.3)
+      '@tscircuit/circuit-json-util': 0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76)
+      circuit-json: 0.0.548(format-si-unit@0.0.12(typescript@5.9.3))
+      transformation-matrix: 3.1.0
+      typescript: 5.9.3
+
+  circuit-to-svg@0.0.445(@tscircuit/alphabet@0.0.24(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(typescript@5.9.3):
+    dependencies:
+      '@tscircuit/alphabet': 0.0.24(typescript@5.9.3)
       '@tscircuit/circuit-json-util': 0.0.131(circuit-json@0.0.479(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76)
       '@types/node': 24.12.4
       bun-types: 1.3.14
@@ -22586,6 +22783,8 @@ snapshots:
       dotenv: 16.6.1
 
   dotenv@16.6.1: {}
+
+  draco3d@1.5.9: {}
 
   drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@4.20260604.1)(@effect/sql-d1@4.1.1(effect@4.1.5))(@effect/sql-pg@4.1.5(effect@4.1.5))(@effect/sql-sqlite-do@4.1.5(effect@4.1.5))(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.3(bufferutil@4.1.0)(utf-8-validate@6.0.6))(@types/sql.js@1.4.11)(bun-types@1.3.14)(effect@4.1.5)(expo-sqlite@58.0.15(expo@58.0.23)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(bufferutil@4.1.0)(supports-color@8.1.1)(utf-8-validate@6.0.6))(@types/react@19.3.0)(bufferutil@4.1.0)(react@19.3.0)(supports-color@8.1.1)(utf-8-validate@6.0.6))(react@19.3.0))(pg@8.23.0)(sql.js@1.15.0)(zod@4.6.7)):
     optionalDependencies:
@@ -23526,6 +23725,8 @@ snapshots:
       '@yuuang/ffi-rs-win32-ia32-msvc': 1.3.2
       '@yuuang/ffi-rs-win32-x64-msvc': 1.3.2
 
+  fflate@0.6.11: {}
+
   fflate@0.8.3: {}
 
   filelist@1.0.6:
@@ -23721,7 +23922,11 @@ snapshots:
 
   github-slugger@2.0.0: {}
 
+  gl-mat4@1.2.0: {}
+
   gl-matrix@3.4.4: {}
+
+  gl-vec3@1.1.3: {}
 
   glob-parent@5.1.2:
     dependencies:
@@ -23759,6 +23964,10 @@ snapshots:
       define-properties: 1.2.1
       gopd: 1.2.0
     optional: true
+
+  goober@2.1.19(csstype@3.2.3):
+    dependencies:
+      csstype: 3.2.3
 
   gopd@1.2.0: {}
 
@@ -24291,7 +24500,23 @@ snapshots:
 
   jsc-safe-url@0.2.4: {}
 
-  jscad-electronics@0.0.243(@jscad/modeling@2.13.0)(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@tscircuit/footprinter@0.0.431(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.180.0)(typescript@5.9.3):
+  jscad-electronics@0.0.213(@jscad/modeling@2.13.0)(@tscircuit/alphabet@0.0.24(typescript@5.9.3))(@tscircuit/footprinter@0.0.451(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3))(circuit-json@0.0.548(format-si-unit@0.0.12(typescript@5.9.3)))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(three@0.165.0)(typescript@5.9.3)(zod@3.25.76):
+    dependencies:
+      '@jscad/modeling': 2.13.0
+      '@tscircuit/alphabet': 0.0.24(typescript@5.9.3)
+      '@tscircuit/footprinter': 0.0.451(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
+      '@tscircuit/mm': 0.0.8(typescript@5.9.3)
+      '@tscircuit/modelprinter': 0.0.17(typescript@5.9.3)(zod@3.25.76)
+      circuit-json: 0.0.548(format-si-unit@0.0.12(typescript@5.9.3))
+      earcut: 3.2.4
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+      three: 0.165.0
+    transitivePeerDependencies:
+      - typescript
+      - zod
+
+  jscad-electronics@0.0.243(@jscad/modeling@2.13.0)(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@tscircuit/footprinter@0.0.431(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.165.0)(typescript@5.9.3):
     dependencies:
       '@jscad/modeling': 2.13.0
       '@tscircuit/alphabet': 0.0.25(typescript@5.9.3)
@@ -24300,16 +24525,16 @@ snapshots:
       '@tscircuit/mm': 0.0.8(typescript@5.9.3)
       circuit-json: 0.0.552(format-si-unit@0.0.12(typescript@5.9.3))
       earcut: 3.2.4
-      jscad-fiber: 0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.180.0)(typescript@5.9.3)
+      jscad-fiber: 0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.165.0)(typescript@5.9.3)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
-      three: 0.180.0
+      three: 0.165.0
       zod: 3.25.76
     transitivePeerDependencies:
       - react-reconciler
       - typescript
 
-  jscad-fiber@0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.180.0)(typescript@5.9.3):
+  jscad-fiber@0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.165.0)(typescript@5.9.3):
     dependencies:
       '@tscircuit/jscad': 0.0.6(typescript@5.9.3)
       color: 4.2.3
@@ -24319,7 +24544,7 @@ snapshots:
       react-reconciler: 0.32.0(react@19.3.0)
     optionalDependencies:
       '@jscad/modeling': 2.13.0
-      three: 0.180.0
+      three: 0.165.0
     transitivePeerDependencies:
       - typescript
 
@@ -26213,6 +26438,8 @@ snapshots:
     dependencies:
       commander: 9.5.0
 
+  potpack@1.0.2: {}
+
   preact-render-to-string@6.6.5(preact@11.0.0-beta.0):
     dependencies:
       preact: 11.0.0-beta.0
@@ -26437,6 +26664,16 @@ snapshots:
       bippy: 0.5.41(react@19.3.0)
     optionalDependencies:
       react: 19.3.0
+
+  react-hot-toast@2.6.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
+    dependencies:
+      csstype: 3.2.3
+      goober: 2.1.19(csstype@3.2.3)
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+    optionalDependencies:
+      '@types/react': 19.3.0
+      '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
   react-is@17.0.2: {}
 
@@ -26767,6 +27004,8 @@ snapshots:
   regjsparser@0.13.1:
     dependencies:
       jsesc: 3.1.0
+
+  regl@2.1.0: {}
 
   rehype-raw@7.0.0:
     dependencies:
@@ -27563,6 +27802,18 @@ snapshots:
     dependencies:
       real-require: 1.0.0
 
+  three-stdlib@2.36.1(three@0.165.0):
+    dependencies:
+      '@types/draco3d': 1.4.10
+      '@types/offscreencanvas': 2019.7.3
+      '@types/webxr': 0.5.24
+      draco3d: 1.5.9
+      fflate: 0.6.11
+      potpack: 1.0.2
+      three: 0.165.0
+
+  three@0.165.0: {}
+
   three@0.180.0: {}
 
   throat@5.0.0: {}
@@ -27649,6 +27900,20 @@ snapshots:
 
   trim-lines@3.0.1: {}
 
+  troika-three-text@0.52.5(three@0.165.0):
+    dependencies:
+      bidi-js: 1.1.0
+      three: 0.165.0
+      troika-three-utils: 0.52.5(three@0.165.0)
+      troika-worker-utils: 0.52.0
+      webgl-sdf-generator: 1.1.1
+
+  troika-three-utils@0.52.5(three@0.165.0):
+    dependencies:
+      three: 0.165.0
+
+  troika-worker-utils@0.52.0: {}
+
   trough@2.2.0: {}
 
   truncate-utf8-bytes@1.0.2:
@@ -27664,7 +27929,7 @@ snapshots:
       '@ts-morph/common': 0.29.0
       code-block-writer: 13.0.3
 
-  tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.180.0)(typescript@5.9.3):
+  tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.165.0)(typescript@5.9.3):
     dependencies:
       '@dagrejs/dagre': 2.0.4
       '@flatten-js/core': 1.6.15
@@ -27678,18 +27943,18 @@ snapshots:
       '@tscircuit/capacity-autorouter': 0.0.1153(graphics-debug@0.0.99(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(typescript@5.9.3)
       '@tscircuit/checks': 0.0.282(@flatten-js/core@1.6.15)(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(@tscircuit/math-utils@0.0.39(typescript@5.9.3))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
       '@tscircuit/circuit-json-util': 0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76)
-      '@tscircuit/cli': 0.1.2482(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.180.0)(typescript@5.9.3))
+      '@tscircuit/cli': 0.1.2482(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.165.0)(typescript@5.9.3))
       '@tscircuit/copper-pour-solver': 0.0.74(typescript@5.9.3)
-      '@tscircuit/core': 0.0.2462(d8572b96fb9f1550fc24f03748672c0e)
+      '@tscircuit/core': 0.0.2462(aac81dbc211166ae639a4040a6ee6eb7)
       '@tscircuit/create-fdm-enclosure': 0.0.6(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3)
-      '@tscircuit/eval': 0.0.1850(@tscircuit/core@0.0.2462(d8572b96fb9f1550fc24f03748672c0e))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)
+      '@tscircuit/eval': 0.0.1850(@tscircuit/core@0.0.2462(aac81dbc211166ae639a4040a6ee6eb7))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)
       '@tscircuit/fanout-solver': 0.0.103(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3)
       '@tscircuit/footprinter': 0.0.451(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
       '@tscircuit/image-utils': 0.0.8
       '@tscircuit/infer-cable-insertion-point': 0.0.5(typescript@5.9.3)
       '@tscircuit/infgrid-ijump-astar': 0.0.35
       '@tscircuit/internal-dynamic-import': 0.0.11
-      '@tscircuit/krt-wasm': 0.1.10(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.180.0)(typescript@5.9.3))
+      '@tscircuit/krt-wasm': 0.1.10(tscircuit@0.0.3278(@jscad/modeling@2.13.0)(@tscircuit/cableprinter@0.0.6)(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(@types/react@19.3.0)(react-reconciler@0.32.0(react@19.3.0))(supports-color@8.1.1)(three@0.165.0)(typescript@5.9.3))
       '@tscircuit/manifold-2d': 0.0.8
       '@tscircuit/matchpack': 0.0.100(typescript@5.9.3)
       '@tscircuit/math-utils': 0.0.39(typescript@5.9.3)
@@ -27697,7 +27962,7 @@ snapshots:
       '@tscircuit/modelprinter': 0.0.37(typescript@5.9.3)(zod@3.25.76)
       '@tscircuit/ngspice-spice-engine': 0.0.25(@tscircuit/props@0.0.744(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(react@19.3.0)(zod@3.25.76))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(spicets@0.0.6(typescript@5.9.3))(typescript@5.9.3)
       '@tscircuit/props': 0.0.744(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(react@19.3.0)(zod@3.25.76)
-      '@tscircuit/runframe': 0.0.3324(07a2a68e471fcdfacbe2b55a8cfee4c0)
+      '@tscircuit/runframe': 0.0.3324(084f0c3f98b36223f43a7e12d0561187)
       '@tscircuit/schematic-match-adapt': 0.0.18(typescript@5.9.3)
       '@tscircuit/simple-3d-svg': 0.0.41
       '@tscircuit/solver-utils': 0.0.16(graphics-debug@0.0.99(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3))(typescript@5.9.3)
@@ -27709,7 +27974,7 @@ snapshots:
       circuit-json: 0.0.552(format-si-unit@0.0.12(typescript@5.9.3))
       circuit-json-to-bpc: 0.0.13(bpc-graph@0.0.57(@tscircuit/schematic-corpus@0.0.114(typescript@5.9.3))(typescript@5.9.3))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
       circuit-json-to-connectivity-map: 0.0.36(typescript@5.9.3)
-      circuit-json-to-gltf: 0.0.164(@resvg/resvg-js@2.6.2)(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(circuit-to-svg@0.0.460(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.180.0)(typescript@5.9.3)
+      circuit-json-to-gltf: 0.0.164(@resvg/resvg-js@2.6.2)(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(circuit-to-svg@0.0.460(@tscircuit/alphabet@0.0.25(typescript@5.9.3))(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(schematic-symbols@0.0.251(typescript@5.9.3))(supports-color@8.1.1)(typescript@5.9.3))(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.165.0)(typescript@5.9.3)
       circuit-json-to-pnp-csv: 0.0.20(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(@tscircuit/soup-util@0.0.41(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
       circuit-json-to-simple-3d: 0.0.9(typescript@5.9.3)
       circuit-json-to-spice: 0.0.50(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@2.16.1)(zod@3.25.76))(circuit-json@0.0.552(format-si-unit@0.0.12(typescript@5.9.3)))(spicets@0.0.6(typescript@5.9.3))(typescript@5.9.3)
@@ -27722,7 +27987,7 @@ snapshots:
       format-si-unit: 0.0.12(typescript@5.9.3)
       gl-matrix: 3.4.4
       graphics-debug: 0.0.99(@resvg/resvg-js@2.6.2)(@tscircuit/image-utils@0.0.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@5.9.3)
-      jscad-fiber: 0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.180.0)(typescript@5.9.3)
+      jscad-fiber: 0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.165.0)(typescript@5.9.3)
       jscad-planner: 0.0.21(typescript@5.9.3)
       kicad-component-converter: 0.1.41
       kicad-to-circuit-json: 0.0.149(typescript@5.9.3)
@@ -28380,6 +28645,8 @@ snapshots:
       '@peculiar/utils': 2.0.3
       asn1js: 3.0.10
       tslib: 2.8.1
+
+  webgl-sdf-generator@1.1.1: {}
 
   webidl-conversions@3.0.1: {}
 

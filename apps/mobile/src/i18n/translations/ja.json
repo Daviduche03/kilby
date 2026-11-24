@@ -254,6 +254,7 @@
   "a99d52deefd6d67a": "Tried to render the circuit canvas",
   "ed67d75614bdd3c8": "Read the circuit canvas",
   "162279e7fea77614": "Updated the circuit canvas",
+  "4147084c7f38be65": "Read the circuit guide",
   "898770cae17df8d2": "{count, plural, other {{count} 件のメッセージを送信しました}}",
   "e63f6b002f96e1e0": "{count, plural, other {{count} 件のメッセージを送信しようとしました}}",
   "fad31ec7ecac436d": "{count, plural, other {スレッドを {count} 回一覧表示しました}}",

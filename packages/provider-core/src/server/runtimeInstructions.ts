@@ -6,6 +6,10 @@ Link each PR you create, take over, or push to: link_pull_request, or link_pull_
 If available, call link_issue for each issue you take on or file, even via CLI; skip issues you only read.
 </pull_request_linking>`;
 
+const CIRCUIT_FILE_INSTRUCTIONS = `<circuit_files>
+Circuits are \`.kilby\` files at the workspace root, one file per sheet, written in tscircuit TSX with a default-exported component. When the user asks to design, edit, or debug a circuit, create or edit a \`.kilby\` file (named for the circuit, e.g. \`blinker.kilby\`). Give every part an explicit footprint. Do not create a project, package.json, tsconfig, or .gitignore, do not install packages, and do not run a build to see a diagram. Call the \`circuit_guide\` tool for syntax, footprints, traces, and placement before authoring more than a trivial circuit.
+</circuit_files>`;
+
 /** Omit model and effort when the harness manages them dynamically. */
 export function buildRuntimeInstructions(runtime: {
   readonly harness: string;
@@ -30,6 +34,7 @@ export function buildRuntimeInstructions(runtime: {
     runtime.runtimePolicy === undefined ? "" : buildWorkspaceInstructions(runtime.runtimePolicy);
   return [
     runtimeInfo,
+    CIRCUIT_FILE_INSTRUCTIONS,
     ...(runtime.pullRequestLinking === false ? [] : [PULL_REQUEST_LINKING_INSTRUCTIONS]),
     ...(workspace === "" ? [] : [workspace]),
   ].join("\n\n");

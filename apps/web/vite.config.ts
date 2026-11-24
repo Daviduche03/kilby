@@ -220,7 +220,10 @@ function resolveDevProxyTarget(
   }
 }
 
-const devProxyTarget = resolveDevProxyTarget(process.env.T3CODE_PORT, configuredWsUrl);
+const devProxyTarget = resolveDevProxyTarget(
+  process.env.KILBY_PORT ?? process.env.T3CODE_PORT,
+  configuredWsUrl,
+);
 
 // Brotli quality 5 encodes in hundreds of ms; default quality 11 would replace transfer stalls with encode stalls.
 function devCompressionPlugin(): Plugin {
@@ -393,6 +396,9 @@ export default defineConfig(({ command }) => {
       alias: {
         "@tscircuit/eval": NodeURL.fileURLToPath(
           new URL("./node_modules/@tscircuit/eval/dist/lib/index.js", import.meta.url),
+        ),
+        "@tscircuit/3d-viewer": NodeURL.fileURLToPath(
+          new URL("./node_modules/@tscircuit/3d-viewer/dist/index.js", import.meta.url),
         ),
         "@tscircuit/schematic-viewer": NodeURL.fileURLToPath(
           new URL("./node_modules/@tscircuit/schematic-viewer/dist/index.js", import.meta.url),

@@ -211,6 +211,11 @@ export function CanvasPanel(props: {
   circuitError?: string | null;
   circuitWarnings?: number;
   evaluating?: boolean;
+  /** Each kilby file at the workspace root, when the workspace owns them. */
+  circuitFiles?: readonly { readonly path: string; readonly name: string }[];
+  activeCircuitPath?: string | null;
+  onSelectCircuitFile?: (path: string) => void;
+  onCreateCircuitFile?: () => void;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -483,52 +488,86 @@ export function CanvasPanel(props: {
           aria-label={gt("Sheets")}
           className="flex max-w-[45%] shrink-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {sheetList.map((sheet) => {
-            const active = sheet.id === activeSheetId;
-            return (
-              <div
-                key={sheet.id}
-                className={cn(
-                  "flex h-7 shrink-0 items-center rounded-(--control-radius) border transition-colors",
-                  active
-                    ? "border-border bg-accent/70"
-                    : "border-transparent text-muted-foreground hover:bg-accent/40",
-                )}
-              >
-                <button
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={gt("Show sheet {name}", { name: sheet.name })}
-                  onClick={() => showSheet(sheet.id)}
-                  onDoubleClick={() => renameSheetWithPrompt(sheet)}
-                  className={cn(
-                    "h-7 max-w-28 cursor-pointer truncate rounded-(--control-radius) pr-1 pl-2 text-xs",
-                    active ? "text-foreground" : "hover:text-foreground",
-                  )}
-                >
-                  {sheet.name}
-                </button>
-                {sheetList.length > 1 ? (
+          {props.circuitFiles !== undefined && props.circuitFiles.length > 0 ? (
+            <>
+              {props.circuitFiles.map((file) => {
+                const active = file.path === props.activeCircuitPath;
+                return (
                   <button
+                    key={file.path}
                     type="button"
-                    aria-label={gt("Remove sheet {name}", { name: sheet.name })}
-                    onClick={() => removeSheetFromCanvas(sheet)}
-                    className="grid h-7 w-5 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                    aria-pressed={active}
+                    onClick={() => props.onSelectCircuitFile?.(file.path)}
+                    className={cn(
+                      "h-7 max-w-28 shrink-0 cursor-pointer truncate rounded-(--control-radius) border px-2 text-xs transition-colors",
+                      active
+                        ? "border-border bg-accent/70 text-foreground"
+                        : "border-transparent text-muted-foreground hover:bg-accent/40 hover:text-foreground",
+                    )}
                   >
-                    ×
+                    {file.name}
                   </button>
-                ) : null}
-              </div>
-            );
-          })}
-          <button
-            type="button"
-            aria-label={gt("Add sheet")}
-            onClick={addSheetAndShow}
-            className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-accent/60 hover:text-foreground"
-          >
-            +
-          </button>
+                );
+              })}
+              <button
+                type="button"
+                aria-label={gt("Add sheet")}
+                onClick={props.onCreateCircuitFile}
+                className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-accent/60 hover:text-foreground"
+              >
+                +
+              </button>
+            </>
+          ) : (
+            <>
+              {sheetList.map((sheet) => {
+                const active = sheet.id === activeSheetId;
+                return (
+                  <div
+                    key={sheet.id}
+                    className={cn(
+                      "flex h-7 shrink-0 items-center rounded-(--control-radius) border transition-colors",
+                      active
+                        ? "border-border bg-accent/70"
+                        : "border-transparent text-muted-foreground hover:bg-accent/40",
+                    )}
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={gt("Show sheet {name}", { name: sheet.name })}
+                      onClick={() => showSheet(sheet.id)}
+                      onDoubleClick={() => renameSheetWithPrompt(sheet)}
+                      className={cn(
+                        "h-7 max-w-28 cursor-pointer truncate rounded-(--control-radius) pr-1 pl-2 text-xs",
+                        active ? "text-foreground" : "hover:text-foreground",
+                      )}
+                    >
+                      {sheet.name}
+                    </button>
+                    {sheetList.length > 1 ? (
+                      <button
+                        type="button"
+                        aria-label={gt("Remove sheet {name}", { name: sheet.name })}
+                        onClick={() => removeSheetFromCanvas(sheet)}
+                        className="grid h-7 w-5 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                      >
+                        ×
+                      </button>
+                    ) : null}
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                aria-label={gt("Add sheet")}
+                onClick={addSheetAndShow}
+                className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-accent/60 hover:text-foreground"
+              >
+                +
+              </button>
+            </>
+          )}
         </div>
 
         {sketchOpen ? (
@@ -640,7 +679,15 @@ export function CanvasPanel(props: {
                 parts={parts}
                 selectedRef={selectedRef}
                 onSelect={(ref) => setSelectedRefs(ref === null ? [] : [ref])}
-                {...(awaitingCode ? { emptyMessage: gt("Reading index.circuit.tsx…") } : {})}
+                {...(awaitingCode
+                  ? {
+                      emptyMessage: gt("Reading {path}…", {
+                        path: props.codeSource?.path ?? "",
+                      }),
+                    }
+                  : derivedDocument !== null
+                    ? { emptyMessage: gt("No parts in this sheet.") }
+                    : {})}
               />
             ) : (
               <SymbolLibrary onPlace={placeSymbol} />
@@ -686,7 +733,9 @@ export function CanvasPanel(props: {
               <CircuitEvaluating />
             ) : (
               <Suspense fallback={null}>
-                <Canvas3dView circuitJson={viewerCircuitJson} theme={appearance} />
+                <CircuitViewBoundary>
+                  <Canvas3dView circuitJson={viewerCircuitJson} />
+                </CircuitViewBoundary>
               </Suspense>
             )
           ) : (
@@ -700,8 +749,17 @@ export function CanvasPanel(props: {
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 p-6 text-center">
               <p className="text-sm font-medium">{gt("No circuit file yet.")}</p>
               <p className="max-w-sm text-xs text-muted-foreground">
-                {gt("Ask the agent to create index.circuit.tsx, or draw by hand.")}
+                {gt("Ask the agent to create a .kilby file.")}
               </p>
+              {props.onCreateCircuitFile === undefined ? null : (
+                <button
+                  type="button"
+                  onClick={props.onCreateCircuitFile}
+                  className="pointer-events-auto mt-1 flex h-7 cursor-pointer items-center rounded-(--control-radius) border border-primary bg-primary px-2.5 text-xs text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  {gt("New sheet")}
+                </button>
+              )}
             </div>
           ) : null}
 
@@ -757,7 +815,9 @@ export function CanvasPanel(props: {
                 </span>
                 <span className="hidden text-2xs text-muted-foreground sm:inline">
                   {readOnly
-                    ? gt("Read-only · edit index.circuit.tsx")
+                    ? gt("Read-only · edit {path}", {
+                        path: props.codeSource?.path ?? "index.circuit.tsx",
+                      })
                     : gt("Not part of the rendered circuit")}
                 </span>
                 <button
