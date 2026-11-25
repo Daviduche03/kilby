@@ -294,7 +294,7 @@ export const SidebarUtilityRail = memo(function SidebarUtilityRail() {
   return (
     <nav
       aria-label={gt("Workspace")}
-      className="hidden w-10 shrink-0 flex-col items-center gap-0.5 border-r border-border/70 bg-sidebar px-1 pb-2 md:flex"
+      className="relative z-20 hidden w-10 shrink-0 flex-col items-center gap-0.5 border-r border-border/70 bg-sidebar px-1 pb-2 md:flex"
     >
       <div className="flex h-[var(--workspace-topbar-height)] shrink-0 items-center justify-center">
         <SidebarTrigger />
