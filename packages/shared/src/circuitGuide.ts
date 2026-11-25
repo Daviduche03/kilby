@@ -32,11 +32,42 @@ export default () => (
   \`pcbX\`/\`pcbY\` place the footprint on the board in millimetres. Keep every part inside the board.
 - Connect pins with \`<trace from="R1.2" to="LED1.1" />\`. Power and ground use \`net.VCC\`,
   \`net.GND\`, \`net.VIN\`, and any other net name; no separate net declaration is required.
-- One file is one sheet. Do not add multi-sheet elements.
+- One file is one sheet. Do not add multiple schematic sheets. If you add one
+  \`<schematicsheet>\`, put every component on it with \`schSheetName\`.
 - Use \`<silkscreentext text="..." pcbX={0} pcbY={0} />\` for board labels.
 - Keep names short and unique: \`R1\`, \`C1\`, \`LED1\`, \`J1\`, \`SW1\`, \`U1\`.
 - If the user asks for a change, edit the same \`.kilby\` file. Create a new \`.kilby\` file only for
   a new sheet.
+
+## Write warning-free code
+
+The Canvas lists tscircuit warnings, so prevent them at the source:
+
+- Every \`<trace>\` needs a unique \`name\`. An unnamed trace produces "Source unnamed trace".
+- Every \`<chip>\` needs \`pinLabels\` and \`pinAttributes\` for the pins you use. Mark the supply
+  pin with \`{ requiresPower: true }\`, the ground pin with \`{ requiresGround: true }\`, and used
+  control pins with \`{ mustBeConnected: true }\`. Without any \`pinAttributes\`, tscircuit warns
+  that all pins are underspecified and that no power or ground pin is defined.
+- Every part that will be assembled needs \`mpn\` or \`manufacturerPartNumber\`. If it is
+  intentionally not assembled, set \`doNotPlace\`. Otherwise tscircuit warns that the supplier
+  part cannot be resolved.
+- If you add a \`<schematicsheet>\`, assign \`schSheetName\` to every component on it. A sheet with
+  no assigned parts renders blank.
+
+~~~tsx
+<chip
+  name="U1"
+  footprint="dip8"
+  mpn="NE555P"
+  pinLabels={{ pin1: "GND", pin2: "TRIG", pin3: "OUT", pin8: "VCC" }}
+  pinAttributes={{
+    GND: { requiresGround: true },
+    VCC: { requiresPower: true },
+    OUT: { mustBeConnected: true },
+  }}
+/>
+<trace name="vcc_to_r1" from="net.VCC" to="R1.1" />
+~~~
 
 ## Common parts
 
@@ -96,6 +127,8 @@ export default () => (
 3. Connecting \`R1.1\` to \`R1.1\` or to a pin that does not exist.
 4. Using a pin name that is not in the component's \`pinLabels\` (check \`J1.VIN\` vs \`J1.pin1\`).
 5. Adding multi-sheet elements to a single-file circuit.
+6. Leaving a trace unnamed, a chip without \`pinAttributes\`, or a placed part without \`mpn\`.
+7. Adding a \`<schematicsheet>\` but forgetting \`schSheetName\` on its components, so the sheet is blank.
 
 ## Template
 

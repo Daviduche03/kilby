@@ -7,7 +7,7 @@ If available, call link_issue for each issue you take on or file, even via CLI; 
 </pull_request_linking>`;
 
 const CIRCUIT_FILE_INSTRUCTIONS = `<circuit_files>
-Circuits are \`.kilby\` files at the workspace root, one file per sheet, written in tscircuit TSX with a default-exported component. When the user asks to design, edit, or debug a circuit, create or edit a \`.kilby\` file (named for the circuit, e.g. \`blinker.kilby\`). Give every part an explicit footprint. Do not create a project, package.json, tsconfig, or .gitignore, do not install packages, and do not run a build to see a diagram. Call the \`circuit_guide\` tool for syntax, footprints, traces, and placement before authoring more than a trivial circuit.
+Circuits are \`.kilby\` files at the workspace root, one file per sheet, written in tscircuit TSX with a default-exported component. When the user asks to design, edit, or debug a circuit, create or edit a \`.kilby\` file (named for the circuit, e.g. \`blinker.kilby\`). Give every part an explicit footprint. Do not create a project, package.json, tsconfig, or .gitignore, do not install packages, and do not run a build to see a diagram. Call the \`circuit_guide\` tool before authoring more than a trivial circuit. Name every trace, give every chip \`pinAttributes\` with requiresPower/requiresGround, and give every placed part an \`mpn\` (or \`doNotPlace\`).
 </circuit_files>`;
 
 /** Omit model and effort when the harness manages them dynamically. */
