@@ -165,7 +165,7 @@ function SidebarBrandMark() {
       <svg
         aria-hidden="true"
         viewBox="0 0 200 200"
-        className="size-[1.45em] shrink-0 fill-current"
+        className="size-[1.45em] shrink-0 fill-current text-brand"
       >
         <rect x="135" y="36" width="32" height="26" rx="5" transform="rotate(45 151 49)" />
         <rect x="33" y="138" width="32" height="26" rx="5" transform="rotate(45 49 151)" />
