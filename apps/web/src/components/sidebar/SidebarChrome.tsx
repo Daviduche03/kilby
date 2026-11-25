@@ -195,7 +195,7 @@ function SidebarUtilityRailItem({
             aria-current={active ? "page" : undefined}
             onClick={onClick}
             className={cn(
-              "grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent transition-colors",
+              "grid size-8 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent transition-colors [&_svg]:size-4",
               active
                 ? "border-border bg-accent/70 text-foreground"
                 : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
@@ -251,39 +251,37 @@ export const SidebarUtilityRail = memo(function SidebarUtilityRail() {
   return (
     <nav
       aria-label={gt("Workspace")}
-      className="flex w-9 shrink-0 flex-col items-center justify-between gap-0.5 border-r border-border py-1"
+      className="flex w-10 shrink-0 flex-col items-center gap-0.5 border-r border-border/70 px-1 py-2"
     >
-      <div className="flex flex-col items-center gap-0.5">
-        {isOnUtilityPage ? (
-          <SidebarUtilityRailItem
-            icon={<ArrowLeftIcon />}
-            label={gt("Back")}
-            onClick={handleBackClick}
-          />
-        ) : null}
-        {pullRequestsSupported ? (
-          <SidebarUtilityRailItem
-            active={pathname === "/pull-requests"}
-            icon={<PullRequestGlyph.pullRequest />}
-            label={gt("Pull requests")}
-            onClick={handlePullRequestsClick}
-          />
-        ) : null}
-        {issuesSupported ? (
-          <SidebarUtilityRailItem
-            active={pathname === "/issues"}
-            icon={<IssueGlyph.issue />}
-            label={gt("Issues", { $context: "sidebar link to the list of issues" })}
-            onClick={handleIssuesClick}
-          />
-        ) : null}
+      {isOnUtilityPage ? (
         <SidebarUtilityRailItem
-          active={pathname === "/usage"}
-          icon={<ChartNoAxesColumnIcon />}
-          label={gt("Usage")}
-          onClick={handleUsageClick}
+          icon={<ArrowLeftIcon />}
+          label={gt("Back")}
+          onClick={handleBackClick}
         />
-      </div>
+      ) : null}
+      {pullRequestsSupported ? (
+        <SidebarUtilityRailItem
+          active={pathname === "/pull-requests"}
+          icon={<PullRequestGlyph.pullRequest />}
+          label={gt("Pull requests")}
+          onClick={handlePullRequestsClick}
+        />
+      ) : null}
+      {issuesSupported ? (
+        <SidebarUtilityRailItem
+          active={pathname === "/issues"}
+          icon={<IssueGlyph.issue />}
+          label={gt("Issues", { $context: "sidebar link to the list of issues" })}
+          onClick={handleIssuesClick}
+        />
+      ) : null}
+      <SidebarUtilityRailItem
+        active={pathname === "/usage"}
+        icon={<ChartNoAxesColumnIcon />}
+        label={gt("Usage")}
+        onClick={handleUsageClick}
+      />
       <SidebarUtilityRailItem
         active={pathname === "/settings"}
         icon={<SettingsIcon />}
