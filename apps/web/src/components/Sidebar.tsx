@@ -259,6 +259,7 @@ import { SidebarContent, SidebarGroup, useSidebar } from "./ui/sidebar";
 import {
   SidebarChromeFooter,
   SidebarChromeHeader,
+  SidebarUtilityRail,
   SidebarUtilityRailSheet,
 } from "./sidebar/SidebarChrome";
 import { SidebarHeaderIconButton, SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
@@ -3036,6 +3037,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
       <div className="flex min-h-0 flex-1">
+        <SidebarUtilityRail />
         <SidebarUtilityRailSheet />
         <div className="flex min-w-0 flex-1 flex-col">
           <SidebarContent

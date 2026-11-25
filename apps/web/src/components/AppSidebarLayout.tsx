@@ -312,6 +312,16 @@ function registerAppShellCommands(router: AnyRouter, shellElement: Element): () 
   };
 }
 
+/**
+ * The sidebar panel is fixed at the window edge and slides away when collapsed,
+ * so the rail rides inside it while open and renders on its own once it is gone.
+ */
+function CollapsedSidebarRail() {
+  const { isMobile, state } = useSidebar();
+  if (isMobile || state !== "collapsed") return null;
+  return <SidebarUtilityRail />;
+}
+
 function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   const gt = useGT();
   const router = useRouter();
@@ -465,7 +475,7 @@ export function AppSidebarLayout({
         storageKey="chat_thread_sidebar_open"
         style={sidebarProviderStyle}
       >
-        <SidebarUtilityRail />
+        <CollapsedSidebarRail />
         {showSidebar ? (
           <>
             <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
