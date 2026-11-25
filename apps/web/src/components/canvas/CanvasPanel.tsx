@@ -66,6 +66,7 @@ import { ComponentList } from "./ComponentList";
 import { CanvasInspector } from "./CanvasInspector";
 import { CanvasSchematicView } from "./CanvasSchematicView";
 import { CanvasMiniMap } from "./CanvasMiniMap";
+import { type CircuitCheck } from "./circuitChecks";
 import { CircuitViewBoundary } from "./CircuitViewBoundary";
 import { CanvasRunFrameView } from "./CanvasRunFrameView";
 import { TscircuitSchematicView } from "./TscircuitSchematicView";
@@ -210,7 +211,7 @@ export function CanvasPanel(props: {
   codeSource?: { readonly path: string; readonly source: string } | null;
   circuitJson?: readonly AnyCircuitElement[] | null;
   circuitError?: string | null;
-  circuitWarnings?: number;
+  circuitChecks?: readonly CircuitCheck[];
   evaluating?: boolean;
   /** Each kilby file at the workspace root, when the workspace owns them. */
   circuitFiles?: readonly { readonly path: string; readonly name: string }[];
@@ -240,6 +241,8 @@ export function CanvasPanel(props: {
       : null;
   const parts = (derivedDocument?.parts ?? sketchParts) as readonly DesignPart[];
   const listedParts = parts.filter((part) => !canvasSymbolMeta(part.symbol).isAnnotation);
+  const checks = props.circuitChecks ?? [];
+  const errorCount = checks.filter((check) => check.severity === "error").length;
   const wires: ReadonlyArray<readonly [string, string]> =
     derivedDocument === null
       ? sketchWires
@@ -751,7 +754,7 @@ export function CanvasPanel(props: {
           ) : (
             <div className="flex min-h-0 flex-1 overflow-auto">
               {view === "waves" ? <CanvasWavesView /> : null}
-              {view === "checks" ? <CanvasChecksView /> : null}
+              {view === "checks" ? <CanvasChecksView checks={checks} /> : null}
               {view === "bom" ? <CanvasBomView /> : null}
             </div>
           )}
@@ -811,10 +814,19 @@ export function CanvasPanel(props: {
               {gt("Evaluating circuit…")}
             </div>
           ) : null}
-          {(props.circuitWarnings ?? 0) > 0 ? (
-            <div className="pointer-events-none absolute top-3 right-3 z-10 rounded-md border border-warning/40 bg-warning-surface px-2 py-1 text-2xs text-warning-foreground shadow-sm">
-              {gt("{count} checks", { count: props.circuitWarnings ?? 0 })}
-            </div>
+          {checks.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setView("checks")}
+              className={cn(
+                "absolute top-3 right-3 z-10 cursor-pointer rounded-md border px-2 py-1 text-2xs shadow-sm transition-colors",
+                errorCount > 0
+                  ? "border-error/40 bg-error-surface text-error-foreground hover:bg-error-surface/80"
+                  : "border-warning/40 bg-warning-surface text-warning-foreground hover:bg-warning-surface/80",
+              )}
+            >
+              {gt("{count} checks", { count: checks.length })}
+            </button>
           ) : null}
           {props.circuitError !== null && props.circuitError !== undefined ? (
             <div className="absolute inset-x-3 top-3 z-10 max-h-40 overflow-auto rounded-md border border-error/40 bg-error-surface p-2 text-2xs text-error-foreground shadow-sm">
@@ -989,16 +1001,18 @@ export function CanvasPanel(props: {
             <Stat label={gt("Parts")}>
               <span className="font-mono tabular-nums text-foreground">{listedParts.length}</span>
             </Stat>
-            <Stat label={gt("Warnings")}>
+            <Stat label={gt("Checks")}>
               <span
                 className={cn(
                   "font-mono tabular-nums",
-                  (props.circuitWarnings ?? 0) > 0
-                    ? "text-warning-foreground"
-                    : "text-success-foreground",
+                  errorCount > 0
+                    ? "text-error-foreground"
+                    : checks.length > 0
+                      ? "text-warning-foreground"
+                      : "text-success-foreground",
                 )}
               >
-                {props.circuitWarnings ?? 0}
+                {checks.length}
               </span>
             </Stat>
             <div className="ml-auto hidden items-center gap-1.5 pl-2 @[560px]/canvas:flex">

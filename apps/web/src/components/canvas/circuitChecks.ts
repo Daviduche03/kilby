@@ -32,7 +32,8 @@ export function circuitChecks(circuitJson: readonly AnyCircuitElement[]): Circui
   const checks: CircuitCheck[] = [];
   circuitJson.forEach((element, index) => {
     if (!isRecord(element)) return;
-    const type = typeof element["type"] === "string" ? element["type"] : "";
+    const record = element as unknown as Record<string, unknown>;
+    const type = typeof record["type"] === "string" ? record["type"] : "";
     const severity = type.endsWith("_error")
       ? "error"
       : type.endsWith("_warning")
@@ -40,10 +41,10 @@ export function circuitChecks(circuitJson: readonly AnyCircuitElement[]): Circui
         : null;
     if (severity === null) return;
     const title = titleFor(type);
-    const rawMessage = element["message"];
+    const rawMessage = record["message"];
     const message =
       typeof rawMessage === "string" && rawMessage.trim() !== "" ? rawMessage.trim() : title;
-    const sourceId = element["source_component_id"];
+    const sourceId = record["source_component_id"];
     const ref = typeof sourceId === "string" ? (refs.get(sourceId) ?? null) : null;
     checks.push({
       id: `${type}:${ref ?? ""}:${message}:${index}`,

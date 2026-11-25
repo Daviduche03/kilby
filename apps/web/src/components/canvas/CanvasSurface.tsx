@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { warmCircuitViewers } from "~/circuit/preloadCircuitViewers";
 import { useCircuitEvaluation } from "~/circuit/useCircuitEvaluation";
+import { circuitChecks } from "./circuitChecks";
 import { useProjectFileQuery } from "~/components/files/projectFilesQueryState";
 import { CanvasPanel } from "./CanvasPanel";
 import {
@@ -88,15 +89,7 @@ function CanvasSurfaceWithRoot(props: CanvasSurfaceProps & { workspaceRoot: stri
     entrypoint: active ? toEvaluationEntrypoint(active.path) : "circuit.tsx",
     enabled: source !== null,
   });
-  const circuitWarnings =
-    evaluation.circuitJson?.filter(
-      (element) =>
-        typeof element === "object" &&
-        element !== null &&
-        "type" in element &&
-        typeof element.type === "string" &&
-        element.type.endsWith("_warning"),
-    ).length ?? 0;
+  const checks = circuitChecks(evaluation.circuitJson ?? []);
   return (
     <CanvasPanel
       key={`${props.threadRef.environmentId}:${props.threadRef.threadId}`}
@@ -105,7 +98,7 @@ function CanvasSurfaceWithRoot(props: CanvasSurfaceProps & { workspaceRoot: stri
       codeSource={active !== null && source !== null ? { path: active.path, source } : null}
       circuitJson={evaluation.circuitJson}
       circuitError={evaluation.error}
-      circuitWarnings={circuitWarnings}
+      circuitChecks={checks}
       evaluating={evaluation.status === "running"}
       circuitFiles={files}
       activeCircuitPath={active?.path ?? null}
