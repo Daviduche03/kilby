@@ -15,6 +15,12 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 function fixFor(type: string): string | null {
+  if (type.startsWith("schematic_sheet_styling")) {
+    return "Use the default A4 sheet and keep the schematic within about 31 × 21 units; ANSI B is a non-default style.";
+  }
+  if (type.startsWith("schematic_component_extends_outside")) {
+    return "Move the schematic parts closer together or use a larger sheet; A4 fits about 31 × 21 schematic units.";
+  }
   if (type.startsWith("pcb_courtyard_overlap")) {
     return "Move one part on the PCB (pcbX/pcbY) or enlarge the board so the courtyards do not overlap.";
   }

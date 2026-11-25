@@ -1,11 +1,11 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import type { DesignPart } from "../sampleCircuit";
-import { runOperatingPoint, type OperatingPoint } from "./engine";
+import { runOperatingPoint, runTransient, type OperatingPoint, type Transient } from "./engine";
 import type { SimWires } from "./simOverlay.logic";
 
-export interface LiveSimulation {
-  readonly result: OperatingPoint | null;
+export interface LiveSimulation<T> {
+  readonly result: T | null;
   readonly running: boolean;
   readonly error: string | null;
 }
@@ -15,14 +15,15 @@ interface SimulationInput {
   readonly wires: SimWires;
 }
 
+type SolverMethod = "operatingPoint" | "transient";
+
 interface WorkerReply {
   readonly id: number;
-  readonly result?: OperatingPoint;
+  readonly result?: unknown;
   readonly error?: string;
 }
 
 const DEBOUNCE_MS = 150;
-const INITIAL: LiveSimulation = { result: null, running: false, error: null };
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -32,7 +33,7 @@ function errorText(error: unknown): string {
  * A module worker built from a blob that imports the engine by URL, so the wasm warm-up and the
  * solve stay off the UI thread. Returns null when workers or blob URLs are unavailable.
  */
-function createSimulationWorker(): Worker | null {
+function createSolverWorker(method: SolverMethod): Worker | null {
   if (typeof Worker === "undefined") return null;
   try {
     const engineUrl = new URL("./engine.ts", import.meta.url).href;
@@ -42,8 +43,8 @@ function createSimulationWorker(): Worker | null {
         const { id, parts, wires } = event.data;
         try {
           engine ??= import(${JSON.stringify(engineUrl)});
-          const { runOperatingPoint } = await engine;
-          const result = await runOperatingPoint(parts, wires);
+          const { ${method} } = await engine;
+          const result = await ${method}(parts, wires);
           self.postMessage({ id, result });
         } catch (error) {
           self.postMessage({ id, error: error instanceof Error ? error.message : String(error) });
@@ -61,16 +62,17 @@ function createSimulationWorker(): Worker | null {
   }
 }
 
-/**
- * Re-solves the operating point after edits settle. The worker is reused across edits and
- * terminated on unmount; any failure becomes `error` instead of throwing.
- */
-export function useLiveSimulation(
+function useSolverRun<T>(
+  method: SolverMethod,
   parts: readonly DesignPart[],
   wires: SimWires,
   enabled: boolean,
-): LiveSimulation {
-  const [state, setState] = useState<LiveSimulation>(INITIAL);
+): LiveSimulation<T> {
+  const [state, setState] = useState<LiveSimulation<T>>({
+    result: null,
+    running: false,
+    error: null,
+  });
   const workerRef = useRef<Worker | null>(null);
   const workerBrokenRef = useRef(false);
   const requestRef = useRef(0);
@@ -78,11 +80,12 @@ export function useLiveSimulation(
   const lastRunRef = useRef<SimulationInput | null>(null);
 
   function runDirect(id: number, input: SimulationInput) {
-    void runOperatingPoint(input.parts, input.wires)
+    const solve = method === "transient" ? runTransient : runOperatingPoint;
+    void solve(input.parts, input.wires)
       .then((result) => {
         if (id !== requestRef.current) return;
         inFlightRef.current = null;
-        setState({ result, running: false, error: null });
+        setState({ result: result as T, running: false, error: null });
       })
       .catch((error: unknown) => {
         if (id !== requestRef.current) return;
@@ -94,7 +97,7 @@ export function useLiveSimulation(
   function ensureWorker(): Worker | null {
     if (workerRef.current !== null) return workerRef.current;
     if (workerBrokenRef.current) return null;
-    const worker = createSimulationWorker();
+    const worker = createSolverWorker(method);
     if (worker === null) {
       workerBrokenRef.current = true;
       return null;
@@ -104,7 +107,7 @@ export function useLiveSimulation(
       if (reply.id !== requestRef.current) return;
       inFlightRef.current = null;
       if (reply.result !== undefined) {
-        setState({ result: reply.result, running: false, error: null });
+        setState({ result: reply.result as T, running: false, error: null });
         return;
       }
       setState({ result: null, running: false, error: reply.error ?? null });
@@ -165,4 +168,28 @@ export function useLiveSimulation(
   }, []);
 
   return enabled || !state.running ? state : { ...state, running: false };
+}
+
+/**
+ * Re-solves the DC operating point after edits settle. The worker is reused across edits and
+ * terminated on unmount; any failure becomes `error` instead of throwing.
+ */
+export function useLiveSimulation(
+  parts: readonly DesignPart[],
+  wires: SimWires,
+  enabled: boolean,
+): LiveSimulation<OperatingPoint> {
+  return useSolverRun<OperatingPoint>("operatingPoint", parts, wires, enabled);
+}
+
+/**
+ * Re-solves the transient after edits settle. Only mount this while the wave view is visible: each
+ * run is a full `.tran` sweep.
+ */
+export function useTransientSimulation(
+  parts: readonly DesignPart[],
+  wires: SimWires,
+  enabled: boolean,
+): LiveSimulation<Transient> {
+  return useSolverRun<Transient>("transient", parts, wires, enabled);
 }

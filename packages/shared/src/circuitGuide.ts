@@ -36,6 +36,8 @@ export default () => (
   \`<schematicsheet>\`, put every component on it with \`schSheetName\`.
 - Use \`<silkscreentext text="..." pcbX={0} pcbY={0} />\` for board labels.
 - Keep names short and unique: \`R1\`, \`C1\`, \`LED1\`, \`J1\`, \`SW1\`, \`U1\`.
+- Keep the schematic inside about 31 × 21 schematic units so the default A4 sheet fits. Move
+  parts closer instead of switching to ANSI B, which produces a non-default sheet-style warning.
 - If the user asks for a change, edit the same \`.kilby\` file. Create a new \`.kilby\` file only for
   a new sheet.
 

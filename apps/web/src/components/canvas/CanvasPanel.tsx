@@ -87,7 +87,7 @@ const TABS = [
   { id: "schematic", label: msg("Schematic"), icon: Waypoints, badge: null },
   { id: "board", label: msg("Board"), icon: CircuitBoard, badge: "top" },
   { id: "3d", label: msg("3D"), icon: Box, badge: null },
-  { id: "waves", label: msg("Waves"), icon: Activity, badge: "4" },
+  { id: "waves", label: msg("Waves"), icon: Activity, badge: null },
   { id: "checks", label: msg("Checks"), icon: ShieldCheck, badge: "1" },
   { id: "bom", label: msg("BOM"), icon: Table2, badge: "8" },
 ] as const;
@@ -753,7 +753,7 @@ export function CanvasPanel(props: {
             )
           ) : (
             <div className="flex min-h-0 flex-1 overflow-auto">
-              {view === "waves" ? <CanvasWavesView /> : null}
+              {view === "waves" ? <CanvasWavesView parts={parts} wires={wires} /> : null}
               {view === "checks" ? <CanvasChecksView checks={checks} /> : null}
               {view === "bom" ? <CanvasBomView /> : null}
             </div>

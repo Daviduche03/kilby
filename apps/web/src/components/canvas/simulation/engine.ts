@@ -72,7 +72,9 @@ interface Deck {
   skipped: string[];
 }
 
-function buildDeck(netlist: SimNetlist): Deck {
+type Analysis = { readonly kind: "op" } | { readonly kind: "tran"; step: number; stop: number };
+
+function buildDeck(netlist: SimNetlist, analysis: Analysis): Deck {
   const taken = new Set<string>();
   const bySpiceName = new Map<string, SimElement>();
   const skipped: string[] = [];
@@ -149,7 +151,12 @@ function buildDeck(netlist: SimNetlist): Deck {
     // `all` keeps the node voltages; the @device[...] entries add currents ngspice omits by default.
     lines.push(`.save all ${saveDeviceCurrents.join(" ")}`);
   }
-  lines.push(".op", ".end");
+  lines.push(
+    analysis.kind === "op"
+      ? ".op"
+      : `.tran ${formatNumber(analysis.step)} ${formatNumber(analysis.stop)} uic`,
+    ".end",
+  );
 
   return { text: lines.join("\n"), bySpiceName, skipped };
 }
@@ -246,7 +253,7 @@ export async function runOperatingPoint(
     return { nodeVoltages: {}, elementCurrents: {}, warnings };
   }
 
-  const deck = buildDeck(netlist);
+  const deck = buildDeck(netlist, { kind: "op" });
   warnings.push(...deck.skipped);
 
   try {
@@ -266,5 +273,111 @@ export async function runOperatingPoint(
     const message = error instanceof Error ? error.message : String(error);
     warnings.push(`Simulation failed: ${message.slice(0, 200)}`);
     return { nodeVoltages: {}, elementCurrents: {}, warnings };
+  }
+}
+
+export interface TransientTrace {
+  /** Net name for voltages, `<ref> current` for currents. */
+  readonly label: string;
+  readonly unit: "V" | "A";
+  readonly values: readonly number[];
+}
+
+export interface Transient {
+  readonly time: readonly number[];
+  readonly traces: readonly TransientTrace[];
+  readonly warnings: string[];
+}
+
+const MAX_TRACES = 6;
+const TRANSIENT_POINTS = 240;
+
+/**
+ * `.tran` starts from the DC operating point, where a circuit with only `dc` sources is already
+ * settled and every trace is a flat line. `uic` starts from zero instead, so capacitors charge and
+ * inductors ramp: the edit is what produced the waveform.
+ */
+function transientWindow(netlist: SimNetlist): { step: number; stop: number } {
+  let maxResistance = 0;
+  let maxCapacitance = 0;
+  for (const element of netlist.elements) {
+    if (element.kind === "R") maxResistance = Math.max(maxResistance, Math.abs(element.value));
+    if (element.kind === "C") maxCapacitance = Math.max(maxCapacitance, Math.abs(element.value));
+  }
+  const tau = maxResistance * maxCapacitance;
+  const stop = tau > 0 ? Math.min(Math.max(tau * 8, 1e-9), 1) : 1e-3;
+  return { step: stop / TRANSIENT_POINTS, stop };
+}
+
+type RealResult = Extract<ResultType, { dataType: "real" }>;
+
+function readTransient(
+  result: RealResult,
+  deck: Deck,
+  netlist: SimNetlist,
+): { time: number[]; traces: TransientTrace[] } {
+  const timeVariable = result.data.find(
+    (variable) => variable.type === "time" || variable.name.trim().toLowerCase() === "time",
+  );
+  const time = timeVariable ? [...timeVariable.values] : [];
+  const voltages: TransientTrace[] = [];
+  const currents: TransientTrace[] = [];
+  const netByName = new Map(netlist.nets.map((net) => [net.name.toLowerCase(), net]));
+
+  for (const variable of result.data) {
+    if (variable === timeVariable) continue;
+    const name = variable.name.trim();
+
+    const voltage = /^v\((.+)\)$/i.exec(name);
+    if (voltage) {
+      const net = netByName.get((voltage[1] ?? "").trim().toLowerCase());
+      if (!net || net.isGround) continue;
+      voltages.push({ label: net.name, unit: "V", values: [...variable.values] });
+      continue;
+    }
+
+    const current = /^i\((?:@)?([^[]+?)(?:\[[a-z]+\])?\)$/i.exec(name);
+    if (current) {
+      const element = deck.bySpiceName.get((current[1] ?? "").trim().toLowerCase());
+      if (!element) continue;
+      currents.push({ label: `${element.ref} current`, unit: "A", values: [...variable.values] });
+    }
+  }
+
+  return { time, traces: [...voltages, ...currents].slice(0, MAX_TRACES) };
+}
+
+/** Runs a transient from zero state, returning empty results and a warning rather than throwing. */
+export async function runTransient(
+  parts: readonly DesignPart[],
+  wires: ReadonlyArray<readonly [string, string]>,
+): Promise<Transient> {
+  const netlist = extractNetlist(parts, wires);
+  const warnings = [...netlist.warnings];
+
+  if (!netlist.nets.some((net) => net.isGround)) {
+    return { time: [], traces: [], warnings };
+  }
+  if (netlist.elements.length === 0) {
+    warnings.push("Nothing to simulate: no R, C, L, source or semiconductor parts.");
+    return { time: [], traces: [], warnings };
+  }
+
+  const deck = buildDeck(netlist, { kind: "tran", ...transientWindow(netlist) });
+  warnings.push(...deck.skipped);
+
+  try {
+    const { result, errors, info } = await runDeck(deck.text);
+    warnings.push(...engineWarnings(errors));
+
+    if (result.dataType !== "real" || result.numPoints < 2 || result.data.length === 0) {
+      warnings.push(`SPICE returned no transient data.${firstErrorLine(info)}`);
+      return { time: [], traces: [], warnings };
+    }
+    return { ...readTransient(result, deck, netlist), warnings };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    warnings.push(`Simulation failed: ${message.slice(0, 200)}`);
+    return { time: [], traces: [], warnings };
   }
 }
