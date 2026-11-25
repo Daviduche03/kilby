@@ -245,6 +245,9 @@ function SidebarProvider({
             "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
             "--workspace-titlebar-content-left":
               "calc(var(--workspace-controls-left) + var(--workspace-titlebar-control-size) + var(--workspace-titlebar-control-gap))",
+            // The brand sits inside the sidebar panel, which now starts after the rail.
+            "--sidebar-brand-left":
+              "max(var(--sidebar-content-inset), calc(var(--workspace-titlebar-content-left) - var(--sidebar-rail-width)))",
             ...style,
           } as React.CSSProperties
         }
