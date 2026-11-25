@@ -205,7 +205,7 @@ function SidebarUtilityRailItem({
       >
         {icon}
       </TooltipTrigger>
-      <TooltipPopup side="left">{label}</TooltipPopup>
+      <TooltipPopup side="right">{label}</TooltipPopup>
     </Tooltip>
   );
 }
@@ -251,7 +251,7 @@ export const SidebarUtilityRail = memo(function SidebarUtilityRail() {
   return (
     <nav
       aria-label={gt("Workspace")}
-      className="flex w-9 shrink-0 flex-col items-center justify-between gap-0.5 border-l border-border py-1"
+      className="flex w-9 shrink-0 flex-col items-center justify-between gap-0.5 border-r border-border py-1"
     >
       <div className="flex flex-col items-center gap-0.5">
         {isOnUtilityPage ? (

@@ -3034,9 +3034,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
   return (
     <SidebarFolderDrop>
+      <SidebarChromeHeader isElectron={isElectron} />
       <div className="flex min-h-0 flex-1">
+        <SidebarUtilityRail />
         <div className="flex min-w-0 flex-1 flex-col">
-          <SidebarChromeHeader isElectron={isElectron} />
           <SidebarContent
             ref={sidebarContentRef}
             className="min-h-full"
@@ -3780,7 +3781,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           </SidebarContent>
           <SidebarChromeFooter />
         </div>
-        <SidebarUtilityRail />
       </div>
     </SidebarFolderDrop>
   );
