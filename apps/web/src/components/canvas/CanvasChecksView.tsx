@@ -39,6 +39,9 @@ export function CanvasChecksView(props: { checks: readonly CircuitCheck[] }) {
               <p className="mt-0.5 font-mono text-2xs break-words whitespace-pre-wrap text-muted-foreground">
                 {check.message}
               </p>
+              {check.fix === null ? null : (
+                <p className="mt-1 text-2xs text-foreground/70">{check.fix}</p>
+              )}
             </div>
           </div>
         ))}

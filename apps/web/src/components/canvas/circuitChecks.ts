@@ -1,3 +1,4 @@
+// oxlint-disable t3code/no-untranslated-copy -- warning text mirrors tscircuit English diagnostics
 import type { AnyCircuitElement } from "circuit-json";
 
 export interface CircuitCheck {
@@ -7,10 +8,32 @@ export interface CircuitCheck {
   readonly title: string;
   readonly message: string;
   readonly ref: string | null;
+  readonly fix: string | null;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+function fixFor(type: string): string | null {
+  switch (type) {
+    case "schematic_missing_sheet_warning":
+      return "Add a <schematicsheet> and put every component on it with schSheetName.";
+    case "source_component_pins_underspecified_warning":
+      return "Add pinAttributes to the chip for the pins you use.";
+    case "source_no_power_pin_defined_warning":
+      return "Mark the supply pin with { requiresPower: true }.";
+    case "source_no_ground_pin_defined_warning":
+      return "Mark the ground pin with { requiresGround: true }.";
+    case "source_missing_manufacturer_part_number_warning":
+      return "Add mpn or manufacturerPartNumber, or set doNotPlace.";
+    case "source_unnamed_trace":
+      return "Give the trace a unique name prop.";
+    case "supplier_footprint_mismatch_warning":
+      return "Use the supplier footprint or a footprint the supplier carries.";
+    default:
+      return null;
+  }
+}
 
 function titleFor(type: string): string {
   const base = type.replace(/_(?:warning|error)$/, "").replaceAll("_", " ");
@@ -53,6 +76,7 @@ export function circuitChecks(circuitJson: readonly AnyCircuitElement[]): Circui
       title,
       message,
       ref,
+      fix: fixFor(type),
     });
   });
 
