@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { T, useGT } from "gt-react";
+import { useGT } from "gt-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
@@ -21,14 +21,7 @@ import {
 } from "../../environmentIdentification";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import {
-  SidebarFooter,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarTrigger,
-  useSidebar,
-} from "../ui/sidebar";
+import { SidebarFooter, SidebarMenu, SidebarTrigger, useSidebar } from "../ui/sidebar";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";
 import { readIssueListPreferences } from "../issue/issueListPreferences";
@@ -181,39 +174,49 @@ function SidebarBrandMark() {
   );
 }
 
-function SidebarUtilityItem({
+function SidebarUtilityRailItem({
+  active,
   icon,
   label,
   onClick,
 }: {
+  active?: boolean;
   icon: ReactNode;
   label: string;
   onClick: () => void;
 }) {
   return (
-    <SidebarMenuItem className="shrink-0">
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
-              {icon}
-            </SidebarMenuButton>
-          }
-        />
-        <TooltipPopup side="top">{label}</TooltipPopup>
-      </Tooltip>
-    </SidebarMenuItem>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            aria-label={label}
+            aria-current={active ? "page" : undefined}
+            onClick={onClick}
+            className={cn(
+              "grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent transition-colors",
+              active
+                ? "border-border bg-accent/70 text-foreground"
+                : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
+            )}
+          />
+        }
+      >
+        {icon}
+      </TooltipTrigger>
+      <TooltipPopup side="left">{label}</TooltipPopup>
+    </Tooltip>
   );
 }
 
-const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
+export const SidebarUtilityRail = memo(function SidebarUtilityRail() {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
   const gt = useGT();
   const { isMobile, setOpenMobile } = useSidebar();
-  const isOnUtilityPage = useLocation({
-    select: (location) => isSidebarUtilityPage(location.pathname),
-  });
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const isOnUtilityPage = isSidebarUtilityPage(pathname);
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
   const closeMobileSidebar = () => {
@@ -236,61 +239,58 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
     closeMobileSidebar();
     void navigate({ to: "/settings" });
   };
-
   const handleUsageClick = () => {
-    if (isMobile) {
-      setOpenMobile(false);
-    }
+    closeMobileSidebar();
     void navigate({ to: "/usage" });
   };
-
   const handleBackClick = () => {
     closeMobileSidebar();
     void navigateToMainApp();
   };
 
   return (
-    <SidebarMenu className="flex-row items-center">
-      {isOnUtilityPage ? (
-        <SidebarMenuItem className="min-w-0 flex-1">
-          <SidebarMenuButton onClick={handleBackClick}>
-            <ArrowLeftIcon />
-            <span>
-              <T>Back</T>
-            </span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      ) : (
-        <>
-          <SidebarUtilityItem
-            icon={<SettingsIcon />}
-            label={gt("Settings")}
-            onClick={handleSettingsClick}
+    <nav
+      aria-label={gt("Workspace")}
+      className="flex w-9 shrink-0 flex-col items-center justify-between gap-0.5 border-l border-border py-1"
+    >
+      <div className="flex flex-col items-center gap-0.5">
+        {isOnUtilityPage ? (
+          <SidebarUtilityRailItem
+            icon={<ArrowLeftIcon />}
+            label={gt("Back")}
+            onClick={handleBackClick}
           />
-          {pullRequestsSupported ? (
-            <SidebarUtilityItem
-              icon={<PullRequestGlyph.pullRequest />}
-              label={gt("Pull requests")}
-              onClick={handlePullRequestsClick}
-            />
-          ) : null}
-          {issuesSupported ? (
-            <SidebarUtilityItem
-              icon={<IssueGlyph.issue />}
-              label={gt("Issues", { $context: "sidebar link to the list of issues" })}
-              onClick={handleIssuesClick}
-            />
-          ) : null}
-          <SidebarUtilityItem
-            icon={<ChartNoAxesColumnIcon />}
-            label={gt("Usage")}
-            onClick={handleUsageClick}
+        ) : null}
+        {pullRequestsSupported ? (
+          <SidebarUtilityRailItem
+            active={pathname === "/pull-requests"}
+            icon={<PullRequestGlyph.pullRequest />}
+            label={gt("Pull requests")}
+            onClick={handlePullRequestsClick}
           />
-        </>
-      )}
-      <SidebarThreadUndoNotice />
-      <SidebarUpdatePill />
-    </SidebarMenu>
+        ) : null}
+        {issuesSupported ? (
+          <SidebarUtilityRailItem
+            active={pathname === "/issues"}
+            icon={<IssueGlyph.issue />}
+            label={gt("Issues", { $context: "sidebar link to the list of issues" })}
+            onClick={handleIssuesClick}
+          />
+        ) : null}
+        <SidebarUtilityRailItem
+          active={pathname === "/usage"}
+          icon={<ChartNoAxesColumnIcon />}
+          label={gt("Usage")}
+          onClick={handleUsageClick}
+        />
+      </div>
+      <SidebarUtilityRailItem
+        active={pathname === "/settings"}
+        icon={<SettingsIcon />}
+        label={gt("Settings")}
+        onClick={handleSettingsClick}
+      />
+    </nav>
   );
 });
 
@@ -299,7 +299,10 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
     <SidebarFooter>
       <SidebarProviderUpdatePill />
       <SidebarUpdateArchitectureWarning />
-      <SidebarUtilityMenu />
+      <SidebarMenu className="flex-row items-center">
+        <SidebarThreadUndoNotice />
+        <SidebarUpdatePill />
+      </SidebarMenu>
     </SidebarFooter>
   );
 });
