@@ -210,7 +210,7 @@ function SidebarUtilityRailItem({
   );
 }
 
-export const SidebarUtilityRail = memo(function SidebarUtilityRail() {
+const SidebarUtilityRailItems = memo(function SidebarUtilityRailItems() {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
   const gt = useGT();
@@ -249,10 +249,7 @@ export const SidebarUtilityRail = memo(function SidebarUtilityRail() {
   };
 
   return (
-    <nav
-      aria-label={gt("Workspace")}
-      className="flex w-10 shrink-0 flex-col items-center gap-0.5 border-r border-border/70 px-1 py-2"
-    >
+    <>
       {isOnUtilityPage ? (
         <SidebarUtilityRailItem
           icon={<ArrowLeftIcon />}
@@ -288,6 +285,33 @@ export const SidebarUtilityRail = memo(function SidebarUtilityRail() {
         label={gt("Settings")}
         onClick={handleSettingsClick}
       />
+    </>
+  );
+});
+
+export const SidebarUtilityRail = memo(function SidebarUtilityRail() {
+  const gt = useGT();
+  return (
+    <nav
+      aria-label={gt("Workspace")}
+      className="hidden w-10 shrink-0 flex-col items-center gap-0.5 border-r border-border/70 px-1 pb-2 md:flex"
+    >
+      <div className="flex h-[var(--workspace-topbar-height)] shrink-0 items-center justify-center">
+        <SidebarTrigger />
+      </div>
+      <SidebarUtilityRailItems />
+    </nav>
+  );
+});
+
+export const SidebarUtilityRailSheet = memo(function SidebarUtilityRailSheet() {
+  const gt = useGT();
+  return (
+    <nav
+      aria-label={gt("Workspace")}
+      className="flex w-10 shrink-0 flex-col items-center gap-0.5 border-r border-border/70 px-1 py-2 md:hidden"
+    >
+      <SidebarUtilityRailItems />
     </nav>
   );
 });

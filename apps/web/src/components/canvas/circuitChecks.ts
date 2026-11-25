@@ -15,6 +15,18 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 function fixFor(type: string): string | null {
+  if (type.startsWith("pcb_courtyard_overlap")) {
+    return "Move one part on the PCB (pcbX/pcbY) or enlarge the board so the courtyards do not overlap.";
+  }
+  if (type.startsWith("pcb_autorouting")) {
+    return "Fix the PCB placement error first; autorouting is skipped while placement fails. Do not disable placement checks.";
+  }
+  if (type.startsWith("pcb_port_not_connected")) {
+    return "Usually follows skipped autorouting. Fix the placement error above, then check this pin's trace and net.";
+  }
+  if (type.includes("placement") && type.endsWith("_error")) {
+    return "Move the parts apart on the PCB or enlarge the board, then rerun autorouting.";
+  }
   switch (type) {
     case "schematic_missing_sheet_warning":
       return "Add a <schematicsheet> and put every component on it with schSheetName.";

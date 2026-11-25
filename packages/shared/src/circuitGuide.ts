@@ -112,6 +112,17 @@ export default () => (
 );
 ~~~
 
+## PCB placement
+
+- Give every part a \`pcbX\`/\`pcbY\` and keep their courtyards apart. An overlapping
+  courtyard stops autorouting for the whole board.
+- Do not set \`placementDrcChecksDisabled\` to bypass placement errors. Fix the positions or
+  enlarge the board instead.
+- If the Checks tab says "Pcb port not connected" for many pins and also says autorouting was
+  skipped, fix the first placement error (usually a courtyard overlap). Those port warnings
+  normally clear once autorouting runs.
+- Give every net a named \`<trace>\`; autorouting only routes the connectivity you declare.
+
 ## Schematic layout
 
 - Give every part a \`schX\`/\`schY\`. Without them tscircuit auto-places parts and the drawing

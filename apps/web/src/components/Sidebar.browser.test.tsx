@@ -66,6 +66,7 @@ vi.mock("./sidebar/SidebarChrome", () => ({
   SidebarChromeHeader: () => null,
   SidebarChromeFooter: () => null,
   SidebarUtilityRail: () => null,
+  SidebarUtilityRailSheet: () => null,
 }));
 
 function project(id: string): Project {
