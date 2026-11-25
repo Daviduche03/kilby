@@ -93,6 +93,12 @@ const evaluateCached = (source: string, entrypoint: string) => {
   return pending;
 };
 
+/** Starts the evaluator and fills the cache without React state, so the Canvas can open warm. */
+export function prewarmCircuitEvaluation(source: string, entrypoint: string): void {
+  if (source.trim() === "") return;
+  void evaluateCached(source, entrypoint).catch(() => undefined);
+}
+
 export function useCircuitEvaluation(input: {
   readonly source: string | null;
   readonly entrypoint: string;

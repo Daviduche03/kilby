@@ -2,6 +2,7 @@ import type { EnvironmentId, ScopedThreadRef } from "@kilby/contracts";
 
 import { useEffect, useEffectEvent, useState } from "react";
 
+import { warmCircuitViewers } from "~/circuit/preloadCircuitViewers";
 import { useCircuitEvaluation } from "~/circuit/useCircuitEvaluation";
 import { useProjectFileQuery } from "~/components/files/projectFilesQueryState";
 import { CanvasPanel } from "./CanvasPanel";
@@ -37,6 +38,17 @@ export function CanvasSurface(props: CanvasSurfaceProps) {
 }
 
 function CanvasSurfaceWithRoot(props: CanvasSurfaceProps & { workspaceRoot: string }) {
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- schedules an idle renderer preload
+  useEffect(() => {
+    if (!props.visible) return;
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warmCircuitViewers, { timeout: 4_000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warmCircuitViewers, 1_000);
+    return () => window.clearTimeout(id);
+  }, [props.visible]);
+
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const {
     files,

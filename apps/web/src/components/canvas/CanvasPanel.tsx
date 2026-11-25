@@ -50,6 +50,7 @@ import { useCanvasPlayback } from "./useCanvasPlayback";
 import { useCanvasFeed } from "~/state/canvas";
 import { canvasFeedBends } from "~/state/canvasFeed";
 import { canvasToPx } from "@kilby/shared/canvasLayout";
+import { symbolMeta as canvasSymbolMeta } from "@kilby/shared/canvasSymbols";
 import { circuitJsonToCanvasDocument } from "@kilby/shared/circuitCodec";
 import { SymbolLibrary } from "./SymbolLibrary";
 import {
@@ -220,6 +221,7 @@ export function CanvasPanel(props: {
   const gt = useGT();
   const messages = useMessages();
   const [view, setView] = useState<CanvasViewName>("schematic");
+  const [warmViewers, setWarmViewers] = useState(false);
   const [stage, setStage] = useState<CanvasView>(CANVAS_FIT);
   const [stageHeight, setStageHeight] = useState(600);
   const [sketchOpen, setSketchOpen] = useState(false);
@@ -237,6 +239,7 @@ export function CanvasPanel(props: {
       ? circuitJsonToCanvasDocument(props.circuitJson)
       : null;
   const parts = (derivedDocument?.parts ?? sketchParts) as readonly DesignPart[];
+  const listedParts = parts.filter((part) => !canvasSymbolMeta(part.symbol).isAnnotation);
   const wires: ReadonlyArray<readonly [string, string]> =
     derivedDocument === null
       ? sketchWires
@@ -319,6 +322,17 @@ export function CanvasPanel(props: {
     userAdjustedViewRef.current = false;
     setStage(fitCanvasView(designBounds(), viewport.width, viewport.height));
   };
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mounts the hidden Board and 3D tabs once the Canvas is idle
+  useEffect(() => {
+    if (!props.visible || derivedDocument === null || warmViewers) return;
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(() => setWarmViewers(true));
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(() => setWarmViewers(true), 8_000);
+    return () => window.clearTimeout(id);
+  }, [derivedDocument, props.visible, warmViewers]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fits the sketch to its own overlay when it opens
   useEffect(() => {
@@ -676,7 +690,7 @@ export function CanvasPanel(props: {
             </div>
             {sidebar === "parts" ? (
               <ComponentList
-                parts={parts}
+                parts={listedParts}
                 selectedRef={selectedRef}
                 onSelect={(ref) => setSelectedRefs(ref === null ? [] : [ref])}
                 {...(awaitingCode
@@ -716,27 +730,23 @@ export function CanvasPanel(props: {
               />
             )
           ) : view === "board" ? (
-            derivedDocument !== null ? (
-              <CircuitViewBoundary>
-                <TscircuitPcbView
-                  circuitJson={viewerCircuitJson}
-                  height={Math.max(320, stageHeight)}
-                />
-              </CircuitViewBoundary>
-            ) : awaitingCode ? (
+            derivedDocument !== null ? null : awaitingCode ? (
               <CircuitEvaluating />
             ) : (
               <CanvasBoardView />
             )
           ) : view === "3d" ? (
-            awaitingCode ? (
+            derivedDocument !== null ? null : awaitingCode ? (
               <CircuitEvaluating />
             ) : (
-              <Suspense fallback={null}>
-                <CircuitViewBoundary>
-                  <Canvas3dView circuitJson={viewerCircuitJson} />
-                </CircuitViewBoundary>
-              </Suspense>
+              <CanvasRunFrameView
+                document={renderedDocument}
+                {...(props.codeSource === null || props.codeSource === undefined
+                  ? {}
+                  : { source: props.codeSource.source, filePath: props.codeSource.path })}
+                activeTab="cad"
+                className="size-full"
+              />
             )
           ) : (
             <div className="flex min-h-0 flex-1 overflow-auto">
@@ -745,7 +755,40 @@ export function CanvasPanel(props: {
               {view === "bom" ? <CanvasBomView /> : null}
             </div>
           )}
-          {view === "schematic" && props.codeSource === null && parts.length === 0 ? (
+          {derivedDocument !== null && (view === "board" || warmViewers) ? (
+            <div
+              className={
+                view === "board"
+                  ? "relative size-full"
+                  : "pointer-events-none absolute inset-0 opacity-0"
+              }
+              aria-hidden={view !== "board"}
+            >
+              <CircuitViewBoundary>
+                <TscircuitPcbView
+                  circuitJson={viewerCircuitJson}
+                  height={Math.max(320, stageHeight)}
+                />
+              </CircuitViewBoundary>
+            </div>
+          ) : null}
+          {derivedDocument !== null && (view === "3d" || warmViewers) ? (
+            <div
+              className={
+                view === "3d"
+                  ? "relative size-full"
+                  : "pointer-events-none absolute inset-0 opacity-0"
+              }
+              aria-hidden={view !== "3d"}
+            >
+              <Suspense fallback={null}>
+                <CircuitViewBoundary>
+                  <Canvas3dView circuitJson={viewerCircuitJson} />
+                </CircuitViewBoundary>
+              </Suspense>
+            </div>
+          ) : null}
+          {view === "schematic" && props.codeSource === null && listedParts.length === 0 ? (
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 p-6 text-center">
               <p className="text-sm font-medium">{gt("No circuit file yet.")}</p>
               <p className="max-w-sm text-xs text-muted-foreground">
@@ -796,12 +839,12 @@ export function CanvasPanel(props: {
                 <span className="text-2xs font-medium">
                   {readOnly
                     ? gt("Circuit layout")
-                    : parts.length === 0
+                    : listedParts.length === 0
                       ? gt("Draw by hand")
                       : gt("Hand-drawn")}
                 </span>
                 <span className="font-mono text-3xs text-muted-foreground tabular-nums">
-                  {gt("{count} parts", { count: parts.length })}
+                  {gt("{count} parts", { count: listedParts.length })}
                 </span>
               </div>
             </button>
@@ -944,7 +987,7 @@ export function CanvasPanel(props: {
         {props.codeSource != null ? (
           <>
             <Stat label={gt("Parts")}>
-              <span className="font-mono tabular-nums text-foreground">{parts.length}</span>
+              <span className="font-mono tabular-nums text-foreground">{listedParts.length}</span>
             </Stat>
             <Stat label={gt("Warnings")}>
               <span

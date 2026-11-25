@@ -124,6 +124,40 @@ describe("canvasDocumentToTscircuitTsx", () => {
     expect(tsx).not.toContain("<chip");
   });
 
+  it("emits a pinheader for one-sided generic pins and a switch for a switch symbol", () => {
+    const tsx = canvasDocumentToTscircuitTsx({
+      revision: 0,
+      parts: [
+        {
+          ref: "J1",
+          value: "",
+          symbol: "",
+          x: -50,
+          y: 0,
+          pins: [
+            { name: "VIN", number: 1, x: 6.4, y: 1, facing: "right" },
+            { name: "GND", number: 2, x: 6.4, y: -1, facing: "right" },
+          ],
+        },
+        {
+          ref: "SW1",
+          value: "TL3342F160QG",
+          symbol: "spst_switch_right",
+          x: 0,
+          y: 0,
+          pins: symbolPins("spst_switch_right"),
+        },
+      ],
+      wires: [],
+    });
+
+    expect(tsx).toContain("<pinheader");
+    expect(tsx).toContain('pinLabels={{ pin1: "VIN", pin2: "GND" }}');
+    expect(tsx).toContain("<switch");
+    expect(tsx).toContain('type="spst"');
+    expect(tsx).toContain('mpn="TL3342F160QG"');
+  });
+
   it("converts a clockwise Canvas rotation to a counter-clockwise schRotation", () => {
     const tsx = canvasDocumentToTscircuitTsx({
       revision: 0,
@@ -159,6 +193,35 @@ describe("circuitJsonToCanvasDocument", () => {
     expect(parsed.parts).toEqual(document.parts);
     expect(parsed.wires).toEqual([{ from: "R1.2", to: "C1.1" }]);
     expect(canvasDocumentToTscircuitTsx(parsed)).toBe(canvasDocumentToTscircuitTsx(document));
+  });
+
+  it("keeps net labels as ground symbols wired to their pin", () => {
+    const parsed = circuitJsonToCanvasDocument([
+      ...passiveCircuitJson("J1", "", { x: 0, y: 0 }, "", [
+        { x: 6.4, y: 1 },
+        { x: 6.4, y: -1 },
+      ]),
+      {
+        type: "source_net",
+        source_net_id: "net_gnd",
+        name: "GND",
+        is_ground: true,
+        member_source_group_ids: [],
+      },
+      {
+        type: "schematic_net_label",
+        schematic_net_label_id: "net_label_0",
+        text: "GND",
+        source_net_id: "net_gnd",
+        anchor_position: { x: 6.4, y: -1 },
+        center: { x: 6.4, y: -1 },
+        symbol_name: "rail_down",
+      },
+    ]);
+
+    const ground = parsed.parts.find((part) => part.symbol === "rail_down");
+    expect(ground?.value).toBe("GND");
+    expect(parsed.wires).toContainEqual({ from: "J1.2", to: `${ground!.ref}.1` });
   });
 
   it("tolerates junk elements and falls back to a generic box", () => {

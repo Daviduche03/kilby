@@ -86,9 +86,11 @@ function labelBlockStyle(
   }
 }
 
+const POWER_SYMBOL = /^(?:bridged_ground|digital_ground|ground|tilted_ground|vcc|rail)/;
+
 /** A power symbol carries its rail on the pin side, so its labels start on the other side. */
 function defaultLabelSide(part: CanvasDocumentPart): CanvasLabelSide {
-  const power = part.symbol.startsWith("ground_") || part.symbol.startsWith("vcc_");
+  const power = POWER_SYMBOL.test(part.symbol);
   const rail = power && (part.pins[0] === undefined || pinFacing(part, part.pins[0]) === "up");
   return rail ? "below" : "above";
 }
@@ -565,9 +567,9 @@ export function CanvasSchematicView(props: {
                   style={labelBlockStyle(labelSide, box.width * PPM, box.height * PPM)}
                 >
                   <span className="rounded-sm bg-background/85 px-0.5 text-muted-foreground/80 underline-offset-2 group-hover:text-foreground group-hover:underline">
-                    {part.ref}
+                    {POWER_SYMBOL.test(part.symbol) ? part.value || part.ref : part.ref}
                   </span>
-                  {part.value ? (
+                  {part.value && !POWER_SYMBOL.test(part.symbol) ? (
                     <span className="rounded-sm bg-background/85 px-0.5 text-muted-foreground/60 underline-offset-2 group-hover:text-foreground group-hover:underline">
                       {part.value}
                     </span>
