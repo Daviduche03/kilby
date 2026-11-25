@@ -184,23 +184,23 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
-    <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-medium tracking-tight">
+    <span className="inline-flex min-w-0 items-center gap-2 text-[15px] font-semibold tracking-tight">
       <svg
         aria-label="Kilby"
         role="img"
         viewBox="0 0 200 200"
-        className="size-[1.15em] shrink-0 fill-current"
+        className="size-[1.45em] shrink-0 fill-current"
       >
         <rect x="135" y="36" width="32" height="26" rx="5" transform="rotate(45 151 49)" />
         <rect x="33" y="138" width="32" height="26" rx="5" transform="rotate(45 49 151)" />
-        <circle cx="100" cy="100" r="66" fill="none" stroke="currentColor" strokeWidth="17" />
-        <circle cx="100" cy="100" r="37" fill="none" stroke="currentColor" strokeWidth="11" />
+        <circle cx="100" cy="100" r="66" fill="none" stroke="currentColor" strokeWidth="23" />
+        <circle cx="100" cy="100" r="37" fill="none" stroke="currentColor" strokeWidth="15" />
         <circle cx="100" cy="100" r="11" />
       </svg>
       <span
         className={cn(
           "truncate [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1",
-          onBackdrop ? "text-white/70" : "text-muted-foreground",
+          onBackdrop ? "text-white" : "text-foreground",
         )}
       >
         {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
