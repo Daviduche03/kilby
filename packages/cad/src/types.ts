@@ -30,3 +30,28 @@ export interface CadModel {
   readonly triangleCount: number;
   readonly diagnostics: readonly CadDiagnostic[];
 }
+
+export interface CadExportFile {
+  readonly bytes: Uint8Array;
+  readonly fileName: string;
+}
+
+export interface CadRunner {
+  render(source: string, params?: CadParams): Promise<CadModel>;
+  exportFile(
+    source: string,
+    params: CadParams,
+    format: "stl" | "step",
+    name?: string,
+  ): Promise<CadExportFile>;
+  /** Cache counters, so a caller can tell whether a render cost anything. */
+  readonly stats: { readonly hits: number; readonly misses: number };
+  dispose(): Promise<void>;
+}
+
+export interface CadRunnerOptions {
+  /** A model that runs longer than this is killed rather than allowed to hold the thread. */
+  readonly timeoutMs?: number;
+  /** Meshes and exported files are held here until it fills; then the oldest go first. */
+  readonly cacheBytes?: number;
+}

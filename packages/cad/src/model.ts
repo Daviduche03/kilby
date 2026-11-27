@@ -17,10 +17,10 @@ export interface CadModelContext {
   readonly params: CadParams;
 }
 
-export type CadModelPhase = "load" | "params" | "build" | "mesh";
+export type CadModelPhase = "load" | "params" | "build" | "mesh" | "timeout";
 
 export class CadModelError extends Schema.TaggedError<CadModelError>()("CadModelError", {
-  phase: Schema.Literals(["load", "params", "build", "mesh"]),
+  phase: Schema.Literals(["load", "params", "build", "mesh", "timeout"]),
   message: Schema.String,
 }) {}
 

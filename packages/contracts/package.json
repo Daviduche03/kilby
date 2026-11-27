@@ -18,6 +18,10 @@
     "./relay": {
       "types": "./src/relay.ts",
       "import": "./src/relay.ts"
+    },
+    "./cad": {
+      "types": "./src/cad.ts",
+      "import": "./src/cad.ts"
     }
   },
   "scripts": {
