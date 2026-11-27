@@ -1,3 +1,4 @@
+import type { AnyCircuitElement } from "circuit-json";
 import { useGT } from "gt-react";
 import { useState } from "react";
 
@@ -137,9 +138,28 @@ function download(bytes: Uint8Array, fileName: string, type: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function EnclosureView() {
+/** An imported PCB carries its outline; a canvas-only design has no physical size yet. */
+function readBoardOutline(circuitJson: readonly AnyCircuitElement[]): Partial<CaseSizes> {
+  for (const element of circuitJson) {
+    if (element.type !== "pcb_board") continue;
+    const width = element.width ?? 0;
+    const height = element.height ?? 0;
+    if (width <= 0 || height <= 0) return {};
+    return {
+      boardWidth: round1(width),
+      boardHeight: round1(height),
+      boardThickness: round1(element.thickness ?? 1.6),
+    };
+  }
+  return {};
+}
+
+export function EnclosureView({ circuitJson }: { circuitJson: readonly AnyCircuitElement[] }) {
   const gt = useGT();
-  const [sizes, setSizes] = useState<CaseSizes>(DEFAULTS);
+  const [sizes, setSizes] = useState<CaseSizes>(() => ({
+    ...DEFAULTS,
+    ...readBoardOutline(circuitJson),
+  }));
   const live = useLiveModel(sizes, true);
 
   const model = live.model;
