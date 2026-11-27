@@ -2,10 +2,7 @@ import {
   DESKTOP_UPDATE_IN_PROGRESS_MARKER_FILE,
   DESKTOP_UPDATE_IN_PROGRESS_TTL_MS,
 } from "@kilby/contracts";
-import type {
-  DesktopSshEnvironmentBootstrap,
-  DesktopSshEnvironmentTarget,
-} from "@kilby/contracts";
+import type { DesktopSshEnvironmentBootstrap, DesktopSshEnvironmentTarget } from "@kilby/contracts";
 import { waitForHttpReady as waitForHttpReadyShared } from "@kilby/shared/httpReadiness";
 import { cliReleaseDownloadBaseUrl } from "@kilby/shared/cliRelease";
 import * as KeyedLock from "@kilby/shared/KeyedLock";

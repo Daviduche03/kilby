@@ -74,6 +74,8 @@
         "@napi-rs/keyring",
         "ffi-rs",
         "transcribe-cpp",
+        // The build rewrites the bundled tscircuit evaluator's zod import to this alias.
+        "zod3",
       ],
     },
     "apps/desktop": {

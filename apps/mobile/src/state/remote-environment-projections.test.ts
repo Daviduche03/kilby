@@ -1,7 +1,4 @@
-import type {
-  EnvironmentPresentation,
-  PreparedConnection,
-} from "@kilby/client-runtime/connection";
+import type { EnvironmentPresentation, PreparedConnection } from "@kilby/client-runtime/connection";
 import { PrimaryConnectionTarget } from "@kilby/client-runtime/connection";
 import type { ServerConfig } from "@kilby/contracts";
 import { EnvironmentId } from "@kilby/contracts";

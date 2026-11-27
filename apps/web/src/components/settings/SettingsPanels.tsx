@@ -27,10 +27,7 @@ import {
   ScreenReaderAnnouncements,
   ToolCallVisibility,
 } from "@kilby/contracts/settings";
-import {
-  managedUpdatesDenial,
-  managedUpdatesMessage,
-} from "@kilby/client-runtime/contract-labels";
+import { managedUpdatesDenial, managedUpdatesMessage } from "@kilby/client-runtime/contract-labels";
 import { desktopUpdateChannelOf } from "@kilby/shared/cliRelease";
 import { createModelSelection, pickModelSelection } from "@kilby/shared/model";
 import { resolvePastedPath } from "@kilby/shared/path";
@@ -2570,7 +2567,7 @@ export function AboutSettingsPanel() {
           {...setting("privacy-policy")}
           description={
             telemetryOff === undefined
-              ? gt("How we handle your data, including the anonymous usage data T3 Code collects.")
+              ? gt("How we handle your data, including the anonymous usage data Kilby collects.")
               : gt("How we handle your data. {telemetryOff}", { telemetryOff })
           }
           control={
@@ -2585,7 +2582,7 @@ export function AboutSettingsPanel() {
         />
         <SettingsRow
           {...setting("open-source-licenses")}
-          description={gt("Notices for dependencies, assets, and optional tools used by T3 Code.")}
+          description={gt("Notices for dependencies, assets, and optional tools used by Kilby.")}
           control={
             <Button
               render={<Link to="/settings/open-source-licenses" />}

@@ -1,7 +1,4 @@
-import {
-  DESKTOP_PREVIEW_RECORDING_CAPTURE_TRIGGER,
-  PreviewCaptureFailure,
-} from "@kilby/contracts";
+import { DESKTOP_PREVIEW_RECORDING_CAPTURE_TRIGGER, PreviewCaptureFailure } from "@kilby/contracts";
 import type { DesktopPreviewRecordingArtifact, ScopedThreadRef } from "@kilby/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import * as Schema from "effect/Schema";

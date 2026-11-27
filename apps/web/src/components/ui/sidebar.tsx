@@ -245,9 +245,8 @@ function SidebarProvider({
             "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
             "--workspace-titlebar-content-left":
               "calc(var(--workspace-controls-left) + var(--workspace-titlebar-control-size) + var(--workspace-titlebar-control-gap))",
-            // The brand sits inside the sidebar panel, which now starts after the rail.
-            "--sidebar-brand-left":
-              "max(var(--sidebar-content-inset), calc(var(--workspace-titlebar-content-left) - var(--sidebar-rail-width)))",
+            // The brand now sits below the full-width titlebar.
+            "--sidebar-brand-left": "var(--sidebar-content-inset)",
             ...style,
           } as React.CSSProperties
         }
@@ -403,7 +402,7 @@ function Sidebar({
         />
         <div
           className={cn(
-            "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) md:flex",
+            "fixed top-[var(--workspace-topbar-height)] bottom-0 z-10 hidden w-(--sidebar-width) md:flex",
             "[[data-panel-animations=true]_&]:transition-[left,right,width] [[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-out",
             side === "left"
               ? "left-(--sidebar-rail-width) group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-rail-width)-var(--sidebar-width))]"
@@ -417,7 +416,10 @@ function Sidebar({
           {...props}
         >
           <div
-            className="flex h-full w-full flex-col bg-sidebar surface-grain group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm/5"
+            className={cn(
+              "flex h-full w-full flex-col bg-sidebar surface-grain group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm/5",
+              side === "left" ? "rounded-tl-[10px]" : "rounded-tr-[10px]",
+            )}
             data-sidebar="sidebar"
             data-slot="sidebar-inner"
           >
@@ -650,7 +652,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
   return (
     <main
       className={cn(
-        "relative flex min-w-0 w-full flex-1 flex-col bg-background surface-grain",
+        "relative flex min-w-0 w-full flex-1 flex-col bg-background surface-grain md:border-t md:border-border/70",
         "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm/5",
         className,
       )}

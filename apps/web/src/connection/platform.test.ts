@@ -11,10 +11,7 @@ import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import { afterEach, vi } from "vite-plus/test";
 import { ClientCapabilities } from "@kilby/client-runtime/platform";
-import {
-  ConnectionBlockedError,
-  ConnectionTransientError,
-} from "@kilby/client-runtime/connection";
+import { ConnectionBlockedError, ConnectionTransientError } from "@kilby/client-runtime/connection";
 
 import {
   canRetainCachedPlatformRegistrationAfterRefreshFailure,

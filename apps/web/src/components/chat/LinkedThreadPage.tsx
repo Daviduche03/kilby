@@ -44,7 +44,7 @@ export function LinkedThreadPage(props: {
     title: null,
   });
   return (
-    <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none">
+    <SidebarInset className="h-full min-h-0 overflow-hidden overscroll-y-none">
       <LinkedThread
         key={surface.id}
         panelRef={null}

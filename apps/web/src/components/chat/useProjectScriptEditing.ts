@@ -1,12 +1,7 @@
 import { msg } from "gt-react";
 import { thrownErrorMessage } from "@kilby/client-runtime/errors";
 import { m } from "~/i18n/messages";
-import type {
-  KeybindingCommand,
-  ProjectId,
-  ProjectScript,
-  EnvironmentId,
-} from "@kilby/contracts";
+import type { KeybindingCommand, ProjectId, ProjectScript, EnvironmentId } from "@kilby/contracts";
 import { AuthSettingsWriteScope, EnvironmentAuthorizationError } from "@kilby/contracts";
 import type { UnifiedSettings } from "@kilby/contracts/settings";
 import {

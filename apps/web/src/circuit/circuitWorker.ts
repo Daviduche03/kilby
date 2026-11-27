@@ -17,23 +17,12 @@ const scope = self as unknown as {
 };
 
 /**
- * The default parts engine resolves supplier CAD through easyeda.com, which refuses browser
- * cross-origin requests. Keep part lookup (JLCPCB's API allows it) and drop the CAD fetch so
- * rendering never depends on a blocked third-party call.
+ * Supplier lookups and CAD metadata fetch over the network, and a sheet with dozens of parts
+ * stalls behind their timeouts. The preview only needs the netlist, footprints, and schematic.
  */
 const buildPlatform = async () => {
   const { getPlatformConfig } = await import("@tscircuit/eval");
-  const base = getPlatformConfig();
-  const engine = base.partsEngine;
-  return {
-    ...base,
-    partsEngine: {
-      findPart: engine.findPart,
-      ...(engine.fetchPartAvailability
-        ? { fetchPartAvailability: engine.fetchPartAvailability }
-        : {}),
-    },
-  };
+  return { ...getPlatformConfig(), partsEngine: undefined, partsEngineDisabled: true };
 };
 
 let platformPromise: Promise<Record<string, unknown>> | null = null;

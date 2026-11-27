@@ -33,7 +33,11 @@ describe("Self invocation", () => {
       const invocation = yield* resolveSelfInvocation().pipe(
         Effect.provideService(HostProcess.ExecutablePath, "/packaged/kilby"),
         Effect.provideService(HostProcess.IsExecutable, true),
-        Effect.provideService(HostProcess.Arguments, ["/packaged/kilby", "/packaged/kilby", "serve"]),
+        Effect.provideService(HostProcess.Arguments, [
+          "/packaged/kilby",
+          "/packaged/kilby",
+          "serve",
+        ]),
       );
       expect(invocation).toEqual({ command: "/packaged/kilby", entrypoint: undefined });
       expect(selfInvocationArgs(invocation, ["acp-mcp-bridge"])).toEqual(["acp-mcp-bridge"]);
@@ -44,7 +48,7 @@ describe("Self invocation", () => {
 describe("Node runtime selection", () => {
   it.effect("keeps the current Node or Electron runtime without requiring Node on PATH", () =>
     Effect.gen(function* () {
-      for (const executable of ["/runtime/node", "/Applications/T3 Code.app/Electron"]) {
+      for (const executable of ["/runtime/node", "/Applications/Kilby.app/Electron"]) {
         expect(
           yield* resolveNodeExecutable("Local device support", { PATH: "" }).pipe(
             Effect.provideService(HostProcess.ExecutablePath, executable),

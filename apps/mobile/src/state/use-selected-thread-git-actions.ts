@@ -15,10 +15,7 @@ import {
   EnvironmentAuthorizationError,
   type GitRunStackedActionResult,
 } from "@kilby/contracts";
-import {
-  dedupeRemoteBranchesWithLocalMatches,
-  sanitizeFeatureBranchName,
-} from "@kilby/shared/git";
+import { dedupeRemoteBranchesWithLocalMatches, sanitizeFeatureBranchName } from "@kilby/shared/git";
 import * as Cause from "effect/Cause";
 import { msg } from "gt-react-native";
 import { m } from "../i18n/messages";

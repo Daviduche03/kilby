@@ -1,8 +1,4 @@
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type ThreadId,
-} from "@kilby/contracts";
+import { AuthOrchestrationOperateScope, type EnvironmentId, type ThreadId } from "@kilby/contracts";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

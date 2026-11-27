@@ -2,10 +2,7 @@ import {
   classifyMarkdownImageSource,
   markdownImageSourceFragment,
 } from "@kilby/client-runtime/markdown-images";
-import {
-  audioMimeTypeFromExtension,
-  mediaMimeTypeFromExtension,
-} from "@kilby/shared/mediaPreview";
+import { audioMimeTypeFromExtension, mediaMimeTypeFromExtension } from "@kilby/shared/mediaPreview";
 import { splitFilePathPosition } from "@kilby/shared/fileLinks";
 import { parseMarkdownFileLink } from "@kilby/shared/markdownLinks";
 import {

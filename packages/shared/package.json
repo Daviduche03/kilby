@@ -678,6 +678,14 @@
     "./paletteSearchCopy": {
       "types": "./src/paletteSearchCopy.ts",
       "import": "./src/paletteSearchCopy.ts"
+    },
+    "./circuitChecks": {
+      "types": "./src/circuitChecks.ts",
+      "import": "./src/circuitChecks.ts"
+    },
+    "./circuitCatalog": {
+      "types": "./src/circuitCatalog.ts",
+      "import": "./src/circuitCatalog.ts"
     }
   },
   "scripts": {

@@ -3,10 +3,7 @@ import {
   pickableProjectGroups,
   resolveScratchProjectScopeKey,
 } from "@kilby/client-runtime/state/project-grouping";
-import type {
-  EnvironmentProject,
-  EnvironmentThreadShell,
-} from "@kilby/client-runtime/state/shell";
+import type { EnvironmentProject, EnvironmentThreadShell } from "@kilby/client-runtime/state/shell";
 import {
   getThreadSortTimestamp,
   toSortableTimestamp,

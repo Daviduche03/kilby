@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { warmCircuitViewers } from "~/circuit/preloadCircuitViewers";
 import { prewarmCircuitEvaluation } from "~/circuit/useCircuitEvaluation";
 import { useProjectFileQuery } from "~/components/files/projectFilesQueryState";
-import { toEvaluationEntrypoint, useCircuitFiles } from "./circuitFiles";
+import { readStoredCircuitSheet, toEvaluationEntrypoint, useCircuitFiles } from "./circuitFiles";
 
 let schematicWarmed = false;
 
@@ -38,7 +38,8 @@ export function CircuitPrewarm(props: { environmentId: EnvironmentId; workspaceR
 
 function CircuitPrewarmInner(props: { environmentId: EnvironmentId; workspaceRoot: string }) {
   const { files } = useCircuitFiles(props.environmentId, props.workspaceRoot);
-  const path = files[0]?.path ?? null;
+  const stored = readStoredCircuitSheet(props.environmentId, props.workspaceRoot);
+  const path = files.find((file) => file.path === stored)?.path ?? files[0]?.path ?? null;
   const file = useProjectFileQuery(props.environmentId, props.workspaceRoot, path, path !== null);
   const source = file.data?.contents ?? null;
 

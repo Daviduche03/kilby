@@ -1,4 +1,10 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  HouseIcon,
+  SettingsIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { useGT } from "gt-react";
 import { memo } from "react";
@@ -35,8 +41,10 @@ import { observeResize } from "~/lib/observeResize";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
+  actions,
 }: {
   isElectron: boolean;
+  actions?: ReactNode;
 }) {
   const stageLabel = useEnvironmentStageLabel();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
@@ -59,12 +67,6 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
       <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5">
         <div className="flex shrink-0 items-center gap-1">
           <SidebarBrand />
-          {isElectron ? (
-            <div className="hidden items-center md:flex">
-              <HistoryNavigationButton direction="back" />
-              <HistoryNavigationButton direction="forward" />
-            </div>
-          ) : null}
         </div>
         {pillLabel ? (
           <div className="ml-1 flex h-7 items-center">
@@ -73,10 +75,22 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
             </Badge>
           </div>
         ) : null}
+        {actions ? <div className="ml-auto flex shrink-0 items-center gap-1">{actions}</div> : null}
       </div>
     </div>
   );
 });
+
+export function AppTitlebar() {
+  const gt = useGT();
+  return (
+    <header className="relative z-30 hidden h-[var(--workspace-topbar-height)] shrink-0 items-center gap-1 bg-sidebar pr-3 pl-[var(--workspace-controls-left)] drag-region wco:pr-(--workspace-native-controls-inset) md:flex">
+      <HistoryNavigationButton direction="back" />
+      <HistoryNavigationButton direction="forward" />
+      <SidebarTrigger aria-label={gt("Toggle main sidebar")} />
+    </header>
+  );
+}
 
 export function SidebarBrandWidthProbe({
   isElectron,
@@ -197,7 +211,7 @@ function SidebarUtilityRailItem({
             className={cn(
               "grid size-8 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent transition-colors [&_svg]:size-4",
               active
-                ? "border-border bg-accent/70 text-foreground"
+                ? "bg-accent text-foreground"
                 : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
             )}
           />
@@ -247,9 +261,19 @@ const SidebarUtilityRailItems = memo(function SidebarUtilityRailItems() {
     closeMobileSidebar();
     void navigateToMainApp();
   };
+  const handleHomeClick = () => {
+    closeMobileSidebar();
+    void navigateToMainApp();
+  };
 
   return (
     <>
+      <SidebarUtilityRailItem
+        active={!isOnUtilityPage}
+        icon={<HouseIcon />}
+        label={gt("Home")}
+        onClick={handleHomeClick}
+      />
       {isOnUtilityPage ? (
         <SidebarUtilityRailItem
           icon={<ArrowLeftIcon />}
@@ -294,11 +318,8 @@ export const SidebarUtilityRail = memo(function SidebarUtilityRail() {
   return (
     <nav
       aria-label={gt("Workspace")}
-      className="relative z-20 hidden w-10 shrink-0 flex-col items-center gap-0.5 border-r border-border/70 bg-sidebar px-1 pb-2 md:flex"
+      className="relative z-20 hidden w-12 shrink-0 flex-col items-center gap-1 bg-sidebar px-2 pt-2 pb-2 md:flex"
     >
-      <div className="flex h-[var(--workspace-topbar-height)] shrink-0 items-center justify-center">
-        <SidebarTrigger />
-      </div>
       <SidebarUtilityRailItems />
     </nav>
   );

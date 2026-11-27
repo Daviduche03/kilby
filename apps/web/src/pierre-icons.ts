@@ -47,6 +47,16 @@ const T3_FILE_ICON_SPRITE = `
   <symbol id="t3-file-icon-diff" viewBox="0 0 24 24">
     <path fill="none" style="stroke: light-dark(#199f43, #5ecc71)" stroke-width="2" stroke-linecap="round" d="M12 3v14M5 10h14M5 21h14" />
   </symbol>
+  <!-- Lucide Circuit Board icon, ISC license. -->
+  <symbol id="t3-file-icon-kilby" viewBox="0 0 24 24">
+    <g fill="none" style="stroke: light-dark(#2563eb, #7aa2ff)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M11 9h4a2 2 0 0 0 2-2V3" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="M7 21v-4a2 2 0 0 1 2-2h4" />
+      <circle cx="15" cy="15" r="2" />
+    </g>
+  </symbol>
   <!-- Lucide Code Xml icon, ISC license. -->
   <symbol id="t3-file-icon-xml" viewBox="0 0 24 24">
     <path fill="none" style="stroke: light-dark(#d47628, #ffa359)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16" />
@@ -173,6 +183,7 @@ export const T3_PIERRE_ICONS = {
     heif: "file-tree-builtin-image",
     lhs: "t3-file-icon-haskell",
     java: "t3-file-icon-java",
+    kilby: "t3-file-icon-kilby",
     kt: "t3-file-icon-kotlin",
     kts: "t3-file-icon-kotlin",
     lua: "t3-file-icon-lua",

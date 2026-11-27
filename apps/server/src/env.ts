@@ -1,12 +1,12 @@
 import * as Config from "effect/Config";
 
 /** Current name prefix for Kilby settings. */
-export const ENV_PREFIX = "KILBY_";
+const ENV_PREFIX = "KILBY_";
 /** The pre-rename prefix. Supported indefinitely; KILBY_ wins when both are set. */
-export const LEGACY_ENV_PREFIX = "T3CODE_";
+const LEGACY_ENV_PREFIX = "T3CODE_";
 
 export const envName = (name: string) => `${ENV_PREFIX}${name}`;
-export const legacyEnvName = (name: string) => `${LEGACY_ENV_PREFIX}${name}`;
+const legacyEnvName = (name: string) => `${LEGACY_ENV_PREFIX}${name}`;
 
 /** Reads KILBY_<name>, falling back to T3CODE_<name>. */
 export const envConfig = <A>(
@@ -20,7 +20,7 @@ export const readEnvSetting = (
 ): string | undefined => env[envName(name)] ?? env[legacyEnvName(name)];
 
 /** Every suffix with a supported KILBY_ spelling, so the deprecation notice never names one that does not work. */
-export const ALIASED_ENV_NAMES = [
+const ALIASED_ENV_NAMES = [
   "AUTO_BOOTSTRAP_PROJECT_FROM_CWD",
   "BOOTSTRAP_FD",
   "DEV_ALLOWED_ORIGINS",

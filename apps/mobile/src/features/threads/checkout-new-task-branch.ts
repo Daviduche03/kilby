@@ -1,9 +1,6 @@
 import type { EnvironmentProject } from "@kilby/client-runtime/state/shell";
 import type { VcsRef } from "@kilby/client-runtime/state/vcs";
-import {
-  type AtomCommandResult,
-  mapAtomCommandResult,
-} from "@kilby/client-runtime/state/runtime";
+import { type AtomCommandResult, mapAtomCommandResult } from "@kilby/client-runtime/state/runtime";
 import type {
   VcsListRefsInput,
   VcsListRefsResult,

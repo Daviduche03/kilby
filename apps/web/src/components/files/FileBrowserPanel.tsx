@@ -7,12 +7,12 @@ import type {
 } from "@pierre/trees";
 import type { EnvironmentId, ProjectEntry } from "@kilby/contracts";
 import { FileTree, useFileTree, useFileTreeSearch, useFileTreeSelector } from "@pierre/trees/react";
-import { settlePromise } from "@kilby/client-runtime/state/runtime";
+import { runAtomCommand, settlePromise } from "@kilby/client-runtime/state/runtime";
 import { serializeComposerFileLink } from "@kilby/shared/composerTrigger";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Cause from "effect/Cause";
 import { T, useGT, useMessages } from "gt-react";
-import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
+import { CheckIcon, ChevronsDownUpIcon, ChevronsUpDownIcon, PlusIcon } from "lucide-react";
 import { type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -26,6 +26,7 @@ import { useTheme } from "~/hooks/useTheme";
 import { useWorkspaceMutationRefresh } from "~/hooks/useWorkspaceMutationRefresh";
 import { useFileContextMenu, type FileContextMenuAction } from "~/fileContextMenu";
 import { readLocalApi } from "~/localApi";
+import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { T3_PIERRE_ICONS } from "~/pierre-icons";
 import { PIERRE_TREE_UNSAFE_CSS, pierreTreeStyle } from "~/pierre-tree-theme";
 
@@ -41,6 +42,7 @@ import {
 import { buildFileTreePathUpdates, shouldRebuildFileTree } from "./fileTreePathReconciliation";
 import { loadFileAncestors } from "./loadFileAncestors";
 import { useDirectoryEntries } from "./useDirectoryEntries";
+import { projectEnvironment } from "~/state/projects";
 import { useProjectPathSearch } from "~/state/queries";
 import { isMacPlatform } from "~/lib/utils";
 import { type PreviewAction, subscribePreviewAction } from "../preview/previewActionBus";
@@ -180,6 +182,8 @@ export default function FileBrowserPanel({
     loadingDirectories,
   } = useDirectoryEntries(environmentId, cwd);
   const [query, setQuery] = useState("");
+  const [creatingFile, setCreatingFile] = useState(false);
+  const [newFileName, setNewFileName] = useState("");
   const [expandAll, setExpandAll] = useState(false);
   const pathSearch = useProjectPathSearch(
     { environmentId, cwd: hostFolder ? null : cwd, query: query.slice(0, 256) },
@@ -432,6 +436,35 @@ export default function FileBrowserPanel({
     if (query.trim()) pathSearch.refresh();
     onRefreshSelectedFile?.();
   };
+  const createFile = async () => {
+    const relativePath = newFileName.trim().replace(/^\/+/, "");
+    if (relativePath === "" || relativePath.split("/").includes("..")) return;
+    if (entryKinds.get(relativePath) === "file") {
+      toastManager.add({
+        type: "error",
+        title: gt("Could not create the file"),
+        description: gt("A file with that name already exists."),
+      });
+      return;
+    }
+    try {
+      const result = await runAtomCommand(appAtomRegistry, projectEnvironment.writeFile, {
+        environmentId,
+        input: { cwd, relativePath, contents: "" },
+      });
+      if (result._tag === "Failure") throw new Error(gt("Could not create the file."));
+      setCreatingFile(false);
+      setNewFileName("");
+      handleRefresh();
+      onOpenFile(relativePath);
+    } catch (error) {
+      toastManager.add({
+        type: "error",
+        title: gt("Could not create the file"),
+        description: thrownErrorMessage(error, m) ?? gt("An error occurred."),
+      });
+    }
+  };
   useWorkspaceMutationRefresh({
     mutationId: workspaceMutationId,
     refresh: () => {
@@ -607,7 +640,64 @@ export default function FileBrowserPanel({
             </TooltipPopup>
           </Tooltip>
         ) : null}
+        {!hostFolder ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="ghost"
+                  aria-label={gt("New file")}
+                  onClick={() => {
+                    setCreatingFile(true);
+                    setNewFileName("");
+                  }}
+                />
+              }
+            >
+              <PlusIcon className="size-3.5" />
+            </TooltipTrigger>
+            <TooltipPopup>{gt("New file")}</TooltipPopup>
+          </Tooltip>
+        ) : null}
       </div>
+      {creatingFile ? (
+        <form
+          className="flex h-9 shrink-0 items-center gap-1 border-b border-border/60 bg-background px-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void createFile();
+          }}
+        >
+          <InputGroup variant="ghost" className="h-7 min-w-0 flex-1">
+            <InputGroupInput
+              autoFocus
+              name="new-file-name"
+              value={newFileName}
+              onChange={(event) => setNewFileName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Escape") return;
+                setCreatingFile(false);
+                setNewFileName("");
+              }}
+              placeholder={gt("File name")}
+              aria-label={gt("New file name")}
+              spellCheck={false}
+              data-workspace-focus-default
+            />
+          </InputGroup>
+          <Button
+            type="submit"
+            size="icon-xs"
+            variant="ghost"
+            aria-label={gt("Create file")}
+            disabled={newFileName.trim() === ""}
+          >
+            <CheckIcon className="size-3.5" />
+          </Button>
+        </form>
+      ) : null}
       {error || pathSearch.error ? (
         <button
           type="button"

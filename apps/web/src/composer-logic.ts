@@ -1,9 +1,5 @@
 import type { ClientSettings } from "@kilby/contracts/settings";
-import type {
-  AssistantCitation,
-  EnvironmentId,
-  ResolvedKeybindingsConfig,
-} from "@kilby/contracts";
+import type { AssistantCitation, EnvironmentId, ResolvedKeybindingsConfig } from "@kilby/contracts";
 import type { ComposerPathSearchTarget } from "@kilby/client-runtime/state/threads";
 import {
   serializeAssistantCitation,

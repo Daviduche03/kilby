@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import appCss from "../index.css?inline";
 import type { EnvironmentServerConfig } from "@kilby/client-runtime/connection";
 import { scopeProjectRef, scopeThreadRef } from "@kilby/client-runtime/environment";
@@ -63,7 +64,7 @@ vi.mock("../commandPaletteBus", () => ({
   isCommandPaletteOpen: () => false,
 }));
 vi.mock("./sidebar/SidebarChrome", () => ({
-  SidebarChromeHeader: () => null,
+  SidebarChromeHeader: ({ actions }: { actions?: ReactNode }) => <>{actions}</>,
   SidebarChromeFooter: () => null,
   SidebarUtilityRail: () => null,
   SidebarUtilityRailSheet: () => null,

@@ -9,10 +9,7 @@ import {
   type ScopedProjectRef,
   type ScopedThreadRef,
 } from "@kilby/contracts";
-import {
-  presentThreadShell,
-  type EnvironmentThreadShell,
-} from "@kilby/client-runtime/state/shell";
+import { presentThreadShell, type EnvironmentThreadShell } from "@kilby/client-runtime/state/shell";
 import {
   deriveLatestThreadRun,
   deriveThreadRuntime,

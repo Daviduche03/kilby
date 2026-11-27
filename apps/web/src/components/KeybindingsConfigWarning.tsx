@@ -1,10 +1,6 @@
 import { m } from "../i18n/messages";
 import { thrownErrorMessage } from "@kilby/client-runtime/errors";
-import {
-  AuthOrchestrationOperateScope,
-  type EditorId,
-  type EnvironmentId,
-} from "@kilby/contracts";
+import { AuthOrchestrationOperateScope, type EditorId, type EnvironmentId } from "@kilby/contracts";
 import { squashAtomCommandFailure } from "@kilby/client-runtime/state/runtime";
 import { T, useGT, Var } from "gt-react";
 

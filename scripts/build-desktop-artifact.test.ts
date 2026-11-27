@@ -1770,7 +1770,9 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
 
   it("parses Windows bsdtar member listings with CRLF line endings", () => {
     assert.deepStrictEqual(
-      parseWslRuntimeArchiveMembers("./kilby-1.2.3-linux-x64/kilby\r\nt3-1.2.3-linux-x64/client/\r\n"),
+      parseWslRuntimeArchiveMembers(
+        "./kilby-1.2.3-linux-x64/kilby\r\nt3-1.2.3-linux-x64/client/\r\n",
+      ),
       ["kilby-1.2.3-linux-x64/kilby", "kilby-1.2.3-linux-x64/client"],
     );
   });

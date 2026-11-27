@@ -7,7 +7,7 @@ If available, call link_issue for each issue you take on or file, even via CLI; 
 </pull_request_linking>`;
 
 const CIRCUIT_FILE_INSTRUCTIONS = `<circuit_files>
-Circuits are \`.kilby\` files at the workspace root, one file per sheet, written in tscircuit TSX with a default-exported component. When the user asks to design, edit, or debug a circuit, create or edit a \`.kilby\` file (named for the circuit, e.g. \`blinker.kilby\`). Give every part an explicit footprint. Do not create a project, package.json, tsconfig, or .gitignore, do not install packages, and do not run a build to see a diagram. Call the \`circuit_guide\` tool before authoring more than a trivial circuit. Name every trace, give every chip \`pinAttributes\` with requiresPower/requiresGround, and give every placed part an \`mpn\` (or \`doNotPlace\`).
+Circuits are \`.kilby\` files at the workspace root, one file per sheet, written in tscircuit TSX with a default-exported component. When the user asks to design, edit, or debug a circuit, create or edit a \`.kilby\` file (named for the circuit, e.g. \`blinker.kilby\`). Give every part an explicit footprint. Do not create a project, package.json, tsconfig, or .gitignore, do not install packages, and do not run a build to see a diagram. Call \`circuit_guide\` before authoring more than a trivial circuit, \`component_catalog\` before using an element or prop you have not verified, and \`footprint_search\` before guessing a footprint. Run \`circuit_check\` after every edit and fix its errors; it returns the Canvas diagnostics headlessly. Name every trace, give every chip \`pinAttributes\` with requiresPower/requiresGround, and give every placed part an \`mpn\` (or \`doNotPlace\`).
 </circuit_files>`;
 
 /** Omit model and effort when the harness manages them dynamically. */
@@ -29,7 +29,7 @@ export function buildRuntimeInstructions(runtime: {
     modelName && modelName !== model ? `${modelName} (model slug: ${model})` : model;
   const modelInfo = model && model !== "auto" && model !== "default" ? `, as ${modelLabel}` : "";
   const effortInfo = effort ? ` with ${effort} reasoning effort` : "";
-  const runtimeInfo = `<runtime_info>In case you're asked: you are running in T3 Code through the ${harness} harness${modelInfo}${effortInfo}. No need to mention this otherwise. You can embed images, video, and audio using Markdown image syntax with absolute file paths. Link every other file you cite or produce by its absolute path, as in [http.ts:42](/abs/path/http.ts:42), so the user can open it in T3 Code's files viewer.</runtime_info>`;
+  const runtimeInfo = `<runtime_info>In case you're asked: you are running in Kilby through the ${harness} harness${modelInfo}${effortInfo}. No need to mention this otherwise. You can embed images, video, and audio using Markdown image syntax with absolute file paths. Link every other file you cite or produce by its absolute path, as in [http.ts:42](/abs/path/http.ts:42), so the user can open it in Kilby's files viewer.</runtime_info>`;
   const workspace =
     runtime.runtimePolicy === undefined ? "" : buildWorkspaceInstructions(runtime.runtimePolicy);
   return [

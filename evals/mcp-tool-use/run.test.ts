@@ -5215,7 +5215,9 @@ const capRun6 = [
   },
   {
     ref: "api-dec6-cand-claude-opus-5-5#36",
-    launchers: ["/home/user/.t3/userdata/device/targets/kilby-2b48b357cf96fdad64f0dd3f/agent-device"],
+    launchers: [
+      "/home/user/.t3/userdata/device/targets/kilby-2b48b357cf96fdad64f0dd3f/agent-device",
+    ],
     calls: [
       {
         step: 4,

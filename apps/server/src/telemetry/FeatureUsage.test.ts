@@ -1,8 +1,4 @@
-import {
-  ORCHESTRATION_V2_WS_METHODS,
-  OrchestrationV2Command,
-  WS_METHODS,
-} from "@kilby/contracts";
+import { ORCHESTRATION_V2_WS_METHODS, OrchestrationV2Command, WS_METHODS } from "@kilby/contracts";
 import { expect, it } from "@effect/vitest";
 import * as Schema from "effect/Schema";
 

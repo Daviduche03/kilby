@@ -1,9 +1,16 @@
+import {
+  CIRCUIT_COMPONENT_CATALOG,
+  CIRCUIT_FOOTPRINT_GRAMMAR,
+  CIRCUIT_JS_RULES,
+  CIRCUIT_NET_RULES,
+} from "./circuitCatalog.ts";
+
 /**
  * Model-facing reference for writing a `.kilby` circuit file. Served by the circuit_guide MCP
  * tool and pointed to by the always-on circuit instructions, so a fresh thread needs no project
  * scaffolding or skill installation. Fenced blocks use tildes to keep this a plain template string.
  */
-export const CIRCUIT_GUIDE = `# Kilby circuit guide
+const CIRCUIT_GUIDE = `# Kilby circuit guide
 
 A circuit is one \`.kilby\` file at the workspace root. Each file is one schematic/PCB sheet.
 The file contains TSX with a default-exported component. Kilby evaluates and renders it; never
@@ -24,10 +31,19 @@ export default () => (
 );
 ~~~
 
+## Before writing
+
+Call \`component_catalog\` to confirm an element, its props, and its pin names. Call
+\`footprint_search\` to find a real footprint and its pin count. Do not guess either.
+
+After every edit, call \`circuit_check\` with the file path. It evaluates the file headlessly and
+returns the same errors and warnings the Canvas shows, plus the BOM and placement boxes. Fix the
+errors before handing the circuit back.
+
 ## Rules
 
-- Give every part an explicit \`footprint\`. Supplier lookups are offline, so an omitted footprint
-  is the most common evaluation failure.
+- Give every part an explicit \`footprint\`. Supplier lookups are offline in \`circuit_check\`, so an
+  omitted footprint is the most common evaluation failure.
 - \`schX\`/\`schY\` place the symbol on the schematic in schematic units (about 10 mm each).
   \`pcbX\`/\`pcbY\` place the footprint on the board in millimetres. Keep every part inside the board.
 - Connect pins with \`<trace from="R1.2" to="LED1.1" />\`. Power and ground use \`net.VCC\`,
@@ -50,9 +66,14 @@ The Canvas lists tscircuit warnings, so prevent them at the source:
   pin with \`{ requiresPower: true }\`, the ground pin with \`{ requiresGround: true }\`, and used
   control pins with \`{ mustBeConnected: true }\`. Without any \`pinAttributes\`, tscircuit warns
   that all pins are underspecified and that no power or ground pin is defined.
+- \`pinLabels\` and \`pinAttributes\` keys are JavaScript object keys. Quote any label that does
+  not start with a letter or underscore: \`{ "1A": { mustBeConnected: true } }\` compiles,
+  while \`{ 1A: ... }\` is a syntax error.
 - Every part that will be assembled needs \`mpn\` or \`manufacturerPartNumber\`. If it is
   intentionally not assembled, set \`doNotPlace\`. Otherwise tscircuit warns that the supplier
-  part cannot be resolved.
+  part cannot be resolved. For a hand-built generic passive with no supplier part, \`mpn="generic"\`
+  is accepted by \`circuit_check\` and suppresses the missing-MPN warning; use a real MPN when the
+  BOM is going to assembly.
 - If you add a \`<schematicsheet>\`, assign \`schSheetName\` to every component on it. A sheet with
   no assigned parts renders blank.
 
@@ -71,6 +92,18 @@ The Canvas lists tscircuit warnings, so prevent them at the source:
 <trace name="vcc_to_r1" from="net.VCC" to="R1.1" />
 ~~~
 
+## Footprints
+
+${CIRCUIT_FOOTPRINT_GRAMMAR}
+
+## JavaScript
+
+${CIRCUIT_JS_RULES}
+
+## Nets
+
+${CIRCUIT_NET_RULES}
+
 ## Common parts
 
 ~~~tsx
@@ -87,6 +120,76 @@ The Canvas lists tscircuit warnings, so prevent them at the source:
   noConnect={["pin3", "pin4"]} />
 <chip name="U1" footprint="soic8" pinCount={8}
   pinLabels={{ pin1: "VCC", pin2: "GND", pin3: "OUT" }} />
+~~~
+
+## Loops and arrays
+
+A \`.kilby\` file is ordinary TSX. Declare constants and map over them:
+
+~~~tsx
+const leds = Array.from({ length: 24 }, (_, index) => index + 1);
+
+export default () => (
+  <board width="60mm" height="40mm">
+    {leds.map((index) => (
+      <led
+        key={index}
+        name={\`LED\${index}\`}
+        footprint="0805"
+        pcbX={-20 + (index % 8) * 6}
+        pcbY={-12 + Math.floor(index / 8) * 12}
+        schX={-14 + (index % 8) * 4}
+        schY={5 - Math.floor(index / 8) * 5}
+      />
+    ))}
+  </board>
+);
+~~~
+
+## Pin order and polarity
+
+| Element | Pin 1 | Pin 2 | Pin 3 |
+| --- | --- | --- | --- |
+| resistor, inductor | end | end | - |
+| capacitor | positive/anode | negative/cathode | - |
+| led, diode | anode (positive) | cathode (negative) | - |
+| transistor | collector | base | emitter |
+| mosfet | drain | source | gate |
+| potentiometer | end | wiper | end |
+
+Pin order is interchangeable only where the component is nonpolarized. Named aliases such as
+\`LED1.anode\` and \`LED1.cathode\` work, but prefer \`LED1.pin1\` / \`LED1.pin2\` in traces.
+
+## Check and iterate
+
+~~~json
+circuit_check({ "path": "blinker.kilby", "includeBom": true })
+~~~
+
+The result has \`ok\`, \`errors\`, \`warnings\`, \`checks\`, \`bom\`, and \`placement\`. Each check has a
+\`fix\` hint. Do not open the Canvas just to read warnings; call the tool.
+
+## DIP IC and header
+
+~~~tsx
+<chip
+  name="U1"
+  footprint="dip18"
+  pinCount={18}
+  mpn="ULN2803APG"
+  pinLabels={{ pin1: "IN1", pin2: "IN2", pin9: "GND", pin10: "COM", pin18: "OUT8" }}
+  pinAttributes={{ GND: { requiresGround: true }, COM: { requiresPower: true } }}
+  noConnect={["pin3", "pin4", "pin5", "pin6", "pin7", "pin8"]}
+/>
+<pinheader
+  name="J1"
+  pinCount={4}
+  footprint="pinrow4"
+  pinLabels={{ pin1: "VCC", pin2: "GND", pin3: "IN1", pin4: "IN2" }}
+/>
+<trace name="j1_vcc" from="J1.VCC" to="net.VCC" />
+<trace name="j1_gnd" from="J1.GND" to="net.GND" />
+<trace name="j1_in1" from="J1.IN1" to="U1.IN1" />
 ~~~
 
 ## A complete example
@@ -154,4 +257,36 @@ export default () => (
 ~~~
 
 Name the file for the circuit, for example \`blinker.kilby\` or \`power-supply.kilby\`.
+
+## Element catalog
+
+${CIRCUIT_COMPONENT_CATALOG.map(
+  (entry) =>
+    `- \`<${entry.element}>\`: ${entry.summary} Required: ${entry.requiredProps.join(", ") || "none"}. Pins: ${entry.pins.map((pin) => `${pin.number}=${pin.names.slice(0, 2).join("/")}`).join(", ") || "n/a"}. Footprints: ${entry.footprints}.`,
+).join("\n")}
 `;
+
+const slug = (title: string) =>
+  title
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** Return the full guide or one \`##\` section; section accepts a title or slug. */
+export function circuitGuideSection(section?: string): string {
+  if (section === undefined || section.trim() === "") return CIRCUIT_GUIDE;
+  const wanted = slug(section);
+  const sections = CIRCUIT_GUIDE.split(/\n## /);
+  const matches = sections.slice(1).filter((part) => {
+    const title = part.slice(0, part.indexOf("\n"));
+    const id = slug(title);
+    return id === wanted || id.includes(wanted) || wanted.includes(id);
+  });
+  return matches.length === 0
+    ? `No guide section matches "${section}". Sections: ${sections
+        .slice(1)
+        .map((part) => slug(part.slice(0, part.indexOf("\n"))))
+        .join(", ")}.`
+    : matches.map((part) => `## ${part}`).join("\n");
+}

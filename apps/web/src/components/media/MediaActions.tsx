@@ -3,10 +3,7 @@ import {
   formatFilePathForClipboard,
   type MediaActionId,
 } from "@kilby/client-runtime/media-actions";
-import {
-  mediaReferenceFileName,
-  type MediaReference,
-} from "@kilby/client-runtime/media-reference";
+import { mediaReferenceFileName, type MediaReference } from "@kilby/client-runtime/media-reference";
 import { resolveAssetUrl } from "@kilby/client-runtime/state/assets";
 import { settlePromise, squashAtomCommandFailure } from "@kilby/client-runtime/state/runtime";
 import {

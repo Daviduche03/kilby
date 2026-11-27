@@ -9,10 +9,7 @@ import {
   snoozeWakeLabel,
   threadWokeAt,
 } from "@kilby/client-runtime/state/thread-settled";
-import {
-  hasUnseenRunFailure,
-  type SnoozePreset,
-} from "@kilby/client-runtime/state/thread-settled";
+import { hasUnseenRunFailure, type SnoozePreset } from "@kilby/client-runtime/state/thread-settled";
 import type { EnvironmentThreadShell } from "@kilby/client-runtime/state/shell";
 import { resolveThreadProviderStack } from "@kilby/client-runtime/state/models";
 import {

@@ -1,11 +1,5 @@
-import {
-  EMPTY_SHELL_STATE,
-  type EnvironmentShellSummary,
-} from "@kilby/client-runtime/state/shell";
-import {
-  BearerConnectionProfile,
-  BearerConnectionTarget,
-} from "@kilby/client-runtime/connection";
+import { EMPTY_SHELL_STATE, type EnvironmentShellSummary } from "@kilby/client-runtime/state/shell";
+import { BearerConnectionProfile, BearerConnectionTarget } from "@kilby/client-runtime/connection";
 import { EnvironmentId } from "@kilby/contracts";
 import { describe, expect, it } from "@effect/vitest";
 import * as Option from "effect/Option";

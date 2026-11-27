@@ -62,12 +62,12 @@ export function CliCommandSettingsRow() {
   const installed = state.installedPath !== null;
   const description = state.shadowedBy
     ? resolve(
-        msg("Another kilby at {path} runs first in a new terminal. Remove it to use T3 Code's.", {
+        msg("Another kilby at {path} runs first in a new terminal. Remove it to use Kilby's.", {
           path: state.shadowedBy,
         }),
       )
     : !installed
-      ? resolve(msg("Run T3 Code's CLI as `kilby` from any terminal."))
+      ? resolve(msg("Run Kilby's CLI as `kilby` from any terminal."))
       : state.onPath
         ? resolve(
             msg("Installed at {path}. Open a new terminal to use it.", {

@@ -6,6 +6,7 @@ import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { projectEnvironment } from "~/state/projects";
 
 const KILBY_FILE_EXTENSION = ".kilby";
+const SELECTED_SHEET_STORAGE_PREFIX = "kilby.circuit-sheet";
 const LEGACY_CIRCUIT_FILE_PATH = "index.circuit.tsx";
 const NEW_CIRCUIT_FILE_NAME = "untitled.kilby";
 const NEW_CIRCUIT_FILE_CONTENTS =
@@ -22,7 +23,36 @@ function fileName(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
 }
 
-export function circuitFileName(path: string): string {
+function circuitSheetStorageKey(environmentId: EnvironmentId, workspaceRoot: string): string {
+  return `${SELECTED_SHEET_STORAGE_PREFIX}:${environmentId}:${workspaceRoot}`;
+}
+
+export function readStoredCircuitSheet(
+  environmentId: EnvironmentId,
+  workspaceRoot: string,
+): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(circuitSheetStorageKey(environmentId, workspaceRoot));
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredCircuitSheet(
+  environmentId: EnvironmentId,
+  workspaceRoot: string,
+  path: string,
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(circuitSheetStorageKey(environmentId, workspaceRoot), path);
+  } catch {
+    // A blocked storage write must not break sheet switching.
+  }
+}
+
+function circuitFileName(path: string): string {
   if (path === LEGACY_CIRCUIT_FILE_PATH) return "index";
   const file = fileName(path);
   if (file.endsWith(KILBY_FILE_EXTENSION)) return file.slice(0, -KILBY_FILE_EXTENSION.length);

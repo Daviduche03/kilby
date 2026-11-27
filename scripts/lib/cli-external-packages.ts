@@ -30,6 +30,9 @@ const CURSOR_RUNTIME_DEPENDENCIES = [
   "@statsig/js-client",
   "@statsig/client-core",
   "zod",
+  // The tscircuit evaluator needs zod 3 while the server keeps zod 4 for the
+  // Claude Agent SDK. The build rewrites the evaluator's import to this alias.
+  "zod3",
   "undici",
   "@fastify/busboy",
 ] as const;

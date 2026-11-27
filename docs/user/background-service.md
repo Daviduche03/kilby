@@ -8,8 +8,8 @@ do not need to keep a terminal open.
 Install the `kilby` CLI first ([Install T3 Code](./install.md#command-line)), then
 run these commands on the machine that will host T3 Code:
 
-| Task                                  | Command                |
-| ------------------------------------- | ---------------------- |
+| Task                                  | Command                   |
+| ------------------------------------- | ------------------------- |
 | Set up access from your other devices | `kilby up`                |
 | See how your other devices reach it   | `kilby status`            |
 | Install and start                     | `kilby service install`   |
@@ -149,7 +149,7 @@ that session open.
 | `linger-unavailable`                    | Run `loginctl show-user "$(id -un)" --property=Linger` and check that systemd-logind is available.                             |
 | `user-manager-unavailable`              | Run `systemctl --user status` in a login session for the service user; check your distribution's systemd user-session support. |
 | `service-disabled` or `service-stopped` | Read the log and, on Linux, `systemctl --user status t3code.service`, then use the repair command printed by T3 Code.          |
-| `restart-pending`                       | A newer version is installed but the service still runs the previous one. Run `kilby service restart`.                            |
+| `restart-pending`                       | A newer version is installed but the service still runs the previous one. Run `kilby service restart`.                         |
 
 On macOS, check **System Settings → General → Login Items** if the service no
 longer starts at login. If agent work cannot access Desktop, Documents, or

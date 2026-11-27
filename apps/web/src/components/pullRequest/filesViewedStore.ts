@@ -3,11 +3,7 @@ import {
   isAtomCommandInterrupted,
   runAtomCommand,
 } from "@kilby/client-runtime/state/runtime";
-import type {
-  EnvironmentId,
-  PullRequestFilesViewedResult,
-  PullRequestRef,
-} from "@kilby/contracts";
+import type { EnvironmentId, PullRequestFilesViewedResult, PullRequestRef } from "@kilby/contracts";
 
 import { msg } from "gt-react";
 

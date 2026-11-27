@@ -37,10 +37,7 @@ import { collectStreamAsString } from "@kilby/provider-core/server/snapshotProbe
 import * as NetService from "@kilby/shared/Net";
 import { AgentScope } from "@kilby/shared/AgentScope";
 import * as HostProcess from "@kilby/shared/HostProcess";
-import {
-  DEFAULT_VARIANT_CHOICE_ID,
-  getModelSelectionStringOptionValue,
-} from "@kilby/shared/model";
+import { DEFAULT_VARIANT_CHOICE_ID, getModelSelectionStringOptionValue } from "@kilby/shared/model";
 import { parseSemver } from "@kilby/shared/semver";
 import { resolveSpawnCommand } from "@kilby/shared/shell";
 const encodeUnknownJsonStringExit = Schema.encodeUnknownExit(Schema.fromJsonString(Schema.Unknown));

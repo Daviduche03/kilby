@@ -21,7 +21,9 @@ const notOnPath = (launcherPath: string | null): DesktopCliCommandState => ({
 describe("resolveTriageCommand", () => {
   it("prefers t3 on PATH, then the desktop launcher", async () => {
     const onPath = { ...notOnPath("/home/me/.t3/bin/kilby"), onPath: true };
-    await expect(resolveTriageCommand(desktopWith(async () => onPath))).resolves.toBe("kilby triage");
+    await expect(resolveTriageCommand(desktopWith(async () => onPath))).resolves.toBe(
+      "kilby triage",
+    );
     await expect(
       resolveTriageCommand(desktopWith(async () => notOnPath("/home/me/.t3/bin/kilby"))),
     ).resolves.toBe("/home/me/.t3/bin/kilby triage");
@@ -32,7 +34,9 @@ describe("resolveTriageCommand", () => {
       resolveTriageCommand(desktopWith(async () => notOnPath("/Users/O'Neil/.t3/bin/kilby"))),
     ).resolves.toBe(`'/Users/O'"'"'Neil/.t3/bin/kilby' triage`);
     await expect(
-      resolveTriageCommand(desktopWith(async () => notOnPath("C:\\Users\\Me\\.t3\\bin\\kilby.cmd"))),
+      resolveTriageCommand(
+        desktopWith(async () => notOnPath("C:\\Users\\Me\\.t3\\bin\\kilby.cmd")),
+      ),
     ).resolves.toBe("C:\\Users\\Me\\.t3\\bin\\kilby.cmd triage");
     await expect(
       resolveTriageCommand(

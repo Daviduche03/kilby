@@ -1,8 +1,5 @@
 import { squashAtomCommandFailure } from "@kilby/client-runtime/state/runtime";
-import {
-  findProjectByPath,
-  inferProjectTitleFromPath,
-} from "@kilby/client-runtime/state/projects";
+import { findProjectByPath, inferProjectTitleFromPath } from "@kilby/client-runtime/state/projects";
 import { useAtomValue } from "@effect/atom-react";
 import type { DesktopAppActivationRequest } from "@kilby/contracts";
 import { msg } from "gt-react";
@@ -74,7 +71,7 @@ export function useOpenLocalWorkspace() {
           const error = squashAtomCommandFailure(result);
           throw error instanceof Error
             ? error
-            : new Error(m(msg("T3 Code could not add the project.")));
+            : new Error(m(msg("Kilby could not add the project.")));
         }
         return projectId;
       },

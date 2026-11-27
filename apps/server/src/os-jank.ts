@@ -245,8 +245,8 @@ export const expandHomePath = Effect.fn(function* (input: string) {
   return input;
 });
 
-export const DEFAULT_HOME_DIR_NAME = ".kilby";
-export const LEGACY_HOME_DIR_NAME = ".t3";
+const DEFAULT_HOME_DIR_NAME = ".kilby";
+const LEGACY_HOME_DIR_NAME = ".t3";
 
 export interface HomeDirectorySelection {
   readonly path: string;

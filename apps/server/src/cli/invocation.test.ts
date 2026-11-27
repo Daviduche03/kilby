@@ -69,7 +69,12 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
         }),
       ).toBe(`sudo env "PATH=$PATH" kilby browser setup --base-dir '/srv/t3 home'`);
       expect(
-        yield* rootCommand({ node: "/opt/t3/kilby", entry: "/opt/t3/kilby", executable: true, args }),
+        yield* rootCommand({
+          node: "/opt/t3/kilby",
+          entry: "/opt/t3/kilby",
+          executable: true,
+          args,
+        }),
       ).toBe("sudo /opt/t3/kilby browser setup --base-dir '/srv/t3 home'");
     }),
   );
@@ -158,10 +163,10 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
       yield* fs.writeFileString(shim, "@echo off\r\n");
       const hostCommand = (platform: NodeJS.Platform, env: Record<string, string>) =>
         resolveHostCliCommand("doctor", ["--base-dir", "C:\\Users\\Jane Doe\\.t3"]).pipe(
-          Effect.provideService(HostProcess.ExecutablePath, "C:\\Program Files\\T3 Code\\kilby.exe"),
+          Effect.provideService(HostProcess.ExecutablePath, "C:\\Program Files\\Kilby\\kilby.exe"),
           Effect.provideService(HostProcess.Arguments, [
-            "C:\\Program Files\\T3 Code\\kilby.exe",
-            "C:\\Program Files\\T3 Code\\resources\\app.asar\\apps\\server\\dist\\bin.mjs",
+            "C:\\Program Files\\Kilby\\kilby.exe",
+            "C:\\Program Files\\Kilby\\resources\\app.asar\\apps\\server\\dist\\bin.mjs",
           ]),
           Effect.provideService(HostProcess.IsExecutable, false),
           Effect.provideService(HostProcess.Platform, platform),

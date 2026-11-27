@@ -11,7 +11,7 @@ import { makeComponentLogger } from "./DesktopObservability.ts";
 const { logInfo, logWarning } = makeComponentLogger("desktop-cli-shim");
 
 export const MARKER = "Written by Kilby: runs the desktop app's bundled kilby CLI.";
-const LEGACY_MARKER = "Written by T3 Code: runs the desktop app's bundled t3 CLI.";
+const LEGACY_MARKER = "Written by Kilby: runs the desktop app's bundled t3 CLI.";
 
 const SERVER_ENTRY = "apps/server/dist/bin.mjs";
 

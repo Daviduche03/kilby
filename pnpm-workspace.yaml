@@ -100,6 +100,9 @@ catalog:
   unified: 11.0.5
 
 overrides:
+  # One TypeScript build for the workspace. Duplicate 5.x/6.x copies split the
+  # Vite+ and Vitest peer contexts and break test and typecheck startup.
+  typescript: 6.0.3
   # tscircuit viewers pulled by the demo route need this newer utility; older
   # copies resolved through other tscircuit packages lack exports they import.
   "@tscircuit/circuit-json-util": "0.0.131"

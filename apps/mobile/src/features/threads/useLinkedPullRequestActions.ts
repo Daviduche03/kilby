@@ -3,10 +3,7 @@ import {
   resolveLinkPullRequestInput,
 } from "@kilby/client-runtime/pull-request-link-input";
 import { errorDisplayMessage } from "@kilby/client-runtime/errors";
-import type {
-  EnvironmentProject,
-  EnvironmentThreadShell,
-} from "@kilby/client-runtime/state/shell";
+import type { EnvironmentProject, EnvironmentThreadShell } from "@kilby/client-runtime/state/shell";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

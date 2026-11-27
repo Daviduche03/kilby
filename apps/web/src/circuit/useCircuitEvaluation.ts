@@ -1,6 +1,11 @@
 import type { AnyCircuitElement } from "circuit-json";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
+import {
+  circuitEvaluationKey,
+  readCircuitEvaluation,
+  writeCircuitEvaluation,
+} from "./circuitEvaluationCache";
 import WorkerUrl from "./circuitWorker?worker&url";
 
 export interface CircuitEvaluation {
@@ -69,9 +74,17 @@ const evaluateQueued = (source: string, entrypoint: string) => {
 
 // Reopening the Canvas should not pay the evaluator's cold start again for unchanged source.
 const CACHE_LIMIT = 8;
-const cache = new Map<string, AnyCircuitElement[]>();
-const inFlight = new Map<string, Promise<AnyCircuitElement[]>>();
-const cacheKey = (entrypoint: string, source: string) => `${entrypoint}\u0000${source}`;
+const cache = new Map<string, readonly AnyCircuitElement[]>();
+const inFlight = new Map<string, Promise<readonly AnyCircuitElement[]>>();
+const cacheKey = (entrypoint: string, source: string) => circuitEvaluationKey(entrypoint, source);
+
+const remember = (key: string, circuitJson: readonly AnyCircuitElement[]) => {
+  if (cache.size >= CACHE_LIMIT && !cache.has(key)) {
+    const oldest = cache.keys().next();
+    if (!oldest.done) cache.delete(oldest.value);
+  }
+  cache.set(key, circuitJson);
+};
 
 const evaluateCached = (source: string, entrypoint: string) => {
   const key = cacheKey(entrypoint, source);
@@ -79,16 +92,18 @@ const evaluateCached = (source: string, entrypoint: string) => {
   if (hit !== undefined) return Promise.resolve(hit);
   const running = inFlight.get(key);
   if (running !== undefined) return running;
-  const pending = evaluateQueued(source, entrypoint)
-    .then((circuitJson) => {
-      if (cache.size >= CACHE_LIMIT) {
-        const oldest = cache.keys().next();
-        if (!oldest.done) cache.delete(oldest.value);
-      }
-      cache.set(key, circuitJson);
-      return circuitJson;
-    })
-    .finally(() => inFlight.delete(key));
+  const pending = (async () => {
+    // A relaunch should paint the last sheet immediately instead of re-running the evaluator.
+    const stored = await readCircuitEvaluation(key);
+    if (stored !== null) {
+      remember(key, stored);
+      return stored;
+    }
+    const circuitJson = await evaluateQueued(source, entrypoint);
+    remember(key, circuitJson);
+    void writeCircuitEvaluation(key, circuitJson);
+    return circuitJson;
+  })().finally(() => inFlight.delete(key));
   inFlight.set(key, pending);
   return pending;
 };
@@ -102,6 +117,8 @@ export function prewarmCircuitEvaluation(source: string, entrypoint: string): vo
 export function useCircuitEvaluation(input: {
   readonly source: string | null;
   readonly entrypoint: string;
+  /** The saved sheet path, so evaluator errors name the .kilby file rather than its TSX entrypoint. */
+  readonly displayEntrypoint?: string | null;
   readonly enabled: boolean;
 }): CircuitEvaluation {
   const [state, setState] = useState<CircuitEvaluation & { readonly source: string | null }>({
@@ -115,21 +132,50 @@ export function useCircuitEvaluation(input: {
   const run = useEffectEvent(async () => {
     if (!input.enabled || input.source === null) return;
     const id = ++request.current;
-    setState({ status: "running", circuitJson: null, error: null, source: input.source });
+    // Keep the last drawing on screen while the next sheet evaluates.
+    setState((current) => ({
+      status: "running",
+      circuitJson: current.circuitJson,
+      error: null,
+      source: input.source,
+    }));
     try {
       const circuitJson = await evaluateCached(input.source, input.entrypoint);
       if (id !== request.current) return;
       setState({ status: "ready", circuitJson, error: null, source: input.source });
     } catch (error) {
       if (id !== request.current) return;
-      setState({
+      const message = error instanceof Error ? error.message : String(error);
+      setState((current) => ({
         status: "error",
-        circuitJson: null,
-        error: error instanceof Error ? error.message : String(error),
+        circuitJson: current.circuitJson,
+        error: input.displayEntrypoint
+          ? message.split(input.entrypoint).join(input.displayEntrypoint)
+          : message,
         source: input.source,
-      });
+      }));
     }
   });
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- paints the saved evaluation from IndexedDB before the worker starts
+  useEffect(() => {
+    if (!input.enabled || input.source === null) return;
+    const key = cacheKey(input.entrypoint, input.source);
+    if (cache.has(key)) return;
+    let cancelled = false;
+    void readCircuitEvaluation(key).then((circuitJson) => {
+      if (cancelled || circuitJson === null || cache.has(key)) return;
+      remember(key, circuitJson);
+      setState((current) =>
+        current.source === input.source && current.status === "ready"
+          ? current
+          : { status: "ready", circuitJson, error: null, source: input.source },
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [input.enabled, input.source, input.entrypoint]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- evaluates saved project source in a worker and mirrors its result
   useEffect(() => {

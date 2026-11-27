@@ -11,12 +11,7 @@ import {
 } from "@kilby/client-runtime/environment";
 import { createModelSelection } from "@kilby/shared/model";
 import { DEFAULT_UNIFIED_SETTINGS } from "@kilby/contracts/settings";
-import {
-  EnvironmentId,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-} from "@kilby/contracts";
+import { EnvironmentId, ProjectId, ProviderDriverKind, ProviderInstanceId } from "@kilby/contracts";
 import { expect, it, vi } from "vite-plus/test";
 
 import { act, render } from "../../../test/render";

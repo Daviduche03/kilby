@@ -567,7 +567,7 @@ export const captureViewport = async (
           new ServerBrowserOperationError({
             tag: "PreviewAutomationExecutionError",
             message:
-              "The browser is not producing screenshot frames. For a desktop tab, show or restore the T3 Code window and try again.",
+              "The browser is not producing screenshot frames. For a desktop tab, show or restore the Kilby window and try again.",
           }),
         ),
       SCREENSHOT_TIMEOUT_MS,
@@ -976,7 +976,11 @@ export const type = async (page: Page, input: PreviewAutomationTypeInput) => {
   const focused =
     locator === null
       ? await focusedTextField(page, timeout)
-      : await locator.evaluate(focusTextTarget, undefined, { timeout });
+      : await locator.evaluate(
+          (element) => focusTextTarget(element as unknown as FocusCandidate),
+          undefined,
+          { timeout },
+        );
   if (focused !== true) {
     throw new ServerBrowserOperationError({
       tag: "PreviewAutomationTargetNotEditableError",
@@ -1014,7 +1018,7 @@ export const select = async (
   const timeout = input.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const options = await locator.evaluate(
     (element) =>
-      element.tagName === "SELECT"
+      (element as unknown as { tagName?: string }).tagName === "SELECT"
         ? Array.from(
             (element as unknown as { options: ArrayLike<{ value: string; label: string }> })
               .options,
@@ -1082,7 +1086,11 @@ export const scroll = async (page: Page, input: PreviewAutomationScrollInput) =>
     await page.evaluate(`scrollBy(${delta[0]}, ${delta[1]})`);
     return;
   }
-  await locator.evaluate((element, [x, y]) => element.scrollBy(x, y), delta);
+  await locator.evaluate(
+    (element, [x, y]) =>
+      (element as unknown as { scrollBy: (x: number, y: number) => void }).scrollBy(x, y),
+    delta,
+  );
 };
 
 const UNRESPONSIVE_SCRIPT_PROBE_MS = 1_000;

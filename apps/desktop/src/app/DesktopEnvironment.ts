@@ -4,8 +4,6 @@ import type {
   DesktopRuntimeArch,
   DesktopRuntimeInfo,
 } from "@kilby/contracts";
-// @effect-diagnostics nodeBuiltinImport:off - sync existence probe for the home selection before Effect layers exist.
-import * as NodeFS from "node:fs";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -163,7 +161,6 @@ const make = Effect.fn("desktop.environment.make")(function* (
     homeDirectory,
     joinPath: path.join,
     t3Home: config.t3Home,
-    pathExists: (target) => NodeFS.existsSync(target),
   });
   const rootDir = path.resolve(input.dirname, "../../..");
   const appRoot = input.isPackaged ? input.appPath : rootDir;

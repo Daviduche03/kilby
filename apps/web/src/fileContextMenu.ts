@@ -1,9 +1,4 @@
-import {
-  EDITORS,
-  type ContextMenuItem,
-  type EditorId,
-  type EnvironmentId,
-} from "@kilby/contracts";
+import { EDITORS, type ContextMenuItem, type EditorId, type EnvironmentId } from "@kilby/contracts";
 
 import { resolveDiffPathForWorkspace } from "./diffFileActions";
 import {

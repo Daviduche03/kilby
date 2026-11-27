@@ -14,11 +14,7 @@ import {
   type ScopedProjectRef,
   resolveEnvironmentMachineKind,
 } from "@kilby/contracts";
-import {
-  type CloneProtocol,
-  cloneUrlForProtocol,
-  cloneUrlProtocol,
-} from "@kilby/shared/cloneUrl";
+import { type CloneProtocol, cloneUrlForProtocol, cloneUrlProtocol } from "@kilby/shared/cloneUrl";
 import { ArrowRightIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { T, useGT, Var } from "gt-react";

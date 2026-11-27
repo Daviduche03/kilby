@@ -2,8 +2,7 @@ import * as Option from "effect/Option";
 
 export type JoinPath = (first: string, ...segments: string[]) => string;
 
-export const DEFAULT_DESKTOP_HOME_DIR = ".kilby";
-export const LEGACY_DESKTOP_HOME_DIR = ".t3";
+const DEFAULT_DESKTOP_HOME_DIR = ".kilby";
 
 function normalizeConfiguredBaseDir(t3Home: Option.Option<string>): Option.Option<string> {
   if (Option.isNone(t3Home)) {
@@ -13,29 +12,16 @@ function normalizeConfiguredBaseDir(t3Home: Option.Option<string>): Option.Optio
   return trimmed.length > 0 ? Option.some(trimmed) : Option.none();
 }
 
-/**
- * Matches the server's home selection: an explicit home wins, then an existing
- * `~/.kilby`, then an existing `~/.t3` (adopted in place), otherwise `~/.kilby`.
- */
+/** An explicit home wins; otherwise Kilby uses its own `~/.kilby` directory. */
 export function resolveDesktopBaseDir(input: {
   readonly homeDirectory: string;
   readonly joinPath: JoinPath;
   readonly t3Home: Option.Option<string>;
-  readonly pathExists: (path: string) => boolean;
 }): string {
   const configured = normalizeConfiguredBaseDir(input.t3Home);
-  if (Option.isSome(configured)) {
-    return configured.value;
-  }
-  const current = input.joinPath(input.homeDirectory, DEFAULT_DESKTOP_HOME_DIR);
-  const legacy = input.joinPath(input.homeDirectory, LEGACY_DESKTOP_HOME_DIR);
-  if (input.pathExists(current)) {
-    return current;
-  }
-  if (input.pathExists(legacy)) {
-    return legacy;
-  }
-  return current;
+  return Option.getOrElse(configured, () =>
+    input.joinPath(input.homeDirectory, DEFAULT_DESKTOP_HOME_DIR),
+  );
 }
 
 export function resolveDesktopStateDir(input: {

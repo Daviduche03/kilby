@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { AnyCircuitElement } from "circuit-json";
 import { msg, useGT, useMessages } from "gt-react";
 import type { ScopedThreadRef } from "@kilby/contracts";
@@ -80,6 +80,9 @@ import { CanvasBomView } from "./CanvasBomView";
 
 const VIEWS = ["schematic", "board", "3d", "waves", "checks", "bom", "enclosure"] as const;
 type CanvasViewName = (typeof VIEWS)[number];
+
+const EMPTY_CHECKS: readonly CircuitCheck[] = [];
+const EMPTY_CIRCUIT_JSON: readonly AnyCircuitElement[] = [];
 
 const Canvas3dView = lazy(() =>
   import("./Canvas3dView").then((module) => ({ default: module.Canvas3dView })),
@@ -225,7 +228,6 @@ export function CanvasPanel(props: {
   const gt = useGT();
   const messages = useMessages();
   const [view, setView] = useState<CanvasViewName>("schematic");
-  const [warmViewers, setWarmViewers] = useState(false);
   const [stage, setStage] = useState<CanvasView>(CANVAS_FIT);
   const [stageHeight, setStageHeight] = useState(600);
   const [sketchOpen, setSketchOpen] = useState(false);
@@ -238,18 +240,34 @@ export function CanvasPanel(props: {
   const sheetList = workspace.sheets.sheets;
   const activeSheetId = workspace.sheets.activeId;
   const { parts: sketchParts, wires: sketchWires } = activeDocument(workspace.sheets);
-  const derivedDocument =
-    props.circuitJson !== null && props.circuitJson !== undefined && props.circuitJson.length > 0
-      ? circuitJsonToCanvasDocument(props.circuitJson)
-      : null;
-  const parts = (derivedDocument?.parts ?? sketchParts) as readonly DesignPart[];
-  const listedParts = parts.filter((part) => !canvasSymbolMeta(part.symbol).isAnnotation);
-  const checks = props.circuitChecks ?? [];
-  const errorCount = checks.filter((check) => check.severity === "error").length;
-  const wires: ReadonlyArray<readonly [string, string]> =
-    derivedDocument === null
-      ? sketchWires
-      : derivedDocument.wires.map(({ from, to }) => [from, to] as const);
+  // The code path converts every circuit element, so keep it off the render path for big sheets.
+  const derivedDocument = useMemo(
+    () =>
+      props.circuitJson !== null && props.circuitJson !== undefined && props.circuitJson.length > 0
+        ? circuitJsonToCanvasDocument(props.circuitJson)
+        : null,
+    [props.circuitJson],
+  );
+  const parts = useMemo(
+    () => (derivedDocument?.parts ?? sketchParts) as readonly DesignPart[],
+    [derivedDocument, sketchParts],
+  );
+  const listedParts = useMemo(
+    () => parts.filter((part) => !canvasSymbolMeta(part.symbol).isAnnotation),
+    [parts],
+  );
+  const checks = props.circuitChecks ?? EMPTY_CHECKS;
+  const errorCount = useMemo(
+    () => checks.filter((check) => check.severity === "error").length,
+    [checks],
+  );
+  const wires: ReadonlyArray<readonly [string, string]> = useMemo(
+    () =>
+      derivedDocument === null
+        ? sketchWires
+        : derivedDocument.wires.map(({ from, to }) => [from, to] as const),
+    [derivedDocument, sketchWires],
+  );
   const readOnly = derivedDocument !== null;
   // A code file exists but its first evaluation has not landed, so there is nothing real to draw yet.
   const awaitingCode = props.codeSource != null && derivedDocument === null;
@@ -266,6 +284,8 @@ export function CanvasPanel(props: {
   const [operatingPoint, setOperatingPoint] = useState<OperatingPoint | null>(null);
   const [running, setRunning] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(176);
+  // Freeze the stage while its sidebar is dragged; resizing the schematic every frame stalls the drag.
+  const [resizingStageWidth, setResizingStageWidth] = useState<number | null>(null);
   // A document swap (another sheet, another agent drawing) drops what only described the old one.
   const resetCanvasState = () => {
     setSelectedRefs([]);
@@ -273,24 +293,35 @@ export function CanvasPanel(props: {
     setPendingPin(null);
     setOperatingPoint(null);
   };
-  const fallbackCircuitJson = buildCircuitJson(parts, wires, { includeSampleNets: false });
-  const viewerCircuitJson = props.circuitJson ?? fallbackCircuitJson;
-  const renderedDocument = {
-    revision: 0,
-    parts,
-    wires: wires.map(([from, to]) => ({ from, to })),
-  };
+  const hasCodeCircuit =
+    props.circuitJson !== null && props.circuitJson !== undefined && props.circuitJson.length > 0;
+  const fallbackCircuitJson = useMemo(
+    () => (hasCodeCircuit ? null : buildCircuitJson(parts, wires, { includeSampleNets: false })),
+    [hasCodeCircuit, parts, wires],
+  );
+  const viewerCircuitJson = props.circuitJson ?? fallbackCircuitJson ?? EMPTY_CIRCUIT_JSON;
+  const renderedDocument = useMemo(
+    () => ({
+      revision: 0,
+      parts,
+      wires: wires.map(([from, to]) => ({ from, to })),
+    }),
+    [parts, wires],
+  );
   const stageRef = useRef<HTMLDivElement | null>(null);
   const sketchStageRef = useRef<HTMLDivElement | null>(null);
   const appearance = useRenderedAppearance();
   const design = CANVAS_SAMPLE_DESIGN;
   const canvasFeed = useCanvasFeed(props.threadRef);
   // The feed stores waypoints in millimetres; the view routes in sheet pixels.
-  const canvasBends = Object.fromEntries(
-    Object.entries(canvasFeed === null ? {} : canvasFeedBends(canvasFeed)).map(([key, bend]) => [
-      key,
-      { x: canvasToPx.x(bend.x), y: canvasToPx.y(bend.y) },
-    ]),
+  const canvasBends = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(canvasFeed === null ? {} : canvasFeedBends(canvasFeed)).map(
+          ([key, bend]) => [key, { x: canvasToPx.x(bend.x), y: canvasToPx.y(bend.y) }],
+        ),
+      ),
+    [canvasFeed],
   );
   const dispatchAction = (action: CanvasAction) =>
     setWorkspace((current) => dispatchActiveSheet(current, action));
@@ -328,17 +359,6 @@ export function CanvasPanel(props: {
     userAdjustedViewRef.current = false;
     setStage(fitCanvasView(designBounds(), viewport.width, viewport.height));
   };
-
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mounts the hidden Board and 3D tabs once the Canvas is idle
-  useEffect(() => {
-    if (!props.visible || derivedDocument === null || warmViewers) return;
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(() => setWarmViewers(true));
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = window.setTimeout(() => setWarmViewers(true), 8_000);
-    return () => window.clearTimeout(id);
-  }, [derivedDocument, props.visible, warmViewers]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fits the sketch to its own overlay when it opens
   useEffect(() => {
@@ -519,13 +539,14 @@ export function CanvasPanel(props: {
                     aria-pressed={active}
                     onClick={() => props.onSelectCircuitFile?.(file.path)}
                     className={cn(
-                      "h-7 max-w-28 shrink-0 cursor-pointer truncate rounded-(--control-radius) border px-2 text-xs transition-colors",
+                      "flex h-7 max-w-32 shrink-0 cursor-pointer items-center gap-1 rounded-(--control-radius) border px-2 text-xs transition-colors",
                       active
                         ? "border-border bg-accent/70 text-foreground"
                         : "border-transparent text-muted-foreground hover:bg-accent/40 hover:text-foreground",
                     )}
                   >
-                    {file.name}
+                    <CircuitBoard className="size-3.5 shrink-0 text-primary" aria-hidden />
+                    <span className="truncate">{file.name}</span>
                   </button>
                 );
               })}
@@ -617,11 +638,11 @@ export function CanvasPanel(props: {
         ) : null}
       </div>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         <div
           role="tablist"
           aria-label={gt("Design views")}
-          className="flex w-9 shrink-0 flex-col items-center gap-0.5 border-r border-border py-1"
+          className="flex w-12 shrink-0 flex-col items-center gap-1 bg-sidebar px-2 pt-2 pb-2"
         >
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -638,13 +659,13 @@ export function CanvasPanel(props: {
                   if (tab.id !== "schematic") setSketchOpen(false);
                 }}
                 className={cn(
-                  "grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent transition-colors",
+                  "grid size-8 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent transition-colors",
                   view === tab.id
-                    ? "border-border bg-accent/70 text-foreground"
+                    ? "bg-accent text-foreground"
                     : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
                 )}
               >
-                <Icon className="size-3.5" />
+                <Icon className="size-4" />
               </button>
             );
           })}
@@ -662,6 +683,7 @@ export function CanvasPanel(props: {
                 event.currentTarget.setPointerCapture(event.pointerId);
                 const startX = event.clientX;
                 const startWidth = sidebarWidth;
+                setResizingStageWidth(stageRef.current?.getBoundingClientRect().width ?? null);
                 const move = (moveEvent: PointerEvent) => {
                   setSidebarWidth(
                     Math.min(340, Math.max(140, startWidth + moveEvent.clientX - startX)),
@@ -670,9 +692,12 @@ export function CanvasPanel(props: {
                 const up = () => {
                   window.removeEventListener("pointermove", move);
                   window.removeEventListener("pointerup", up);
+                  window.removeEventListener("pointercancel", up);
+                  setResizingStageWidth(null);
                 };
                 window.addEventListener("pointermove", move);
                 window.addEventListener("pointerup", up);
+                window.addEventListener("pointercancel", up);
               }}
               className="absolute top-0 right-0 z-10 h-full w-1 cursor-col-resize bg-transparent hover:bg-border"
             />
@@ -714,14 +739,19 @@ export function CanvasPanel(props: {
             )}
           </aside>
         ) : null}
-        <div ref={stageRef} className="relative flex min-w-0 flex-1">
+        <div
+          ref={stageRef}
+          className="relative flex min-w-0 flex-1"
+          style={
+            resizingStageWidth === null
+              ? undefined
+              : { flex: "0 0 auto", width: resizingStageWidth }
+          }
+        >
           {view === "schematic" ? (
             derivedDocument !== null ? (
               <CircuitViewBoundary>
-                <TscircuitSchematicView
-                  circuitJson={viewerCircuitJson}
-                  height={Math.max(320, stageHeight)}
-                />
+                <TscircuitSchematicView circuitJson={viewerCircuitJson} />
               </CircuitViewBoundary>
             ) : awaitingCode ? (
               <CircuitEvaluating />
@@ -762,15 +792,8 @@ export function CanvasPanel(props: {
               {view === "bom" ? <CanvasBomView /> : null}
             </div>
           )}
-          {derivedDocument !== null && (view === "board" || warmViewers) ? (
-            <div
-              className={
-                view === "board"
-                  ? "relative size-full"
-                  : "pointer-events-none absolute inset-0 opacity-0"
-              }
-              aria-hidden={view !== "board"}
-            >
+          {props.visible && derivedDocument !== null && view === "board" ? (
+            <div className="relative size-full">
               <CircuitViewBoundary>
                 <TscircuitPcbView
                   circuitJson={viewerCircuitJson}
@@ -779,15 +802,8 @@ export function CanvasPanel(props: {
               </CircuitViewBoundary>
             </div>
           ) : null}
-          {derivedDocument !== null && (view === "3d" || warmViewers) ? (
-            <div
-              className={
-                view === "3d"
-                  ? "relative size-full"
-                  : "pointer-events-none absolute inset-0 opacity-0"
-              }
-              aria-hidden={view !== "3d"}
-            >
+          {props.visible && derivedDocument !== null && view === "3d" ? (
+            <div className="relative size-full">
               <Suspense fallback={null}>
                 <CircuitViewBoundary>
                   <Canvas3dView circuitJson={viewerCircuitJson} />

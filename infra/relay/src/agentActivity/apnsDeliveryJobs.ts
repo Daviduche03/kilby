@@ -1,7 +1,4 @@
-import {
-  RelayAgentActivityAggregateState,
-  RelayAgentAwarenessPhase,
-} from "@kilby/contracts/relay";
+import { RelayAgentActivityAggregateState, RelayAgentAwarenessPhase } from "@kilby/contracts/relay";
 import { stableStringify } from "@kilby/shared/relaySigning";
 import * as Mac from "effect/crypto/Mac";
 import * as DateTime from "effect/DateTime";

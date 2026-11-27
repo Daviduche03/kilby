@@ -779,7 +779,7 @@ function ConfiguredCloudLinkRow({
       ) : (
         <SettingsRow
           title={setting("t3-connect").title}
-          description={gt("Run `kilby connect link` on the host, then restart T3 Code there.")}
+          description={gt("Run `kilby connect link` on the host, then restart Kilby there.")}
         />
       )}
       {signedOut && showSwitch ? null : (

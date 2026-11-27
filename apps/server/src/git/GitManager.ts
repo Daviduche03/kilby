@@ -45,10 +45,7 @@ import {
   type VcsCreateWorktreeInput,
   type VcsCreateWorktreeResult,
 } from "@kilby/contracts";
-import {
-  hasProjectSettingsOverrides,
-  resolveProjectSettings,
-} from "@kilby/shared/projectSettings";
+import { hasProjectSettingsOverrides, resolveProjectSettings } from "@kilby/shared/projectSettings";
 import {
   mergeGitStatusParts,
   resolveAutoFeatureBranchName,

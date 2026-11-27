@@ -1,6 +1,6 @@
 import type { EnvironmentId, ScopedThreadRef } from "@kilby/contracts";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 
 import { warmCircuitViewers } from "~/circuit/preloadCircuitViewers";
 import { useCircuitEvaluation } from "~/circuit/useCircuitEvaluation";
@@ -9,9 +9,10 @@ import { useProjectFileQuery } from "~/components/files/projectFilesQueryState";
 import { CanvasPanel } from "./CanvasPanel";
 import {
   type CircuitFile,
-  circuitFileName,
+  readStoredCircuitSheet,
   toEvaluationEntrypoint,
   useCircuitFiles,
+  writeStoredCircuitSheet,
 } from "./circuitFiles";
 
 interface CanvasSurfaceProps {
@@ -56,14 +57,21 @@ function CanvasSurfaceWithRoot(props: CanvasSurfaceProps & { workspaceRoot: stri
     createFile,
     refresh: refreshFiles,
   } = useCircuitFiles(props.environmentId, props.workspaceRoot);
+  // Remember the sheet across launches: files sort by name, so the default is often the oldest one.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- restores the last sheet once the listing arrives
+  useEffect(() => {
+    if (selectedPath !== null) return;
+    const stored = readStoredCircuitSheet(props.environmentId, props.workspaceRoot);
+    if (stored !== null && files.some((entry) => entry.path === stored)) setSelectedPath(stored);
+  }, [files, props.environmentId, props.workspaceRoot, selectedPath]);
+  const selectCircuitFile = (path: string) => {
+    setSelectedPath(path);
+    writeStoredCircuitSheet(props.environmentId, props.workspaceRoot, path);
+  };
   const active: CircuitFile | null =
-    selectedPath === null
-      ? (files[0] ?? null)
-      : (files.find((file) => file.path === selectedPath) ?? {
-          path: selectedPath,
-          name: circuitFileName(selectedPath),
-          legacy: false,
-        });
+    (selectedPath === null ? null : files.find((file) => file.path === selectedPath)) ??
+    files[0] ??
+    null;
   const file = useProjectFileQuery(
     props.environmentId,
     props.workspaceRoot,
@@ -87,9 +95,11 @@ function CanvasSurfaceWithRoot(props: CanvasSurfaceProps & { workspaceRoot: stri
   const evaluation = useCircuitEvaluation({
     source,
     entrypoint: active ? toEvaluationEntrypoint(active.path) : "circuit.tsx",
+    displayEntrypoint: active ? active.path : null,
     enabled: source !== null,
   });
-  const checks = circuitChecks(evaluation.circuitJson ?? []);
+  const circuitJson = evaluation.circuitJson;
+  const checks = useMemo(() => circuitChecks(circuitJson ?? []), [circuitJson]);
   return (
     <CanvasPanel
       key={`${props.threadRef.environmentId}:${props.threadRef.threadId}`}
@@ -102,10 +112,10 @@ function CanvasSurfaceWithRoot(props: CanvasSurfaceProps & { workspaceRoot: stri
       evaluating={evaluation.status === "running"}
       circuitFiles={files}
       activeCircuitPath={active?.path ?? null}
-      onSelectCircuitFile={(path) => setSelectedPath(path)}
+      onSelectCircuitFile={selectCircuitFile}
       onCreateCircuitFile={() => {
         void createFile()
-          .then((created) => setSelectedPath(created.path))
+          .then((created) => selectCircuitFile(created.path))
           .catch((error) => console.error("Could not create a sheet.", error));
       }}
     />

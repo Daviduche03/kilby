@@ -10,10 +10,7 @@ import {
 } from "@kilby/contracts";
 import { waitForHttpReady } from "@kilby/shared/httpReadiness";
 import * as HostProcess from "@kilby/shared/HostProcess";
-import {
-  resolveNodeExecutable,
-  type NodeRuntimeUnavailableError,
-} from "@kilby/shared/nodeRuntime";
+import { resolveNodeExecutable, type NodeRuntimeUnavailableError } from "@kilby/shared/nodeRuntime";
 import * as NetService from "@kilby/shared/Net";
 import { isCommandAvailable } from "@kilby/shared/shell";
 import * as Clock from "effect/Clock";

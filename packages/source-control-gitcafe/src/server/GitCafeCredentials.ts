@@ -1,7 +1,4 @@
-import {
-  requireSettingsSecretLiteral,
-  type SettingsSecretUnresolvedError,
-} from "@kilby/contracts";
+import { requireSettingsSecretLiteral, type SettingsSecretUnresolvedError } from "@kilby/contracts";
 import { normalizeHost } from "@kilby/source-control-core/server/pullRequestUtils";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";

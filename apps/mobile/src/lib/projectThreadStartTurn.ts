@@ -9,10 +9,7 @@ import {
   type ProviderInteractionMode,
   type RuntimeMode,
 } from "@kilby/contracts";
-import {
-  deriveThreadTitleSeed,
-  threadTitleTextFromPrompt,
-} from "@kilby/client-runtime/operations";
+import { deriveThreadTitleSeed, threadTitleTextFromPrompt } from "@kilby/client-runtime/operations";
 import { msg } from "gt-react-native";
 
 import { m } from "../i18n/messages";

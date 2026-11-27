@@ -1,8 +1,4 @@
-import type {
-  EnvironmentId,
-  IssueTrackerConnectionList,
-  ScopedThreadRef,
-} from "@kilby/contracts";
+import type { EnvironmentId, IssueTrackerConnectionList, ScopedThreadRef } from "@kilby/contracts";
 import { resolveIssueLinkTarget } from "@kilby/client-runtime/issue-links";
 import { useNavigate } from "@tanstack/react-router";
 import type { MouseEvent } from "react";

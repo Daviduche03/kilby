@@ -1,7 +1,4 @@
-import type {
-  EnvironmentPresentation,
-  PreparedConnection,
-} from "@kilby/client-runtime/connection";
+import type { EnvironmentPresentation, PreparedConnection } from "@kilby/client-runtime/connection";
 import { connectionCatalogDisplayUrl } from "@kilby/client-runtime/connection";
 import type { EnvironmentId, ServerConfig } from "@kilby/contracts";
 import * as Option from "effect/Option";

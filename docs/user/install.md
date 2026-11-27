@@ -28,8 +28,8 @@ installer or the desktop app did not create is already there, it leaves that
 one alone and stops. Set `T3CODE_CHANNEL=nightly` to install the nightly train, or
 `T3CODE_VERSION` to pin an exact version.
 
-| Task                                  | Command                                                                 |
-| ------------------------------------- | ----------------------------------------------------------------------- |
+| Task                                  | Command                                                                    |
+| ------------------------------------- | -------------------------------------------------------------------------- |
 | Start the server and open the web app | `kilby`                                                                    |
 | Start the server without a browser    | `kilby serve`                                                              |
 | Use it from your other devices        | `kilby up` ([details](./remote-access.md))                                 |

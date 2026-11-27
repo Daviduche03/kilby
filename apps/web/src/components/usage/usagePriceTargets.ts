@@ -1,8 +1,4 @@
-import type {
-  EnvironmentId,
-  ServerSettingsPatch,
-  UsageModelPriceOverride,
-} from "@kilby/contracts";
+import type { EnvironmentId, ServerSettingsPatch, UsageModelPriceOverride } from "@kilby/contracts";
 import { msg } from "gt-react";
 
 import { m } from "~/i18n/messages";

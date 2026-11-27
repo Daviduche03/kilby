@@ -67,6 +67,30 @@ const applyDevelopmentIconOverrides = Effect.fn("applyDevelopmentIconOverrides")
   yield* Effect.log("[cli] Applied development icon overrides to dist/client");
 });
 
+/**
+ * The bundled tscircuit evaluator needs zod 3, while the server keeps zod 4 for the Claude
+ * Agent SDK. Point only the generated tscircuit chunks at the `zod3` alias.
+ */
+const rewriteTscircuitZodImports = Effect.fn("cli.rewriteTscircuitZodImports")(function* (
+  serverDir: string,
+) {
+  const path = yield* Path.Path;
+  const fs = yield* FileSystem.FileSystem;
+  const distDir = path.join(serverDir, "dist");
+  if (!(yield* fs.exists(distDir))) return;
+  for (const name of yield* fs.readDirectory(distDir)) {
+    if (!name.endsWith(".mjs")) continue;
+    const filePath = path.join(distDir, name);
+    const source = yield* fs.readFileString(filePath);
+    if (!source.includes("tscircuit") && !source.includes("circuit-json")) continue;
+    if (!source.includes('from "zod"') && !source.includes("from 'zod'")) continue;
+    yield* fs.writeFileString(
+      filePath,
+      source.replaceAll('from "zod"', 'from "zod3"').replaceAll("from 'zod'", "from 'zod3'"),
+    );
+  }
+});
+
 const buildCmd = Command.make(
   "build",
   {
@@ -88,6 +112,7 @@ const buildCmd = Command.make(
           shell: false,
         }),
       );
+      yield* rewriteTscircuitZodImports(serverDir);
 
       const webDist = path.join(repoRoot, "apps/web/dist");
       const clientTarget = path.join(serverDir, "dist/client");

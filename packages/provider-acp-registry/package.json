@@ -33,11 +33,11 @@
     "test": "vp test run --config ../../vite.config.ts --dir ."
   },
   "dependencies": {
-    "@noble/hashes": "catalog:",
     "@kilby/contracts": "workspace:*",
     "@kilby/provider-acp": "workspace:*",
     "@kilby/provider-core": "workspace:*",
     "@kilby/shared": "workspace:*",
+    "@noble/hashes": "catalog:",
     "effect": "catalog:"
   },
   "devDependencies": {

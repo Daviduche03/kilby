@@ -661,7 +661,6 @@
     "test": "vp test run"
   },
   "dependencies": {
-    "@pierre/diffs": "catalog:",
     "@kilby/contracts": "workspace:*",
     "@kilby/issue-tracker-linear": "workspace:*",
     "@kilby/provider-acp-registry": "workspace:*",
@@ -677,6 +676,7 @@
     "@kilby/shared": "workspace:*",
     "@kilby/source-control-core": "workspace:*",
     "@kilby/source-control-definitions": "workspace:*",
+    "@pierre/diffs": "catalog:",
     "effect": "catalog:",
     "gt-i18n": "1.0.40",
     "jszip": "3.10.1",

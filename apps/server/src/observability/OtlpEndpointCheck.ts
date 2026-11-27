@@ -1,8 +1,4 @@
-import type {
-  OtlpEndpointCheckInput,
-  OtlpEndpointCheckResult,
-  OtlpSignal,
-} from "@kilby/contracts";
+import type { OtlpEndpointCheckInput, OtlpEndpointCheckResult, OtlpSignal } from "@kilby/contracts";
 import { layerOtlpSerialization } from "@kilby/shared/observability";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

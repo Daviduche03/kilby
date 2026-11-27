@@ -1,5 +1,3 @@
-// @effect-diagnostics nodeBuiltinImport:off - reads the home selection before Electron is ready.
-import * as NodeFS from "node:fs";
 import { fromLenientJson } from "@kilby/shared/schemaJson";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -22,7 +20,6 @@ interface EarlyDesktopSettingsInput {
   readonly homeDirectory: string;
   readonly joinPath: JoinPath;
   readonly readFileString: (path: string) => string;
-  readonly pathExists?: (path: string) => boolean;
 }
 
 type EarlyLinuxElectronOptionsInput = EarlyDesktopSettingsInput;
@@ -55,14 +52,12 @@ function resolveEarlyDesktopSettingsPath(input: {
   readonly env: NodeJS.ProcessEnv;
   readonly homeDirectory: string;
   readonly joinPath: JoinPath;
-  readonly pathExists?: (path: string) => boolean;
 }): string {
   const t3Home = Option.fromUndefinedOr(input.env.KILBY_HOME ?? input.env.T3CODE_HOME);
   const baseDir = resolveDesktopBaseDir({
     homeDirectory: input.homeDirectory,
     joinPath: input.joinPath,
     t3Home,
-    pathExists: input.pathExists ?? ((target) => NodeFS.existsSync(target)),
   });
   const stateDir = resolveDesktopStateDir({
     baseDir,
