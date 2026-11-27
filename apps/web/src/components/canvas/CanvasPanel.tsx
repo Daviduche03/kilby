@@ -787,7 +787,7 @@ export function CanvasPanel(props: {
           ) : (
             <div className="flex min-h-0 flex-1 overflow-auto">
               {view === "waves" ? <CanvasWavesView parts={parts} wires={wires} /> : null}
-              {view === "enclosure" ? <EnclosureView circuitJson={viewerCircuitJson} /> : null}
+              {view === "enclosure" ? <EnclosureView /> : null}
               {view === "checks" ? <CanvasChecksView checks={checks} /> : null}
               {view === "bom" ? <CanvasBomView /> : null}
             </div>

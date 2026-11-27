@@ -1,81 +1,12 @@
-import type { AnyCircuitElement } from "circuit-json";
 import { useGT } from "gt-react";
 import { useState } from "react";
 
 import { Button } from "../../ui/button";
-import {
-  buildEnclosure,
-  encodeStl,
-  estimateGrams,
-  type Triangle,
-  type Vec3,
-} from "./enclosureGeometry";
+import { useLiveModel } from "./useLiveModel";
+import type { CadModel } from "@kilby/cad/browser";
 
-interface BoardOutline {
-  readonly width: number;
-  readonly height: number;
-  readonly thickness: number;
-}
-
-const COS_30 = Math.cos(Math.PI / 6);
-const SIN_30 = Math.sin(Math.PI / 6);
-const LIGHT: Vec3 = { x: -0.38, y: -0.52, z: 0.76 };
-const PREVIEW_PADDING = 14;
-
-/** Only an imported or generated PCB carries an outline; the canvas alone has no physical size. */
-function readBoardOutline(circuitJson: readonly AnyCircuitElement[]): BoardOutline | null {
-  for (const element of circuitJson) {
-    if (element.type !== "pcb_board") continue;
-    const width = element.width ?? 0;
-    const height = element.height ?? 0;
-    if (width <= 0 || height <= 0) return null;
-    return { width, height, thickness: element.thickness ?? 1.6 };
-  }
-  return null;
-}
-
-interface Face {
-  readonly points: readonly [Vec3, Vec3, Vec3];
-  readonly kind: "case" | "board";
-  readonly shade: number;
-  readonly depth: number;
-}
-
-function project(point: Vec3): { x: number; y: number } {
-  return { x: (point.x - point.y) * COS_30, y: (point.x + point.y) * SIN_30 - point.z };
-}
-
-function faceNormal(a: Vec3, b: Vec3, c: Vec3): Vec3 {
-  const ux = b.x - a.x;
-  const uy = b.y - a.y;
-  const uz = b.z - a.z;
-  const vx = c.x - a.x;
-  const vy = c.y - a.y;
-  const vz = c.z - a.z;
-  const x = uy * vz - uz * vy;
-  const y = uz * vx - ux * vz;
-  const z = ux * vy - uy * vx;
-  const length = Math.hypot(x, y, z) || 1;
-  return { x: x / length, y: y / length, z: z / length };
-}
-
-function toFaces(triangles: readonly Triangle[], kind: Face["kind"]): Face[] {
-  return triangles.map((triangle) => {
-    const normal = faceNormal(triangle.a, triangle.b, triangle.c);
-    const depth =
-      (triangle.a.x + triangle.b.x + triangle.c.x) / 3 +
-      (triangle.a.y + triangle.b.y + triangle.c.y) / 3 +
-      (triangle.a.z + triangle.b.z + triangle.c.z) / 3;
-    return {
-      points: [triangle.a, triangle.b, triangle.c],
-      kind,
-      shade: Math.max(0, normal.x * LIGHT.x + normal.y * LIGHT.y + normal.z * LIGHT.z),
-      depth,
-    };
-  });
-}
-
-interface CaseSizes {
+// A type alias rather than an interface so it satisfies CadParams' index signature.
+type CaseSizes = {
   readonly boardWidth: number;
   readonly boardHeight: number;
   readonly boardThickness: number;
@@ -83,7 +14,9 @@ interface CaseSizes {
   readonly clearance: number;
   readonly floor: number;
   readonly height: number;
-}
+  readonly fillet: number;
+  readonly portDiameter: number;
+};
 
 const DEFAULTS: CaseSizes = {
   boardWidth: 60,
@@ -93,106 +26,228 @@ const DEFAULTS: CaseSizes = {
   clearance: 1,
   floor: 2,
   height: 14,
+  fillet: 2,
+  portDiameter: 0,
 };
 
-export function EnclosureView({ circuitJson }: { circuitJson: readonly AnyCircuitElement[] }) {
-  const gt = useGT();
-  const outline = readBoardOutline(circuitJson);
-  const [sizes, setSizes] = useState<CaseSizes>(() =>
-    outline
-      ? {
-          ...DEFAULTS,
-          boardWidth: round1(outline.width),
-          boardHeight: round1(outline.height),
-          boardThickness: round1(outline.thickness),
-        }
-      : DEFAULTS,
-  );
+const COS_30 = Math.cos(Math.PI / 6);
+const SIN_30 = Math.sin(Math.PI / 6);
+const LIGHT = { x: -0.38, y: -0.52, z: 0.76 };
+const PREVIEW_PADDING = 14;
 
-  const model = buildEnclosure(sizes);
-  // The board is inside the cavity, so it paints first and the near walls cover its front edge.
-  // Sorting a plate-sized polygon against tall walls by centroid always puts it on the wrong side.
-  const faces = [
-    ...toFaces(boardPlate(sizes), "board"),
-    ...toFaces(model.triangles, "case").sort((left, right) => left.depth - right.depth),
+interface Face {
+  readonly a: { x: number; y: number };
+  readonly b: { x: number; y: number };
+  readonly c: { x: number; y: number };
+  readonly shade: number;
+  readonly depth: number;
+  readonly board: boolean;
+}
+
+function project(x: number, y: number, z: number): { x: number; y: number } {
+  return { x: (x - y) * COS_30, y: (x + y) * SIN_30 - z };
+}
+
+/**
+ * The preview is drawn straight from the solver's triangles, so what a user looks at and what they
+ * export are the same geometry. Painter's order on the centroid is enough for a case: walls never
+ * interpenetrate, and the board plate is drawn first so the near walls cover its edge.
+ */
+function facesOf(model: CadModel, board: { width: number; height: number; z: number }): Face[] {
+  const { positions, indices } = model.mesh;
+  const caseFaces: Face[] = [];
+
+  for (let triangle = 0; triangle < indices.length; triangle += 3) {
+    const a = (indices[triangle] ?? 0) * 3;
+    const b = (indices[triangle + 1] ?? 0) * 3;
+    const c = (indices[triangle + 2] ?? 0) * 3;
+    const ax = positions[a] ?? 0;
+    const ay = positions[a + 1] ?? 0;
+    const az = positions[a + 2] ?? 0;
+    const bx = positions[b] ?? 0;
+    const by = positions[b + 1] ?? 0;
+    const bz = positions[b + 2] ?? 0;
+    const cx = positions[c] ?? 0;
+    const cy = positions[c + 1] ?? 0;
+    const cz = positions[c + 2] ?? 0;
+
+    const ux = bx - ax;
+    const uy = by - ay;
+    const uz = bz - az;
+    const vx = cx - ax;
+    const vy = cy - ay;
+    const vz = cz - az;
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    const length = Math.hypot(nx, ny, nz) || 1;
+
+    caseFaces.push({
+      a: project(ax, ay, az),
+      b: project(bx, by, bz),
+      c: project(cx, cy, cz),
+      shade: Math.max(
+        0,
+        (nx / length) * LIGHT.x + (ny / length) * LIGHT.y + (nz / length) * LIGHT.z,
+      ),
+      depth: (ax + bx + cx + ay + by + cy + az + bz + cz) / 9,
+      board: false,
+    });
+  }
+
+  caseFaces.sort((left, right) => left.depth - right.depth);
+
+  const halfWidth = board.width / 2;
+  const halfHeight = board.height / 2;
+  const corners = [
+    project(-halfWidth, -halfHeight, board.z),
+    project(halfWidth, -halfHeight, board.z),
+    project(halfWidth, halfHeight, board.z),
+    project(-halfWidth, halfHeight, board.z),
+  ] as const;
+
+  return [
+    { a: corners[0], b: corners[1], c: corners[2], shade: 1, depth: 0, board: true },
+    { a: corners[0], b: corners[2], c: corners[3], shade: 1, depth: 0, board: true },
+    ...caseFaces,
   ];
+}
 
-  const projected = faces.map((face) => face.points.map(project));
-  const bounds = projected.reduce(
-    (box, face) => {
-      for (const point of face) {
-        box.minX = Math.min(box.minX, point.x);
-        box.maxX = Math.max(box.maxX, point.x);
-        box.minY = Math.min(box.minY, point.y);
-        box.maxY = Math.max(box.maxY, point.y);
-      }
-      return box;
-    },
+function faceKey(face: Face): string {
+  return `${face.a.x},${face.a.y}:${face.b.x},${face.b.y}:${face.c.x},${face.c.y}`;
+}
+
+function pathFor(face: Face): string {
+  return `M${face.a.x} ${face.a.y}L${face.b.x} ${face.b.y}L${face.c.x} ${face.c.y}Z`;
+}
+
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+function download(bytes: Uint8Array, fileName: string, type: string): void {
+  // Copy into a plain ArrayBuffer: `bytes` may be a view over shared memory, which Blob rejects.
+  const buffer = new Uint8Array(bytes.byteLength);
+  buffer.set(bytes);
+  const url = URL.createObjectURL(new Blob([buffer], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function EnclosureView() {
+  const gt = useGT();
+  const [sizes, setSizes] = useState<CaseSizes>(DEFAULTS);
+  const live = useLiveModel(sizes, true);
+
+  const model = live.model;
+  const faces = model
+    ? facesOf(model, {
+        width: sizes.boardWidth,
+        height: sizes.boardHeight,
+        z: sizes.floor + sizes.boardThickness,
+      })
+    : [];
+  const points = faces.flatMap((face) => [face.a, face.b, face.c]);
+  const bounds = points.reduce(
+    (box, point) => ({
+      minX: Math.min(box.minX, point.x),
+      minY: Math.min(box.minY, point.y),
+      maxX: Math.max(box.maxX, point.x),
+      maxY: Math.max(box.maxY, point.y),
+    }),
     { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity },
   );
-  const viewWidth = Math.max(bounds.maxX - bounds.minX, 1);
-  const viewHeight = Math.max(bounds.maxY - bounds.minY, 1);
-  const viewBox = `${bounds.minX - PREVIEW_PADDING} ${bounds.minY - PREVIEW_PADDING} ${
-    viewWidth + PREVIEW_PADDING * 2
-  } ${viewHeight + PREVIEW_PADDING * 2}`;
-
-  const grams = estimateGrams(model.volumeMm3);
-  const fileName = `kilby-case-${Math.round(model.outer.width)}x${Math.round(
-    model.outer.height,
-  )}.stl`;
-
-  const download = () => {
-    const blob = new Blob([encodeStl(model.triangles, fileName)], { type: "model/stl" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileName;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const viewBox =
+    points.length === 0
+      ? "0 0 1 1"
+      : `${bounds.minX - PREVIEW_PADDING} ${bounds.minY - PREVIEW_PADDING} ${
+          bounds.maxX - bounds.minX + PREVIEW_PADDING * 2
+        } ${bounds.maxY - bounds.minY + PREVIEW_PADDING * 2}`;
 
   const set =
     <Key extends keyof CaseSizes>(key: Key) =>
     (value: number) =>
       setSizes((current) => ({ ...current, [key]: value }));
 
+  const width = model ? round1(model.bounds.max.x - model.bounds.min.x) : 0;
+  const depth = model ? round1(model.bounds.max.z - model.bounds.min.z) : 0;
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-3 pt-2">
         <Chip>
-          {gt("case {width}×{height}×{depth} mm", {
-            width: round1(model.outer.width),
-            height: round1(model.outer.height),
-            depth: round1(model.outer.depth),
-          })}
+          {live.running
+            ? gt("solving…")
+            : model
+              ? gt("{width}×{height}×{depth} mm", {
+                  width: String(width),
+                  height: String(round1(model.bounds.max.y - model.bounds.min.y)),
+                  depth: String(depth),
+                })
+              : gt("waiting")}
         </Chip>
-        <Chip>{gt("{grams} g of PLA", { grams: round1(grams) })}</Chip>
+        {model ? (
+          <Chip>{gt("{volume} cm³", { volume: String(round1(model.volumeMm3 / 1000)) })}</Chip>
+        ) : null}
         <div className="grow" />
-        <Button variant="ghost-muted" size="micro" onClick={download}>
-          {gt("Export STL")}
+        <Button
+          variant="ghost-muted"
+          size="micro"
+          disabled={model === null}
+          onClick={() => {
+            void live.exportFile("stl").then((bytes) => {
+              if (bytes) download(bytes, "kilby-case.stl", "model/stl");
+            });
+          }}
+        >
+          {gt("STL")}
+        </Button>
+        <Button
+          variant="ghost-muted"
+          size="micro"
+          disabled={model === null}
+          onClick={() => {
+            void live.exportFile("step").then((bytes) => {
+              if (bytes) download(bytes, "kilby-case.step", "application/step");
+            });
+          }}
+        >
+          {gt("STEP")}
         </Button>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col @[560px]/canvas:flex-row">
         <div className="flex min-h-48 flex-1 items-center justify-center p-3">
-          <svg
-            viewBox={viewBox}
-            preserveAspectRatio="xMidYMid meet"
-            className="h-full w-full text-foreground"
-            role="img"
-            aria-label={gt("Isometric preview of the case")}
-          >
-            {faces.map((face, index) => (
-              <path
-                key={faceKey(face)}
-                d={pathFor(projected[index] ?? [])}
-                fill="currentColor"
-                fillOpacity={face.kind === "board" ? 0.28 : 0.05 + face.shade * 0.3}
-                stroke="none"
-                className={face.kind === "board" ? "text-info" : undefined}
-              />
-            ))}
-          </svg>
+          {faces.length > 0 ? (
+            <svg
+              viewBox={viewBox}
+              preserveAspectRatio="xMidYMid meet"
+              className="h-full w-full text-foreground"
+              role="img"
+              aria-label={gt("Isometric preview of the case")}
+            >
+              {faces.map((face) => (
+                <path
+                  key={faceKey(face)}
+                  d={pathFor(face)}
+                  fill="currentColor"
+                  fillOpacity={face.board ? 0.26 : 0.05 + face.shade * 0.3}
+                  stroke="none"
+                  className={face.board ? "text-info" : undefined}
+                />
+              ))}
+            </svg>
+          ) : (
+            <p className="max-w-xs text-center text-2xs leading-relaxed text-muted-foreground">
+              {live.error ??
+                (live.ready
+                  ? gt("Building the case…")
+                  : gt("Loading the solid modelling kernel. This happens once per session."))}
+            </p>
+          )}
         </div>
 
         <div className="w-full shrink-0 overflow-auto border-t border-border p-3 @[560px]/canvas:w-60 @[560px]/canvas:border-t-0 @[560px]/canvas:border-l">
@@ -234,63 +289,41 @@ export function EnclosureView({ circuitJson }: { circuitJson: readonly AnyCircui
               label={gt("Inner height")}
               value={sizes.height}
               min={1}
-              step={1}
               onChange={set("height")}
+            />
+            <NumberField
+              label={gt("Corner fillet")}
+              value={sizes.fillet}
+              min={0}
+              step={0.5}
+              onChange={set("fillet")}
+            />
+            <NumberField
+              label={gt("Port Ø")}
+              value={sizes.portDiameter}
+              min={0}
+              onChange={set("portDiameter")}
             />
           </div>
           <p className="mt-3 text-2xs leading-relaxed text-muted-foreground/70">
             {gt(
-              "Open top, printable as-is. The board drops in over a {clearance} mm gap and rests on the floor.",
-              { clearance: round1(sizes.clearance) },
+              "Open top, printable as-is. STEP keeps the exact surfaces; STL is what the slicer wants.",
             )}
           </p>
+          {live.error ? (
+            <p className="mt-2 text-2xs leading-relaxed text-destructive">{live.error}</p>
+          ) : null}
         </div>
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-border px-3 py-1.5 text-2xs text-muted-foreground/70">
-        <span>{gt("volume {volume} cm³", { volume: round1(model.volumeMm3 / 1000) })}</span>
-        <span>
-          {gt("cavity {width}×{height}×{depth} mm", {
-            width: round1(model.cavity.width),
-            height: round1(model.cavity.height),
-            depth: round1(model.cavity.depth),
-          })}
-        </span>
+        <span>{gt("{count} triangles", { count: String(model?.triangleCount ?? 0) })}</span>
         <span className="ml-auto">
-          {gt("{count} triangles", { count: String(model.triangles.length) })}
+          {live.ready ? gt("solid kernel · live") : gt("kernel loading")}
         </span>
       </div>
     </div>
   );
-}
-
-/** The board itself, so the case reads as a case and not a solid block. */
-function boardPlate(sizes: CaseSizes): Triangle[] {
-  const z = sizes.floor + sizes.boardThickness;
-  const halfWidth = sizes.boardWidth / 2;
-  const halfHeight = sizes.boardHeight / 2;
-  const a: Vec3 = { x: -halfWidth, y: -halfHeight, z };
-  const b: Vec3 = { x: halfWidth, y: -halfHeight, z };
-  const c: Vec3 = { x: halfWidth, y: halfHeight, z };
-  const d: Vec3 = { x: -halfWidth, y: halfHeight, z };
-  return [
-    { a, b, c },
-    { a: a, b: c, c: d },
-  ];
-}
-
-function faceKey(face: Face): string {
-  return `${face.kind}:${face.points.map((point) => `${point.x},${point.y},${point.z}`).join("|")}`;
-}
-
-function pathFor(points: ReadonlyArray<{ x: number; y: number }>): string {
-  return (
-    points.map((point, index) => `${index === 0 ? "M" : "L"}${point.x} ${point.y}`).join(" ") + "Z"
-  );
-}
-
-function round1(value: number): number {
-  return Math.round(value * 10) / 10;
 }
 
 function NumberField(props: {

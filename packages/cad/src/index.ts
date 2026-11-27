@@ -9,6 +9,8 @@ export {
 export type { CadModelContext, CadModelModule, CadModelPhase } from "./model.ts";
 
 export { prepareCad } from "./occt.ts";
+export { createCad } from "./runtime.ts";
+export type { CadRuntime } from "./runtime.ts";
 export { createCadRunner } from "./runner.ts";
 export { encodeStl } from "./stl.ts";
 
