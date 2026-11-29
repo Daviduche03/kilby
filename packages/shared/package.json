@@ -686,6 +686,10 @@
     "./circuitCatalog": {
       "types": "./src/circuitCatalog.ts",
       "import": "./src/circuitCatalog.ts"
+    },
+    "./cadGuide": {
+      "types": "./src/cadGuide.ts",
+      "import": "./src/cadGuide.ts"
     }
   },
   "scripts": {

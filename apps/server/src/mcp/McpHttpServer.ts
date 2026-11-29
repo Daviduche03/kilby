@@ -61,6 +61,9 @@ import * as EnvironmentHandlers from "./toolkits/environment/handlers.ts";
 import { ThemeToolkit } from "./toolkits/theme/tools.ts";
 import * as ThemeHandlers from "./toolkits/theme/handlers.ts";
 import { CircuitToolkit } from "./toolkits/circuit/tools.ts";
+import { CadToolkit } from "./toolkits/cad/tools.ts";
+import * as CadHandlers from "./toolkits/cad/handlers.ts";
+import * as CadService from "../cad/CadService.ts";
 import * as CircuitHandlers from "./toolkits/circuit/handlers.ts";
 import { ProjectToolkit } from "./toolkits/project/tools.ts";
 import * as ProjectHandlers from "./toolkits/project/handlers.ts";
@@ -1357,6 +1360,10 @@ const layerThemeToolkit = toolkitRegistration(ThemeToolkit, ThemeHandlers.layer)
 
 const layerCircuitToolkit = toolkitRegistration(CircuitToolkit, CircuitHandlers.layer);
 
+const layerCadToolkit = toolkitRegistration(CadToolkit, CadHandlers.layer).pipe(
+  Layer.provide(CadService.layer),
+);
+
 export const layerProjectRegistration = toolkitRegistration(ProjectToolkit, ProjectHandlers.layer);
 
 export const layerAttachmentToolkit = toolkitRegistration(
@@ -1425,6 +1432,7 @@ export const layerTools = Layer.mergeAll(
   layerEnvironmentToolkit,
   layerThemeToolkit,
   layerCircuitToolkit,
+  layerCadToolkit,
   layerPreviewControlsRegistration,
   layerWorktreeToolkitRegistration,
   layerPullRequestsToolkit,

@@ -871,6 +871,9 @@ importers:
       '@ff-labs/fff-node':
         specifier: 0.11.0
         version: 0.11.0(patch_hash=93f62a76399b435a76588b2bef237db0a1e85880c1ac0d0759c416e9cc579252)
+      '@kilby/cad':
+        specifier: workspace:*
+        version: link:../../packages/cad
       '@kilby/circuit-eval':
         specifier: workspace:*
         version: link:../../packages/circuit-eval
