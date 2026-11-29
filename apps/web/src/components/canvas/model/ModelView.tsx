@@ -161,7 +161,10 @@ function readBoardOutline(circuitJson: readonly AnyCircuitElement[]): Partial<Ca
   return {};
 }
 
-const CAD_DIR = ".kilby/cad";
+// A visible root folder, like the `.kilby` sheets themselves: dot-directories are easy for a
+// listing to skip, and a model the user cannot find in their own tree is a model they cannot fix.
+const MODEL_DIRS = ["cad", ".kilby/cad"] as const;
+const SAMPLE_ID = "__sample__";
 const REFRESH_MS = 3_000;
 
 export function ModelView({
@@ -183,16 +186,21 @@ export function ModelView({
   const listing = useDirectoryEntries(environmentId, workspaceRoot);
   const models = listing.entries.filter(
     (entry) =>
-      entry.kind === "file" && entry.path.startsWith(`${CAD_DIR}/`) && entry.path.endsWith(".ts"),
+      entry.kind === "file" &&
+      entry.path.endsWith(".ts") &&
+      MODEL_DIRS.some((dir) => entry.path.startsWith(`${dir}/`)),
   );
-  const active = selectedPath ?? models[0]?.path ?? null;
+  // The built-in case is a deliberate choice, never the silent default: a sample shown while the
+  // agent's part already exists is how a finished model looks broken.
+  const active = selectedPath === SAMPLE_ID ? null : (selectedPath ?? models[0]?.path ?? SAMPLE_ID);
+  const showSample = active === null;
   const file = useProjectFileQuery(environmentId, workspaceRoot, active, active !== null);
-  const source = active === null ? null : (file.data?.contents ?? null);
+  const source = showSample ? null : (file.data?.contents ?? null);
 
   // The agent writes these files outside this panel, so the view follows the workspace instead of
   // waiting for a manual reload. Same three-second cadence the circuit sheet uses.
   const pollFiles = useEffectEvent(() => {
-    void listing.load(CAD_DIR);
+    for (const dir of MODEL_DIRS) void listing.load(dir);
     listing.refresh();
     file.refresh();
   });
@@ -205,12 +213,12 @@ export function ModelView({
   }, []);
 
   // A model file carries its own defaults; the case form only drives the built-in enclosure.
-  const live = useLiveModel(source, source === null ? sizes : {}, true);
+  const live = useLiveModel(source, showSample ? sizes : {}, true);
   const model = live.model;
   const faces = model
     ? facesOf(
         model,
-        source === null
+        showSample
           ? {
               width: sizes.boardWidth,
               height: sizes.boardHeight,
@@ -253,22 +261,19 @@ export function ModelView({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-3 pt-2">
-        {models.length > 0 ? (
-          <select
-            value={active ?? ""}
-            onChange={(event) => setSelectedPath(event.currentTarget.value)}
-            aria-label={gt("Model file")}
-            className="h-6 max-w-48 rounded border border-border bg-background px-1 font-mono text-2xs text-foreground outline-none"
-          >
-            {models.map((entry) => (
-              <option key={entry.path} value={entry.path}>
-                {entry.path.slice(CAD_DIR.length + 1)}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <Chip>{gt("built-in case")}</Chip>
-        )}
+        <select
+          value={active ?? SAMPLE_ID}
+          onChange={(event) => setSelectedPath(event.currentTarget.value)}
+          aria-label={gt("Model file")}
+          className="h-6 max-w-48 rounded border border-border bg-background px-1 font-mono text-2xs text-foreground outline-none"
+        >
+          {models.map((entry) => (
+            <option key={entry.path} value={entry.path}>
+              {entry.path}
+            </option>
+          ))}
+          <option value={SAMPLE_ID}>{gt("built-in case")}</option>
+        </select>
         <Chip>
           {live.running
             ? gt("solving…")
@@ -326,8 +331,8 @@ export function ModelView({
           ) : (
             <p className="max-w-xs text-center text-2xs leading-relaxed text-muted-foreground">
               {live.error ??
-                (active !== null
-                  ? gt("Waiting for {path}…", { path: active })
+                (!showSample
+                  ? gt("Waiting for {path}…", { path: active ?? "" })
                   : live.ready
                     ? gt("Building the case…")
                     : gt("Loading the solid modelling kernel. This happens once per session."))}
@@ -336,7 +341,7 @@ export function ModelView({
         </div>
 
         <div className="w-full shrink-0 overflow-auto border-t border-border p-3 @[560px]/canvas:w-60 @[560px]/canvas:border-t-0 @[560px]/canvas:border-l">
-          {source === null ? (
+          {showSample ? (
             <>
               <div className="grid grid-cols-2 gap-2">
                 <NumberField
@@ -415,11 +420,9 @@ export function ModelView({
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-border px-3 py-1.5 text-2xs text-muted-foreground/70">
         <span>{gt("{count} triangles", { count: String(model?.triangleCount ?? 0) })}</span>
         <span className="ml-auto">
-          {active === null
-            ? live.ready
-              ? gt("solid kernel · live")
-              : gt("kernel loading")
-            : gt("from {name}", { name: active.slice(CAD_DIR.length + 1) })}
+          {showSample
+            ? gt("built-in case · no models in cad/")
+            : gt("from {name}", { name: active ?? "" })}
         </span>
       </div>
     </div>

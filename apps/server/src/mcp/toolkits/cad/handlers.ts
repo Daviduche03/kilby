@@ -37,7 +37,7 @@ const resolveModelPath = Effect.fn("mcp.cad.resolvePath")(function* (rawPath: st
     ? path.normalize(rawPath)
     : path.resolve(workspaceRoot, rawPath);
   if (!resolved.endsWith(".ts") && !resolved.endsWith(".tsx")) {
-    return yield* invalid("Pass a TypeScript model file, e.g. `.kilby/cad/board-case.ts`.");
+    return yield* invalid("Pass a TypeScript model file, e.g. `cad/board-case.ts`.");
   }
   return resolved;
 });

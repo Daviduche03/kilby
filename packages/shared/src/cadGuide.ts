@@ -10,8 +10,8 @@ self-contained: **no imports at all**. It receives the geometry kernel as an arg
 
 ## Where models live
 
-Put models in \`.kilby/cad/\` at the workspace root, one file per part, named for the part:
-\`.kilby/cad/board-case.ts\`, \`.kilby/cad/bracket.ts\`. Never create a package.json, tsconfig, or
+Put models in \`cad/\` at the workspace root, one file per part, named for the part:
+\`cad/board-case.ts\`, \`cad/bracket.ts\`. Never create a package.json, tsconfig, or
 lockfile, and never install a CAD library; Kilby already has the kernel.
 
 ## The contract
