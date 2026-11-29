@@ -29,6 +29,25 @@ describe("resolveParams", () => {
 });
 
 describe("loadModel", () => {
+  it("accepts a function declaration for main", async () => {
+    const model = await runModel(
+      [
+        "export const defaults = { size: 10 };",
+        "export function main({ replicad, params }) {",
+        "  return replicad.makeBaseBox(params.size, 5, 5);",
+        "}",
+      ].join("\n"),
+      { size: 30 },
+    );
+    expect(model.bounds.max.x).toBeCloseTo(15, 6);
+  });
+
+  it("reports a syntax error as a load failure", async () => {
+    const error = await runModel("export const main = ({;", {}).catch((thrown: unknown) => thrown);
+    expect(error).toBeInstanceOf(CadModelError);
+    expect((error as CadModelError).phase).toBe("load");
+  });
+
   it("evaluates a module and refuses one without main", async () => {
     await expect(loadModel("export const other = 1;")).rejects.toThrowError(/export a `main`/);
     const model = await loadModel(SOURCE);

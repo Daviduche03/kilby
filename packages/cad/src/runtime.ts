@@ -30,30 +30,42 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** `export const x` / `export function f` become plain declarations. */
+const EXPORT_DECLARATION =
+  /^[ \t]*export[ \t]+(?=(?:const|let|var|function|class|async[ \t]+function)\b)/gm;
+/** `export { a, b };` has nothing to re-export, so it is dropped. */
+const EXPORT_LIST = /^[ \t]*export[ \t]*\{[^}]*\}[ \t]*;?[ \t]*$/gm;
+
 /**
- * Models are source text, not files: the agent writes a module, this evaluates it. A `data:` URL
- * keeps the source out of the module graph and out of the filesystem, and importing replicad as a
- * parameter rather than a bare specifier is what makes that possible.
+ * Evaluated as a function body, not a module: the desktop CSP has no `data:` in `script-src`, so a
+ * `data:` URL import fails before the model runs. Only `defaults` and `main` are read back.
  */
 export async function loadModel(source: string): Promise<CadModelModule> {
-  // `encodeURIComponent` rather than base64 so this loader runs unchanged in Node and in a browser.
-  const url = `data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`;
-  let loaded: unknown;
+  const body = source.replace(EXPORT_LIST, "").replace(EXPORT_DECLARATION, "");
+  const tail =
+    ';return { defaults: typeof defaults === "undefined" ? undefined : defaults,' +
+    ' main: typeof main === "undefined" ? undefined : main };';
+
+  let loaded: { readonly defaults?: unknown; readonly main?: unknown };
   try {
-    loaded = await import(/* @vite-ignore */ url);
+    const factory = new Function(`${body}\n${tail}`) as () => {
+      readonly defaults?: unknown;
+      readonly main?: unknown;
+    };
+    loaded = factory();
   } catch (error) {
     throw new CadModelError({
       phase: "load",
       message: `Model failed to load: ${describe(error)}`,
     });
   }
-  const candidate = loaded as { main?: unknown; defaults?: unknown };
-  if (typeof candidate.main !== "function") {
+
+  if (typeof loaded.main !== "function") {
     throw new CadModelError({ phase: "load", message: "Model must export a `main` function." });
   }
   if (
-    candidate.defaults !== undefined &&
-    (candidate.defaults === null || typeof candidate.defaults !== "object")
+    loaded.defaults !== undefined &&
+    (loaded.defaults === null || typeof loaded.defaults !== "object")
   ) {
     throw new CadModelError({
       phase: "load",
