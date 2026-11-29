@@ -1,7 +1,10 @@
 import type { AnyCircuitElement } from "circuit-json";
+import type { EnvironmentId } from "@kilby/contracts";
 import { useGT } from "gt-react";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
+import { useDirectoryEntries } from "../../files/useDirectoryEntries";
+import { useProjectFileQuery } from "../../files/projectFilesQueryState";
 import { Button } from "../../ui/button";
 import { useLiveModel } from "./useLiveModel";
 import type { CadModel } from "@kilby/cad/browser";
@@ -54,7 +57,10 @@ function project(x: number, y: number, z: number): { x: number; y: number } {
  * export are the same geometry. Painter's order on the centroid is enough for a case: walls never
  * interpenetrate, and the board plate is drawn first so the near walls cover its edge.
  */
-function facesOf(model: CadModel, board: { width: number; height: number; z: number }): Face[] {
+function facesOf(
+  model: CadModel,
+  board: { width: number; height: number; z: number } | null,
+): Face[] {
   const { positions, indices } = model.mesh;
   const caseFaces: Face[] = [];
 
@@ -97,6 +103,7 @@ function facesOf(model: CadModel, board: { width: number; height: number; z: num
   }
 
   caseFaces.sort((left, right) => left.depth - right.depth);
+  if (board === null) return caseFaces;
 
   const halfWidth = board.width / 2;
   const halfHeight = board.height / 2;
@@ -154,21 +161,63 @@ function readBoardOutline(circuitJson: readonly AnyCircuitElement[]): Partial<Ca
   return {};
 }
 
-export function EnclosureView({ circuitJson }: { circuitJson: readonly AnyCircuitElement[] }) {
+const CAD_DIR = ".kilby/cad";
+const REFRESH_MS = 3_000;
+
+export function ModelView({
+  circuitJson,
+  environmentId,
+  workspaceRoot,
+}: {
+  circuitJson: readonly AnyCircuitElement[];
+  environmentId: EnvironmentId;
+  workspaceRoot: string;
+}) {
   const gt = useGT();
   const [sizes, setSizes] = useState<CaseSizes>(() => ({
     ...DEFAULTS,
     ...readBoardOutline(circuitJson),
   }));
-  const live = useLiveModel(sizes, true);
+  const [selectedPath, setSelectedPath] = useState<string | null>(null);
 
+  const listing = useDirectoryEntries(environmentId, workspaceRoot);
+  const models = listing.entries.filter(
+    (entry) =>
+      entry.kind === "file" && entry.path.startsWith(`${CAD_DIR}/`) && entry.path.endsWith(".ts"),
+  );
+  const active = selectedPath ?? models[0]?.path ?? null;
+  const file = useProjectFileQuery(environmentId, workspaceRoot, active, active !== null);
+  const source = active === null ? null : (file.data?.contents ?? null);
+
+  // The agent writes these files outside this panel, so the view follows the workspace instead of
+  // waiting for a manual reload. Same three-second cadence the circuit sheet uses.
+  const pollFiles = useEffectEvent(() => {
+    void listing.load(CAD_DIR);
+    listing.refresh();
+    file.refresh();
+  });
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- follows agent-written model files while the tab is open
+  useEffect(() => {
+    pollFiles();
+    const timer = window.setInterval(() => pollFiles(), REFRESH_MS);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // A model file carries its own defaults; the case form only drives the built-in enclosure.
+  const live = useLiveModel(source, source === null ? sizes : {}, true);
   const model = live.model;
   const faces = model
-    ? facesOf(model, {
-        width: sizes.boardWidth,
-        height: sizes.boardHeight,
-        z: sizes.floor + sizes.boardThickness,
-      })
+    ? facesOf(
+        model,
+        source === null
+          ? {
+              width: sizes.boardWidth,
+              height: sizes.boardHeight,
+              z: sizes.floor + sizes.boardThickness,
+            }
+          : null,
+      )
     : [];
   const points = faces.flatMap((face) => [face.a, face.b, face.c]);
   const bounds = points.reduce(
@@ -192,20 +241,42 @@ export function EnclosureView({ circuitJson }: { circuitJson: readonly AnyCircui
     (value: number) =>
       setSizes((current) => ({ ...current, [key]: value }));
 
-  const width = model ? round1(model.bounds.max.x - model.bounds.min.x) : 0;
-  const depth = model ? round1(model.bounds.max.z - model.bounds.min.z) : 0;
+  const exportAs = (format: "stl" | "step") => {
+    void live.exportFile(format).then((bytes) => {
+      if (bytes === null) return;
+      const name =
+        active === null ? "kilby-case" : (active.split("/").at(-1) ?? "model").replace(/\.ts$/, "");
+      download(bytes, `${name}.${format}`, format === "stl" ? "model/stl" : "application/step");
+    });
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-3 pt-2">
+        {models.length > 0 ? (
+          <select
+            value={active ?? ""}
+            onChange={(event) => setSelectedPath(event.currentTarget.value)}
+            aria-label={gt("Model file")}
+            className="h-6 max-w-48 rounded border border-border bg-background px-1 font-mono text-2xs text-foreground outline-none"
+          >
+            {models.map((entry) => (
+              <option key={entry.path} value={entry.path}>
+                {entry.path.slice(CAD_DIR.length + 1)}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <Chip>{gt("built-in case")}</Chip>
+        )}
         <Chip>
           {live.running
             ? gt("solving…")
             : model
               ? gt("{width}×{height}×{depth} mm", {
-                  width: String(width),
+                  width: String(round1(model.bounds.max.x - model.bounds.min.x)),
                   height: String(round1(model.bounds.max.y - model.bounds.min.y)),
-                  depth: String(depth),
+                  depth: String(round1(model.bounds.max.z - model.bounds.min.z)),
                 })
               : gt("waiting")}
         </Chip>
@@ -217,11 +288,7 @@ export function EnclosureView({ circuitJson }: { circuitJson: readonly AnyCircui
           variant="ghost-muted"
           size="micro"
           disabled={model === null}
-          onClick={() => {
-            void live.exportFile("stl").then((bytes) => {
-              if (bytes) download(bytes, "kilby-case.stl", "model/stl");
-            });
-          }}
+          onClick={() => exportAs("stl")}
         >
           {gt("STL")}
         </Button>
@@ -229,11 +296,7 @@ export function EnclosureView({ circuitJson }: { circuitJson: readonly AnyCircui
           variant="ghost-muted"
           size="micro"
           disabled={model === null}
-          onClick={() => {
-            void live.exportFile("step").then((bytes) => {
-              if (bytes) download(bytes, "kilby-case.step", "application/step");
-            });
-          }}
+          onClick={() => exportAs("step")}
         >
           {gt("STEP")}
         </Button>
@@ -247,7 +310,7 @@ export function EnclosureView({ circuitJson }: { circuitJson: readonly AnyCircui
               preserveAspectRatio="xMidYMid meet"
               className="h-full w-full text-foreground"
               role="img"
-              aria-label={gt("Isometric preview of the case")}
+              aria-label={gt("Isometric preview of the part")}
             >
               {faces.map((face) => (
                 <path
@@ -263,73 +326,86 @@ export function EnclosureView({ circuitJson }: { circuitJson: readonly AnyCircui
           ) : (
             <p className="max-w-xs text-center text-2xs leading-relaxed text-muted-foreground">
               {live.error ??
-                (live.ready
-                  ? gt("Building the case…")
-                  : gt("Loading the solid modelling kernel. This happens once per session."))}
+                (active !== null
+                  ? gt("Waiting for {path}…", { path: active })
+                  : live.ready
+                    ? gt("Building the case…")
+                    : gt("Loading the solid modelling kernel. This happens once per session."))}
             </p>
           )}
         </div>
 
         <div className="w-full shrink-0 overflow-auto border-t border-border p-3 @[560px]/canvas:w-60 @[560px]/canvas:border-t-0 @[560px]/canvas:border-l">
-          <div className="grid grid-cols-2 gap-2">
-            <NumberField
-              label={gt("Board width")}
-              value={sizes.boardWidth}
-              min={5}
-              onChange={set("boardWidth")}
-            />
-            <NumberField
-              label={gt("Board height")}
-              value={sizes.boardHeight}
-              min={5}
-              onChange={set("boardHeight")}
-            />
-            <NumberField
-              label={gt("Wall")}
-              value={sizes.wall}
-              min={0.6}
-              step={0.2}
-              onChange={set("wall")}
-            />
-            <NumberField
-              label={gt("Clearance")}
-              value={sizes.clearance}
-              min={0}
-              step={0.2}
-              onChange={set("clearance")}
-            />
-            <NumberField
-              label={gt("Floor")}
-              value={sizes.floor}
-              min={0.6}
-              step={0.2}
-              onChange={set("floor")}
-            />
-            <NumberField
-              label={gt("Inner height")}
-              value={sizes.height}
-              min={1}
-              onChange={set("height")}
-            />
-            <NumberField
-              label={gt("Corner fillet")}
-              value={sizes.fillet}
-              min={0}
-              step={0.5}
-              onChange={set("fillet")}
-            />
-            <NumberField
-              label={gt("Port Ø")}
-              value={sizes.portDiameter}
-              min={0}
-              onChange={set("portDiameter")}
-            />
-          </div>
-          <p className="mt-3 text-2xs leading-relaxed text-muted-foreground/70">
-            {gt(
-              "Open top, printable as-is. STEP keeps the exact surfaces; STL is what the slicer wants.",
-            )}
-          </p>
+          {source === null ? (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <NumberField
+                  label={gt("Board width")}
+                  value={sizes.boardWidth}
+                  min={5}
+                  onChange={set("boardWidth")}
+                />
+                <NumberField
+                  label={gt("Board height")}
+                  value={sizes.boardHeight}
+                  min={5}
+                  onChange={set("boardHeight")}
+                />
+                <NumberField
+                  label={gt("Wall")}
+                  value={sizes.wall}
+                  min={0.6}
+                  step={0.2}
+                  onChange={set("wall")}
+                />
+                <NumberField
+                  label={gt("Clearance")}
+                  value={sizes.clearance}
+                  min={0}
+                  step={0.2}
+                  onChange={set("clearance")}
+                />
+                <NumberField
+                  label={gt("Floor")}
+                  value={sizes.floor}
+                  min={0.6}
+                  step={0.2}
+                  onChange={set("floor")}
+                />
+                <NumberField
+                  label={gt("Inner height")}
+                  value={sizes.height}
+                  min={1}
+                  onChange={set("height")}
+                />
+                <NumberField
+                  label={gt("Corner fillet")}
+                  value={sizes.fillet}
+                  min={0}
+                  step={0.5}
+                  onChange={set("fillet")}
+                />
+                <NumberField
+                  label={gt("Port Ø")}
+                  value={sizes.portDiameter}
+                  min={0}
+                  onChange={set("portDiameter")}
+                />
+              </div>
+              <p className="mt-3 text-2xs leading-relaxed text-muted-foreground/70">
+                {gt(
+                  "Open top, printable as-is. STEP keeps the exact surfaces; STL is what the slicer wants.",
+                )}
+              </p>
+            </>
+          ) : (
+            <p className="text-2xs leading-relaxed text-muted-foreground/70">
+              {gt(
+                "Drawing {path}. Its parameters come from the model's own defaults, so the agent owns the numbers and this panel just shows the result.",
+                { path: active ?? "" },
+              )}
+            </p>
+          )}
           {live.error ? (
             <p className="mt-2 text-2xs leading-relaxed text-destructive">{live.error}</p>
           ) : null}
@@ -339,7 +415,11 @@ export function EnclosureView({ circuitJson }: { circuitJson: readonly AnyCircui
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-border px-3 py-1.5 text-2xs text-muted-foreground/70">
         <span>{gt("{count} triangles", { count: String(model?.triangleCount ?? 0) })}</span>
         <span className="ml-auto">
-          {live.ready ? gt("solid kernel · live") : gt("kernel loading")}
+          {active === null
+            ? live.ready
+              ? gt("solid kernel · live")
+              : gt("kernel loading")
+            : gt("from {name}", { name: active.slice(CAD_DIR.length + 1) })}
         </span>
       </div>
     </div>

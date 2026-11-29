@@ -12,7 +12,7 @@ export interface LiveModel {
 
 interface CadBundle {
   readonly cad: CadRuntime;
-  readonly model: Parameters<CadRuntime["render"]>[0];
+  readonly builtIn: Parameters<CadRuntime["render"]>[0];
   readonly encodeStl: (mesh: CadModel["mesh"], name?: string) => ArrayBuffer;
 }
 
@@ -32,7 +32,7 @@ function loadBundle(): Promise<CadBundle> {
     ]);
     return {
       cad: cadModule.createBrowserCad(wasm.default),
-      model: cadModule.enclosureModel,
+      builtIn: cadModule.enclosureModel,
       encodeStl: cadModule.encodeStl,
     };
   })().catch((error: unknown) => {
@@ -47,11 +47,15 @@ function errorText(error: unknown): string {
 }
 
 /**
- * Re-renders the model after edits settle. A build is synchronous inside the kernel, so this is
- * debounced rather than run per keystroke, and a failed build keeps the last good model so the
- * parameters that broke it stay visible.
+ * Re-renders after edits settle: debounced because a build is synchronous inside the kernel, and a
+ * failed build keeps the last good model so the broken parameters stay visible. A null `source`
+ * means the built-in enclosure.
  */
-export function useLiveModel(params: CadParams, enabled: boolean): LiveModel {
+export function useLiveModel(
+  source: string | null,
+  params: CadParams,
+  enabled: boolean,
+): LiveModel {
   const [state, setState] = useState<{
     model: CadModel | null;
     running: boolean;
@@ -61,7 +65,8 @@ export function useLiveModel(params: CadParams, enabled: boolean): LiveModel {
   const bundleRef = useRef<CadBundle | null>(null);
   const requestRef = useRef(0);
 
-  const run = useEffectEvent(async (next: CadParams) => {
+  const run = useEffectEvent(async (request: { source: string | null; params: CadParams }) => {
+    const { source: nextSource, params: next } = request;
     const id = requestRef.current + 1;
     requestRef.current = id;
     setState((current) => ({ ...current, running: true, error: null }));
@@ -69,7 +74,7 @@ export function useLiveModel(params: CadParams, enabled: boolean): LiveModel {
       const bundle = bundleRef.current ?? (await loadBundle());
       bundleRef.current = bundle;
       setReady(true);
-      const model = await bundle.cad.render(bundle.model, next);
+      const model = await bundle.cad.render(nextSource ?? bundle.builtIn, next);
       if (id !== requestRef.current) return;
       setState({ model, running: false, error: null });
     } catch (error) {
@@ -78,12 +83,12 @@ export function useLiveModel(params: CadParams, enabled: boolean): LiveModel {
     }
   });
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- debounces parameter edits into the kernel and drops stale work when the view closes
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- debounces edits into the kernel and rebuilds when the file changes
   useEffect(() => {
     if (!enabled) return;
-    const timer = window.setTimeout(() => void run(params), DEBOUNCE_MS);
+    const timer = window.setTimeout(() => void run({ source, params }), DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [params, enabled]);
+  }, [source, params, enabled]);
 
   return {
     model: state.model,
@@ -95,10 +100,10 @@ export function useLiveModel(params: CadParams, enabled: boolean): LiveModel {
       bundleRef.current = bundle;
       try {
         if (format === "stl") {
-          const model = state.model ?? (await bundle.cad.render(bundle.model, params));
+          const model = state.model ?? (await bundle.cad.render(source ?? bundle.builtIn, params));
           return new Uint8Array(bundle.encodeStl(model.mesh, "kilby-case"));
         }
-        return new Uint8Array(await bundle.cad.exportStep(bundle.model, params));
+        return new Uint8Array(await bundle.cad.exportStep(source ?? bundle.builtIn, params));
       } catch (error) {
         setState((current) => ({ ...current, error: errorText(error) }));
         return null;

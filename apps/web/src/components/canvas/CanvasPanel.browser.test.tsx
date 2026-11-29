@@ -35,6 +35,7 @@ const panelElement = (
   >
     <CanvasPanel
       visible
+      workspaceRoot=""
       threadRef={threadRef}
       {...(codeSource === undefined ? {} : { codeSource })}
       {...(circuitJson === undefined ? {} : { circuitJson })}

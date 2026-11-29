@@ -3,6 +3,7 @@ import * as NodeCrypto from "node:crypto";
 import * as NodeWorkerThreads from "node:worker_threads";
 
 import { CadModelError } from "./model.ts";
+import { runJob } from "./worker.ts";
 import type { CadExportFile, CadModel, CadRunner, CadRunnerOptions } from "./types.ts";
 import type { CadJob, CadOutcome } from "./worker.ts";
 
@@ -91,7 +92,7 @@ function outcomeBytes(outcome: CadOutcome): number {
 export function createCadRunner(options: CadRunnerOptions = {}): CadRunner {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const cacheBudget = options.cacheBytes ?? DEFAULT_CACHE_BYTES;
-  const entry = new URL("./worker.ts", import.meta.url).href;
+  const entry = options.workerEntry ?? new URL("./worker.ts", import.meta.url).href;
 
   const cache = new Map<string, CacheEntry>();
   let cacheBytes = 0;
@@ -105,6 +106,23 @@ export function createCadRunner(options: CadRunnerOptions = {}): CadRunner {
   // A worker we ended ourselves must not report its exit as a failed job: the replacement is
   // already serving the next one.
   const terminated = new WeakSet<NodeWorkerThreads.Worker>();
+  // Set when the host could not start the thread at all, which is a packaging problem rather than
+  // a model problem. The job still runs, on this thread, without a timeout.
+  let workerUnavailable = false;
+
+  // A tagged object rather than an Error subclass: Effect's lint forbids extending native errors,
+  // and this one never leaves the runner.
+  const workerUnavailableError = (cause: unknown) => ({
+    _tag: "CadWorkerUnavailable" as const,
+    message: cause instanceof Error ? cause.message : String(cause),
+  });
+  type WorkerUnavailable = ReturnType<typeof workerUnavailableError>;
+
+  const isWorkerUnavailable = (value: unknown): value is WorkerUnavailable =>
+    typeof value === "object" &&
+    value !== null &&
+    "_tag" in value &&
+    value._tag === "CadWorkerUnavailable";
 
   let pending: {
     readonly id: number;
@@ -135,9 +153,15 @@ export function createCadRunner(options: CadRunnerOptions = {}): CadRunner {
       workerData: { entry },
     });
     started.on("message", (reply: Reply) => {
+      // A reply without an id never reached a job: the worker failed to import its entry.
+      if (reply.id === undefined) {
+        workerUnavailable = true;
+        failPending(workerUnavailableError(reply.message ?? "The CAD worker could not start."));
+        return;
+      }
       const current = pending;
       if (current === null) return;
-      if (reply.id !== undefined && reply.id !== current.id) return;
+      if (reply.id !== current.id) return;
       pending = null;
       clearTimeout(current.timer);
       if (reply.ok === true && reply.outcome !== undefined) {
@@ -153,16 +177,33 @@ export function createCadRunner(options: CadRunnerOptions = {}): CadRunner {
     });
     started.on("error", (error) => {
       if (worker === started) worker = null;
-      if (!terminated.has(started)) failPending(error);
+      if (terminated.has(started)) return;
+      workerUnavailable = true;
+      failPending(workerUnavailableError(error));
     });
     started.on("exit", () => {
       if (worker === started) worker = null;
-      if (!terminated.has(started)) failPending(new Error("The CAD worker exited mid-job."));
+      if (terminated.has(started)) return;
+      failPending(workerUnavailableError(new Error("The CAD worker exited before answering.")));
     });
     return started;
   }
 
   function dispatch(job: CadJob): Promise<CadOutcome> {
+    if (workerUnavailable) return runJob(job);
+    return dispatchToWorker(job).catch((error: unknown) => {
+      if (!isWorkerUnavailable(error)) throw error;
+      const dying = worker;
+      worker = null;
+      if (dying !== null) {
+        terminated.add(dying);
+        void dying.terminate();
+      }
+      return runJob(job);
+    });
+  }
+
+  function dispatchToWorker(job: CadJob): Promise<CadOutcome> {
     worker ??= startWorker();
     const thread = worker;
     const id = nextId;

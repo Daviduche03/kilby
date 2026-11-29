@@ -50,6 +50,11 @@ export interface CadRunner {
 }
 
 export interface CadRunnerOptions {
+  /**
+   * URL of the module the worker imports. The host supplies this because only it knows how its
+   * build resolved the module: a bundled server points at an emitted sibling, source points at TS.
+   */
+  readonly workerEntry?: string;
   /** A model that runs longer than this is killed rather than allowed to hold the thread. */
   readonly timeoutMs?: number;
   /** Meshes and exported files are held here until it fills; then the oldest go first. */

@@ -30,6 +30,7 @@ export function CanvasSurface(props: CanvasSurfaceProps) {
         key={`${props.threadRef.environmentId}:${props.threadRef.threadId}`}
         visible={props.visible}
         threadRef={props.threadRef}
+        workspaceRoot=""
         codeSource={null}
         circuitFiles={[]}
         activeCircuitPath={null}
@@ -105,6 +106,7 @@ function CanvasSurfaceWithRoot(props: CanvasSurfaceProps & { workspaceRoot: stri
       key={`${props.threadRef.environmentId}:${props.threadRef.threadId}`}
       visible={props.visible}
       threadRef={props.threadRef}
+      workspaceRoot={props.workspaceRoot}
       codeSource={active !== null && source !== null ? { path: active.path, source } : null}
       circuitJson={evaluation.circuitJson}
       circuitError={evaluation.error}

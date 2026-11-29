@@ -10,6 +10,10 @@
     "./browser": {
       "types": "./src/browser.ts",
       "import": "./src/browser.ts"
+    },
+    "./worker": {
+      "types": "./src/worker.ts",
+      "import": "./src/worker.ts"
     }
   },
   "scripts": {

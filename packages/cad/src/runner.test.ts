@@ -82,6 +82,14 @@ describe("createCadRunner", () => {
     expect(recovered.triangleCount).toBeGreaterThan(0);
   });
 
+  it("still solves when the host points the worker at a path that does not exist", async () => {
+    // The packaged server resolves a sibling chunk; when that guess is wrong the tool must not die.
+    const cad = runner({ workerEntry: "file:///nonexistent/cad-worker.mjs" });
+    const model = await cad.render(CUBE, { size: 12 });
+    expect(model.triangleCount).toBeGreaterThan(0);
+    expect(model.bounds.max.z).toBeCloseTo(12, 6);
+  });
+
   it("exports STL and STEP from the same source", async () => {
     const cad = runner();
     const stl = await cad.exportFile(CUBE, { size: 10 }, "stl", "cube");

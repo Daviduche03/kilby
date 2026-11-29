@@ -74,11 +74,11 @@ import { TscircuitSchematicView } from "./TscircuitSchematicView";
 import { TscircuitPcbView } from "./TscircuitPcbView";
 import { CanvasBoardView } from "./CanvasBoardView";
 import { CanvasWavesView } from "./CanvasWavesView";
-import { EnclosureView } from "./enclosure/EnclosureView";
+import { ModelView } from "./model/ModelView";
 import { CanvasChecksView } from "./CanvasChecksView";
 import { CanvasBomView } from "./CanvasBomView";
 
-const VIEWS = ["schematic", "board", "3d", "waves", "checks", "bom", "enclosure"] as const;
+const VIEWS = ["schematic", "board", "3d", "waves", "checks", "bom", "model"] as const;
 type CanvasViewName = (typeof VIEWS)[number];
 
 const EMPTY_CHECKS: readonly CircuitCheck[] = [];
@@ -95,7 +95,7 @@ const TABS = [
   { id: "waves", label: msg("Waves"), icon: Activity, badge: null },
   { id: "checks", label: msg("Checks"), icon: ShieldCheck, badge: "1" },
   { id: "bom", label: msg("BOM"), icon: Table2, badge: "8" },
-  { id: "enclosure", label: msg("Case"), icon: Package, badge: null },
+  { id: "model", label: msg("Model"), icon: Package, badge: null },
 ] as const;
 
 /** Views that show the design itself, so the stage, the part list and the selection apply. */
@@ -213,6 +213,8 @@ function CircuitEvaluating() {
 export function CanvasPanel(props: {
   visible: boolean;
   threadRef: ScopedThreadRef;
+  /** Where model files and project files are read from. */
+  workspaceRoot: string;
   /** The project tscircuit file to render, when one exists. */
   codeSource?: { readonly path: string; readonly source: string } | null;
   circuitJson?: readonly AnyCircuitElement[] | null;
@@ -787,7 +789,13 @@ export function CanvasPanel(props: {
           ) : (
             <div className="flex min-h-0 flex-1 overflow-auto">
               {view === "waves" ? <CanvasWavesView parts={parts} wires={wires} /> : null}
-              {view === "enclosure" ? <EnclosureView circuitJson={viewerCircuitJson} /> : null}
+              {view === "model" ? (
+                <ModelView
+                  circuitJson={viewerCircuitJson}
+                  environmentId={props.threadRef.environmentId}
+                  workspaceRoot={props.workspaceRoot}
+                />
+              ) : null}
               {view === "checks" ? <CanvasChecksView checks={checks} /> : null}
               {view === "bom" ? <CanvasBomView /> : null}
             </div>

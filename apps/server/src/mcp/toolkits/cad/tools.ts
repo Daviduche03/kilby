@@ -4,6 +4,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
 
+import * as Cad from "../../../cad/CadService.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
@@ -24,6 +25,7 @@ const CadParamsSchema = Schema.Record(
 );
 
 const cadReadDependencies = [
+  Cad.Cad,
   McpInvocationContext.McpInvocationContext,
   ThreadManagementService.ThreadManagementService,
   ProjectService.ProjectService,

@@ -1,10 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import {
-  EnvironmentId,
-  ProviderInstanceId,
-  ThreadId,
-  type Project,
-} from "@kilby/contracts";
+import { EnvironmentId, ProviderInstanceId, ThreadId, type Project } from "@kilby/contracts";
 import { NodeFileSystem, NodePath } from "@effect/platform-node";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
