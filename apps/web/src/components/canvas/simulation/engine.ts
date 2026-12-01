@@ -4,6 +4,7 @@ import type { DesignPart } from "../sampleCircuit";
 import {
   DEVICE_MODELS,
   extractNetlist,
+  type NetlistOptions,
   type DeviceModelName,
   type SimElement,
   type SimNetlist,
@@ -78,7 +79,7 @@ function buildDeck(netlist: SimNetlist, analysis: Analysis): Deck {
   const taken = new Set<string>();
   const bySpiceName = new Map<string, SimElement>();
   const skipped: string[] = [];
-  const lines = ["* Kilby DC operating point"];
+  const lines = ["* Kilby simulation deck"];
   const saveDeviceCurrents: string[] = [];
   const models = new Set<DeviceModelName>();
 
@@ -123,7 +124,11 @@ function buildDeck(netlist: SimNetlist, analysis: Analysis): Deck {
     switch (element.kind) {
       case "V":
       case "I":
-        lines.push(`${name} ${element.a} ${element.b} dc ${value}`);
+        lines.push(
+          analysis.kind === "op"
+            ? `${name} ${element.a} ${element.b} dc ${value}`
+            : `${name} ${element.a} ${element.b} PWL(0 0 ${formatNumber(analysis.stop / 1000)} ${value})`,
+        );
         break;
       case "D":
         lines.push(`${name} ${element.a} ${element.b} ${element.model}`);
@@ -154,7 +159,7 @@ function buildDeck(netlist: SimNetlist, analysis: Analysis): Deck {
   lines.push(
     analysis.kind === "op"
       ? ".op"
-      : `.tran ${formatNumber(analysis.step)} ${formatNumber(analysis.stop)} uic`,
+      : `.tran ${formatNumber(analysis.step)} ${formatNumber(analysis.stop)}`,
     ".end",
   );
 
@@ -241,8 +246,9 @@ function firstErrorLine(info: string): string {
 export async function runOperatingPoint(
   parts: readonly DesignPart[],
   wires: ReadonlyArray<readonly [string, string]>,
+  options: NetlistOptions = {},
 ): Promise<OperatingPoint> {
-  const netlist = extractNetlist(parts, wires);
+  const netlist = extractNetlist(parts, wires, options);
   const warnings = [...netlist.warnings];
 
   if (!netlist.nets.some((net) => net.isGround)) {
@@ -293,9 +299,10 @@ const MAX_TRACES = 6;
 const TRANSIENT_POINTS = 240;
 
 /**
- * `.tran` starts from the DC operating point, where a circuit with only `dc` sources is already
- * settled and every trace is a flat line. `uic` starts from zero instead, so capacitors charge and
- * inductors ramp: the edit is what produced the waveform.
+ * `.tran` starts from the DC operating point, so `buildDeck` ramps sources from zero instead:
+ * capacitors then start empty and charge when the supply comes up. `uic` would start from zero too,
+ * but a diode across an empty capacitor makes ngspice's first timestep fail, and an aborted deck
+ * never resolves the engine's promise.
  */
 function transientWindow(netlist: SimNetlist): { step: number; stop: number } {
   let maxResistance = 0;
@@ -351,8 +358,9 @@ function readTransient(
 export async function runTransient(
   parts: readonly DesignPart[],
   wires: ReadonlyArray<readonly [string, string]>,
+  options: NetlistOptions = {},
 ): Promise<Transient> {
-  const netlist = extractNetlist(parts, wires);
+  const netlist = extractNetlist(parts, wires, options);
   const warnings = [...netlist.warnings];
 
   if (!netlist.nets.some((net) => net.isGround)) {
@@ -360,6 +368,11 @@ export async function runTransient(
   }
   if (netlist.elements.length === 0) {
     warnings.push("Nothing to simulate: no R, C, L, source or semiconductor parts.");
+    return { time: [], traces: [], warnings };
+  }
+  if (!netlist.elements.some((element) => element.kind === "V" || element.kind === "I")) {
+    // ngspice aborts a source-less deck and the engine never settles, so do not run it at all.
+    warnings.push("No voltage or current source: add a battery or source with a value.");
     return { time: [], traces: [], warnings };
   }
 

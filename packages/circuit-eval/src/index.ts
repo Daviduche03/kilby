@@ -190,6 +190,24 @@ export async function searchFootprints(
     .slice(0, limit);
 }
 
+/**
+ * Board faults belong in the json, not in a viewer: the Checks tab and `circuit_check` both read
+ * error elements from it, so a missing trace or a clearance violation is invisible without this.
+ * A throwing check must not take the schematic down with it.
+ */
+async function withDesignRuleChecks(
+  circuitJson: readonly AnyCircuitElement[],
+): Promise<readonly AnyCircuitElement[]> {
+  if (!circuitJson.some((element) => element.type === "pcb_board")) return circuitJson;
+  try {
+    const { runAllChecks } = await import("@tscircuit/checks");
+    return [...circuitJson, ...(await runAllChecks([...circuitJson]))];
+  } catch (error) {
+    console.warn("Design rule checks failed.", error);
+    return circuitJson;
+  }
+}
+
 /** Evaluate one source file. Keeps supplier lookup offline so diagnostics are deterministic. */
 export async function evaluateCircuitSource(
   source: string,
@@ -205,7 +223,7 @@ export async function evaluateCircuitSource(
       mainComponentPath: filename,
     });
     await runner.renderUntilSettled();
-    return { circuitJson: await runner.getCircuitJson() };
+    return { circuitJson: await withDesignRuleChecks(await runner.getCircuitJson()) };
   } catch (error) {
     // The runner reports its virtual TSX path; show the sheet the user actually saved.
     if (displayFilename === filename || !(error instanceof Error)) throw error;

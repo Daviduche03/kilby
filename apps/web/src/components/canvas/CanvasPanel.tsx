@@ -72,7 +72,6 @@ import { CircuitViewBoundary } from "./CircuitViewBoundary";
 import { CanvasRunFrameView } from "./CanvasRunFrameView";
 import { TscircuitSchematicView } from "./TscircuitSchematicView";
 import { TscircuitPcbView } from "./TscircuitPcbView";
-import { CanvasBoardView } from "./CanvasBoardView";
 import { CanvasWavesView } from "./CanvasWavesView";
 import { ModelView } from "./model/ModelView";
 import { CanvasChecksView } from "./CanvasChecksView";
@@ -771,7 +770,23 @@ export function CanvasPanel(props: {
             derivedDocument !== null ? null : awaitingCode ? (
               <CircuitEvaluating />
             ) : (
-              <CanvasBoardView />
+              <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 p-6 text-center">
+                <p className="text-sm font-medium">{gt("No board yet.")}</p>
+                <p className="max-w-sm text-xs text-muted-foreground">
+                  {gt(
+                    "A board appears once a sheet places parts. Ask the agent to create a .kilby file.",
+                  )}
+                </p>
+                {props.onCreateCircuitFile === undefined ? null : (
+                  <button
+                    type="button"
+                    onClick={props.onCreateCircuitFile}
+                    className="mt-1 flex h-7 cursor-pointer items-center rounded-(--control-radius) border border-primary bg-primary px-2.5 text-xs text-primary-foreground transition-colors hover:bg-primary/90"
+                  >
+                    {gt("New sheet")}
+                  </button>
+                )}
+              </div>
             )
           ) : view === "3d" ? (
             derivedDocument !== null ? null : awaitingCode ? (

@@ -68,6 +68,57 @@ describe("parseValue", () => {
   });
 });
 
+describe("extractNetlist supply helper", () => {
+  const header: DesignPart = {
+    ref: "J1",
+    value: "",
+    x: 0,
+    y: 0,
+    symbol: "pinheader_up",
+    pins: [
+      { name: "VCC", number: 1, x: 0, y: 2, facing: "up" },
+      { name: "GND", number: 2, x: 0, y: -2, facing: "down" },
+    ],
+  };
+  const resistor = twoPin("R1", "resistor_up", "1 kΩ");
+  const gnd = ground("GND1");
+  const wires: ReadonlyArray<readonly [string, string]> = [
+    ["J1.VCC", "R1.1"],
+    ["J1.GND", "GND1.1"],
+    ["R1.2", "GND1.1"],
+  ];
+
+  it("turns a two-pin VCC/GND header into the requested supply", () => {
+    const plain = extractNetlist([header, resistor, gnd], wires);
+    expect(plain.elements.some((element) => element.ref === "VSUPPLY")).toBe(false);
+
+    const supplied = extractNetlist([header, resistor, gnd], wires, { supplyVoltage: 5 });
+    const source = supplied.elements.find((element) => element.ref === "VSUPPLY");
+    expect(source).toMatchObject({ kind: "V", value: 5, unit: "V", b: "0" });
+    expect(source?.a).toBeDefined();
+    expect(source?.a).not.toBe("0");
+  });
+
+  it("references the supply to a header return pin the sheet left unconnected", () => {
+    const supplied = extractNetlist(
+      [header, resistor, gnd],
+      [
+        ["J1.VCC", "R1.1"],
+        ["R1.2", "GND1.1"],
+      ],
+      {
+        supplyVoltage: 5,
+      },
+    );
+    const source = supplied.elements.find((element) => element.ref === "VSUPPLY");
+    expect(source).toMatchObject({ kind: "V", value: 5, b: "0" });
+    expect(supplied.nets.find((net) => net.isGround)?.pinKeys).toContain("J1.GND");
+    expect(supplied.warnings).toContain(
+      "J1.GND is not wired to ground; using it as the 0 V supply return.",
+    );
+  });
+});
+
 describe("extractNetlist", () => {
   const divider: DesignPart[] = [
     twoPin("V1", "battery_up", "5 V"),

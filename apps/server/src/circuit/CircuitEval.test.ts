@@ -32,6 +32,26 @@ it.effect("names the saved sheet in syntax errors", () =>
   }),
 );
 
+it.effect("reports design-rule faults alongside the circuit", () =>
+  Effect.gen(function* () {
+    const result = yield* Effect.promise(() =>
+      evaluateCircuitSource(
+        `export default () => (
+          <board width="20mm" height="20mm">
+            <resistor name="R1" resistance="1k" footprint="0805" pcbX={60} pcbY={0} />
+          </board>
+        );`,
+      ),
+    );
+    assert.isTrue(
+      result.circuitJson.some(
+        (element) =>
+          (element as { type?: string }).type === "pcb_component_outside_board_error",
+      ),
+    );
+  }),
+);
+
 it.effect("evaluates a circuit without a project", () =>
   Effect.gen(function* () {
     const result = yield* Effect.promise(() =>

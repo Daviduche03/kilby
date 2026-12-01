@@ -1,14 +1,38 @@
 import { useGT } from "gt-react";
+import { useState } from "react";
 
 import type { DesignPart } from "./sampleCircuit";
+import { findSupplyCandidate, hasSimulationSource } from "./simulation/netlist";
 import type { SimWires } from "./simulation/simOverlay.logic";
 import { useTransientSimulation } from "./simulation/useLiveSimulation";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 
 const COLOR = "#3ecf8e";
 const PLOT_WIDTH = 330;
 const PLOT_HEIGHT = 130;
 const PLOT_PAD = 6;
 const MAX_PLOT_POINTS = 200;
+const SUPPLY_STORAGE_KEY = "kilby.sim.supply";
+const SUPPLY_OPTIONS = [
+  { value: "3.3", label: "3.3 V" },
+  { value: "5", label: "5 V" },
+  { value: "9", label: "9 V" },
+  { value: "12", label: "12 V" },
+  { value: "none", label: "Off" },
+] as const;
+
+function readStoredSupply(): number | null {
+  if (typeof window === "undefined") return 5;
+  try {
+    const raw = window.localStorage.getItem(SUPPLY_STORAGE_KEY);
+    if (raw === null) return 5;
+    if (raw === "none") return null;
+    const voltage = Number(raw);
+    return Number.isFinite(voltage) && voltage > 0 ? voltage : 5;
+  } catch {
+    return 5;
+  }
+}
 
 export function CanvasWavesView({
   parts,
@@ -18,14 +42,26 @@ export function CanvasWavesView({
   wires: SimWires;
 }) {
   const gt = useGT();
-  const live = useTransientSimulation(parts, wires, true);
+  const [supplyVoltage, setSupplyVoltage] = useState<number | null>(readStoredSupply);
+  const supplyAvailable = findSupplyCandidate(parts) !== null && !hasSimulationSource(parts);
+  const live = useTransientSimulation(parts, wires, true, supplyAvailable ? supplyVoltage : null);
+  const changeSupply = (value: string | null) => {
+    const next = value === null || value === "none" ? null : Number(value);
+    setSupplyVoltage(next);
+    try {
+      window.localStorage.setItem(SUPPLY_STORAGE_KEY, next === null ? "none" : String(next));
+    } catch {
+      // A blocked storage write must not change the chosen supply.
+    }
+  };
   const transient = live.result;
   const traces = transient?.traces ?? [];
   const warnings = transient?.warnings ?? [];
+  const error = live.error;
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-3 pt-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-3 pt-2 pr-20">
         <Chip>
           {live.running
             ? gt("solving…")
@@ -42,6 +78,30 @@ export function CanvasWavesView({
               count: String(traces.length),
             })}
           </Chip>
+        ) : null}
+        {supplyAvailable ? (
+          <span className="flex items-center gap-1 text-2xs text-muted-foreground">
+            {gt("Supply")}
+            <Select
+              value={supplyVoltage === null ? "none" : String(supplyVoltage)}
+              onValueChange={changeSupply}
+              items={SUPPLY_OPTIONS.map((option) => ({
+                value: option.value,
+                label: option.label,
+              }))}
+            >
+              <SelectTrigger size="sm" className="h-6" aria-label={gt("Simulation supply voltage")}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectPopup>
+                {SUPPLY_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
+          </span>
         ) : null}
         <div className="grow" />
         {warnings.length > 0 ? (
@@ -73,6 +133,9 @@ export function CanvasWavesView({
                 "A transient needs a ground and a source. Capacitors and inductors start empty, so their charge and current show up as curves.",
               )}
             </p>
+            {error !== null ? (
+              <p className="mt-2 text-2xs leading-relaxed text-destructive-foreground">{error}</p>
+            ) : null}
           </div>
         </div>
       )}

@@ -9,6 +9,7 @@
     }
   },
   "dependencies": {
+    "@tscircuit/checks": "0.0.282",
     "@tscircuit/core": "0.0.2462",
     "@tscircuit/eval": "0.0.1850",
     "@tscircuit/footprinter": "0.0.451",
