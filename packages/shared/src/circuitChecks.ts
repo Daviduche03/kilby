@@ -57,6 +57,7 @@ function fixFor(type: string): string | null {
 }
 
 function titleFor(type: string): string {
+  if (type === "pcb_drc_unavailable_warning") return "Design checks unavailable";
   const base = type.replace(/_(?:warning|error)$/, "").replaceAll("_", " ");
   return base.charAt(0).toUpperCase() + base.slice(1);
 }

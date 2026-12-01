@@ -193,7 +193,7 @@ export async function searchFootprints(
 /**
  * Board faults belong in the json, not in a viewer: the Checks tab and `circuit_check` both read
  * error elements from it, so a missing trace or a clearance violation is invisible without this.
- * A throwing check must not take the schematic down with it.
+ * A failed run reports itself, because silently clean looks exactly like a good board.
  */
 async function withDesignRuleChecks(
   circuitJson: readonly AnyCircuitElement[],
@@ -204,7 +204,15 @@ async function withDesignRuleChecks(
     return [...circuitJson, ...(await runAllChecks([...circuitJson]))];
   } catch (error) {
     console.warn("Design rule checks failed.", error);
-    return circuitJson;
+    return [
+      ...circuitJson,
+      {
+        type: "pcb_drc_unavailable_warning",
+        message: `Design checks could not run: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      } as unknown as AnyCircuitElement,
+    ];
   }
 }
 
