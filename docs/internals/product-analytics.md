@@ -134,7 +134,12 @@ repeating the call's outcome and duration, so event counts are not call counts.
 
 ## Delivery
 
-The server sends batches to the ingest endpoint at `ingest.t3.codes`, which archives
+Kilby ships with no analytics key and `TELEMETRY_ENABLED` off, so a build collects and sends
+nothing until it points at its own ingest (`KILBY_POSTHOG_KEY` plus
+`KILBY_TELEMETRY_ENABLED=true`). Never bake a key into a fork: the upstream default sent every
+install to the upstream project, under someone else's retention policy.
+
+When configured, the server sends batches to the ingest endpoint at `ingest.t3.codes`, which archives
 every event and forwards some of them to PostHog. A send can fail after the endpoint
 has stored the batch, so every retry is a copy.
 [Delivery](../../apps/server/src/telemetry/AnalyticsService.ts) gives each event a

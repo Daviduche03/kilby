@@ -6333,16 +6333,7 @@
   ],
   "216ab7514aea1d61": "에이전트 없이 시작",
   "501ce2d99da8bfd1": "시작하려면 에이전트를 하나 설정하세요.",
-  "616343abae484c87": [
-    "Kilby는 앱 개선을 위해 익명 사용 데이터를 수집합니다. 거부하려면",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "개인정보처리방침"
-    },
-    "을 확인하세요."
-  ],
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
   "b33f35083757b42c": [
     {
       "t": "a",
@@ -10298,7 +10289,7 @@
   "c424bee294b9f778": "이 환경은 {organization}에서 관리합니다. 일부 설정과 기능은 해당 정책을 따릅니다.",
   "82d9538af590f58c": "에이전트를 확인하고, 프로젝트를 가져오고, 휴대폰을 설정하세요.",
   "6a48fd0a37e725a1": "법적 고지",
-  "803f9160feeda88e": "Kilby가 수집하는 익명 사용 데이터를 포함해 데이터를 처리하는 방법입니다.",
+  "b345b17515b851be": "How we handle your data. Kilby sends no usage analytics.",
   "e741b1ab9396053a": "데이터를 처리하는 방법입니다. {telemetryOff}",
   "89d8a34e9665e294": "Kilby에서 사용하는 종속성, 에셋, 선택적 도구에 대한 고지입니다.",
   "e39a57514be028e9": "검토",

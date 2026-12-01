@@ -66,13 +66,13 @@ function retryDelayMs(failures: number, random: number): number {
 }
 
 const TelemetryEnvConfig = Config.all({
-  posthogKey: envConfig(Config.String, "POSTHOG_KEY").pipe(
-    Config.withDefault("phc_XOWci4oZP4VvLiEyrFqkFjP4CZn55mjYYBMREK5Wd6m"),
-  ),
+  // No baked key, and off unless a build opts in: a fork must not forward its users to the
+  // upstream PostHog project, which is what shipping these defaults silently does.
+  posthogKey: envConfig(Config.String, "POSTHOG_KEY").pipe(Config.option),
   posthogHost: envConfig(Config.String, "POSTHOG_HOST").pipe(
     Config.withDefault("https://ingest.t3.codes"),
   ),
-  enabled: envConfig(Config.Boolean, "TELEMETRY_ENABLED").pipe(Config.withDefault(true)),
+  enabled: envConfig(Config.Boolean, "TELEMETRY_ENABLED").pipe(Config.withDefault(false)),
   flushBatchSize: envConfig(Config.Number, "TELEMETRY_FLUSH_BATCH_SIZE").pipe(
     Config.withDefault(20),
   ),
@@ -128,15 +128,17 @@ export const make = Effect.gen(function* () {
   // A managed policy can switch analytics off over the environment, never on.
   const policyAllows =
     ManagedPolicy.deniedBy(yield* ManagedPolicy.ManagedPolicy, "telemetry") === undefined;
+  const telemetryKey = Option.getOrUndefined(telemetryConfig.posthogKey);
   // A cached PATH does not establish consent from the current login shell.
   const telemetryEnabled = Effect.suspend(() => {
-    if (!telemetryConfig.enabled || !policyAllows) return Effect.succeed(false);
+    if (telemetryKey === undefined || !telemetryConfig.enabled || !policyAllows)
+      return Effect.succeed(false);
     if (!awaitingShellConsent) return Effect.succeed(true);
     if (hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1")
       return Effect.succeed(false);
     const preference = readEnvSetting("TELEMETRY_ENABLED", hostEnvironment);
     return envConfig(Config.Boolean, "TELEMETRY_ENABLED").pipe(
-      Config.withDefault(true),
+      Config.withDefault(false),
       Effect.provideService(
         ConfigProvider.ConfigProvider,
         ConfigProvider.fromEnv({
@@ -202,10 +204,10 @@ export const make = Effect.gen(function* () {
   const sendBatch = Effect.fn("AnalyticsService.sendBatch")(function* (
     events: ReadonlyArray<BufferedAnalyticsEvent>,
   ) {
-    if (!(yield* telemetryEnabled) || !distinctId) return;
+    if (!(yield* telemetryEnabled) || !distinctId || telemetryKey === undefined) return;
 
     const payload = {
-      api_key: telemetryConfig.posthogKey,
+      api_key: telemetryKey,
       batch: events.map((event) => ({
         uuid: event.uuid,
         event: event.event,

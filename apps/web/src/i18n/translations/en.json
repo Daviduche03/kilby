@@ -6357,16 +6357,7 @@
   ],
   "216ab7514aea1d61": "Start without an agent",
   "501ce2d99da8bfd1": "Set up one agent to start.",
-  "616343abae484c87": [
-    "Kilby collects anonymous usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
   "b33f35083757b42c": [
     "See the",
     " ",
@@ -10354,7 +10345,7 @@
   "c424bee294b9f778": "This environment is managed by {organization}. Some settings and features follow its policy.",
   "82d9538af590f58c": "See your agents, import projects, and set up your phone.",
   "6a48fd0a37e725a1": "Legal",
-  "803f9160feeda88e": "How we handle your data, including the anonymous usage data Kilby collects.",
+  "b345b17515b851be": "How we handle your data. Kilby sends no usage analytics.",
   "e741b1ab9396053a": "How we handle your data. {telemetryOff}",
   "89d8a34e9665e294": "Notices for dependencies, assets, and optional tools used by Kilby.",
   "e39a57514be028e9": "Review",

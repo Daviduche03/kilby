@@ -6362,16 +6362,7 @@
   ],
   "216ab7514aea1d61": "不使用智能体直接开始",
   "501ce2d99da8bfd1": "设置一个智能体即可开始。",
-  "616343abae484c87": [
-    "Kilby 会收集匿名使用数据以改进应用。如需退出，请参阅",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "隐私政策"
-    },
-    "。"
-  ],
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
   "b33f35083757b42c": [
     "请参阅",
     " ",
@@ -10360,7 +10351,7 @@
   "c424bee294b9f778": "此环境由 {organization} 管理，部分设置和功能遵循其策略。",
   "82d9538af590f58c": "查看你的智能体、导入项目并设置手机。",
   "6a48fd0a37e725a1": "法律信息",
-  "803f9160feeda88e": "我们如何处理你的数据，包括 Kilby 收集的匿名使用数据。",
+  "b345b17515b851be": "How we handle your data. Kilby sends no usage analytics.",
   "e741b1ab9396053a": "我们如何处理你的数据。{telemetryOff}",
   "89d8a34e9665e294": "Kilby 使用的依赖项、素材和可选工具的声明。",
   "e39a57514be028e9": "查看",

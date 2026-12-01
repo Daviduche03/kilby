@@ -6354,16 +6354,7 @@
   ],
   "216ab7514aea1d61": "Ohne Agenten starten",
   "501ce2d99da8bfd1": "Richte einen Agenten ein, um zu starten.",
-  "616343abae484c87": [
-    "Kilby erfasst anonyme Nutzungsdaten, um die App zu verbessern. Wie du widersprichst, steht in der",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Datenschutzerklärung"
-    },
-    "."
-  ],
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
   "b33f35083757b42c": [
     "Siehe",
     " ",
@@ -10345,7 +10336,7 @@
   "c424bee294b9f778": "Diese Umgebung wird von {organization} verwaltet. Einige Einstellungen und Funktionen folgen deren Richtlinie.",
   "82d9538af590f58c": "Sieh deine Agenten, importiere Projekte und richte dein Smartphone ein.",
   "6a48fd0a37e725a1": "Rechtliches",
-  "803f9160feeda88e": "Wie wir mit deinen Daten umgehen, einschließlich der anonymen Nutzungsdaten, die Kilby erfasst.",
+  "b345b17515b851be": "How we handle your data. Kilby sends no usage analytics.",
   "e741b1ab9396053a": "Wie wir mit deinen Daten umgehen. {telemetryOff}",
   "89d8a34e9665e294": "Hinweise zu Abhängigkeiten, Assets und optionalen Tools, die Kilby verwendet.",
   "e39a57514be028e9": "Review",

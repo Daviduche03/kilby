@@ -6356,16 +6356,7 @@
   ],
   "216ab7514aea1d61": "Commencer sans agent",
   "501ce2d99da8bfd1": "Configurez un agent pour commencer.",
-  "616343abae484c87": [
-    "Kilby collecte des données d’utilisation anonymes pour améliorer l’app. Pour vous désinscrire, consultez la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "politique de confidentialité"
-    },
-    "."
-  ],
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
   "b33f35083757b42c": [
     "Consultez la",
     " ",
@@ -10344,7 +10335,7 @@
   "c424bee294b9f778": "Cet environnement est géré par {organization}. Certains paramètres et fonctionnalités suivent sa politique.",
   "82d9538af590f58c": "Voyez vos agents, importez des projets et configurez votre téléphone.",
   "6a48fd0a37e725a1": "Mentions légales",
-  "803f9160feeda88e": "Comment nous traitons vos données, y compris les données d’utilisation anonymes collectées par Kilby.",
+  "b345b17515b851be": "How we handle your data. Kilby sends no usage analytics.",
   "e741b1ab9396053a": "Comment nous traitons vos données. {telemetryOff}",
   "89d8a34e9665e294": "Mentions relatives aux dépendances, ressources et outils facultatifs utilisés par Kilby.",
   "e39a57514be028e9": "Consulter",

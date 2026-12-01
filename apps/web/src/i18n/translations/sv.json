@@ -6356,16 +6356,7 @@
   ],
   "216ab7514aea1d61": "Starta utan agent",
   "501ce2d99da8bfd1": "Konfigurera en agent för att starta.",
-  "616343abae484c87": [
-    "Kilby samlar in anonym användningsdata för att förbättra appen. Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    " för att välja bort det."
-  ],
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
   "b33f35083757b42c": [
     "Se",
     " ",
@@ -10352,7 +10343,7 @@
   "c424bee294b9f778": "Miljön hanteras av {organization}. Vissa inställningar och funktioner följer dess policy.",
   "82d9538af590f58c": "Se dina agenter, importera projekt och konfigurera din telefon.",
   "6a48fd0a37e725a1": "Juridiskt",
-  "803f9160feeda88e": "Hur vi hanterar dina data, inklusive de anonyma användningsdata som Kilby samlar in.",
+  "b345b17515b851be": "How we handle your data. Kilby sends no usage analytics.",
   "e741b1ab9396053a": "Hur vi hanterar dina data. {telemetryOff}",
   "89d8a34e9665e294": "Meddelanden för beroenden, resurser och valfria verktyg som Kilby använder.",
   "e39a57514be028e9": "Granska",

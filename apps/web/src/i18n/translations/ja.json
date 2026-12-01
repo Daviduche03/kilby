@@ -6335,16 +6335,7 @@
   ],
   "216ab7514aea1d61": "エージェントなしで開始",
   "501ce2d99da8bfd1": "開始するにはエージェントを 1 つセットアップしてください。",
-  "616343abae484c87": [
-    "Kilby はアプリの改善のために匿名の使用状況データを収集します。オプトアウトの方法は",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "プライバシーポリシー"
-    },
-    " をご覧ください。"
-  ],
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
   "b33f35083757b42c": [
     {
       "t": "a",
@@ -10297,7 +10288,7 @@
   "c424bee294b9f778": "この環境は {organization} によって管理されています。一部の設定と機能は組織のポリシーに従います。",
   "82d9538af590f58c": "エージェントの確認、プロジェクトのインポート、スマートフォンのセットアップができます。",
   "6a48fd0a37e725a1": "法的情報",
-  "803f9160feeda88e": "Kilby が収集する匿名の使用状況データを含め、データの取り扱いについて。",
+  "b345b17515b851be": "How we handle your data. Kilby sends no usage analytics.",
   "e741b1ab9396053a": "データの取り扱いについて。{telemetryOff}",
   "89d8a34e9665e294": "Kilby が使用する依存関係、アセット、オプションのツールに関する通知。",
   "e39a57514be028e9": "レビュー",
