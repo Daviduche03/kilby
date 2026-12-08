@@ -119,22 +119,39 @@ const isHorizontal = (segment: UniqueRouteSegment): boolean =>
 
 /** Proper crossings only: a T-junction lands on an endpoint and is not counted. */
 function countCrossings(segments: ReadonlyArray<UniqueRouteSegment>): number {
+  const horizontals: Array<{ fixed: number; low: number; high: number }> = [];
+  const verticals: Array<{ fixed: number; low: number; high: number }> = [];
+  for (const segment of segments) {
+    if (isHorizontal(segment)) {
+      horizontals.push({
+        fixed: segment.from.y,
+        low: Math.min(segment.from.x, segment.to.x),
+        high: Math.max(segment.from.x, segment.to.x),
+      });
+    } else {
+      verticals.push({
+        fixed: segment.from.x,
+        low: Math.min(segment.from.y, segment.to.y),
+        high: Math.max(segment.from.y, segment.to.y),
+      });
+    }
+  }
+  verticals.sort((left, right) => left.fixed - right.fixed);
   let crossings = 0;
-  for (let left = 0; left < segments.length; left += 1) {
-    for (let right = left + 1; right < segments.length; right += 1) {
-      const a = segments[left]!;
-      const b = segments[right]!;
-      if (isHorizontal(a) === isHorizontal(b)) continue;
-      const horizontal = isHorizontal(a) ? a : b;
-      const vertical = isHorizontal(a) ? b : a;
-      const x = vertical.from.x;
-      const y = horizontal.from.y;
-      if (
-        x > Math.min(horizontal.from.x, horizontal.to.x) + 0.5 &&
-        x < Math.max(horizontal.from.x, horizontal.to.x) - 0.5 &&
-        y > Math.min(vertical.from.y, vertical.to.y) + 0.5 &&
-        y < Math.max(vertical.from.y, vertical.to.y) - 0.5
-      ) {
+  for (const horizontal of horizontals) {
+    const minX = horizontal.low + 0.5;
+    const maxX = horizontal.high - 0.5;
+    let lo = 0;
+    let hi = verticals.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (verticals[mid]!.fixed <= minX) lo = mid + 1;
+      else hi = mid;
+    }
+    for (let index = lo; index < verticals.length; index += 1) {
+      const vertical = verticals[index]!;
+      if (vertical.fixed >= maxX) break;
+      if (horizontal.fixed > vertical.low + 0.5 && horizontal.fixed < vertical.high - 0.5) {
         crossings += 1;
       }
     }

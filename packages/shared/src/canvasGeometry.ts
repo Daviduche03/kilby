@@ -162,15 +162,21 @@ export function partBoundsMm(part: CanvasPart): {
   };
 }
 
+const symbolMarkupCache = new Map<string, string>();
+
 /** The symbol markup with its own text placeholders removed, ready to nest in the sheet. */
 export function symbolMarkup(symbolName: string): string {
+  const cached = symbolMarkupCache.get(symbolName);
+  if (cached !== undefined) return cached;
   const symbol = symbols[symbolName as keyof typeof symbols];
   if (!symbol) return "";
-  return getSvg(symbol)
+  const markup = getSvg(symbol)
     .replace(/<text[\s\S]*?<\/text>/g, "")
     .replace(/<text[^>]*\/>/g, "")
     .replace(/width="[^"]*"/, "")
     .replace(/height="[^"]*"/, "")
     .replaceAll('stroke="black"', 'stroke="currentColor"')
     .replaceAll('fill="black"', 'fill="currentColor"');
+  symbolMarkupCache.set(symbolName, markup);
+  return markup;
 }

@@ -12,6 +12,7 @@ export interface CanvasSimOverlayProps {
   readonly parts: readonly DesignPart[];
   readonly wires: SimWires;
   readonly result: OperatingPoint | null;
+  readonly geometry?: CanvasWireGeometry;
   /** Pixels per millimetre on the fixed sheet. */
   readonly ppm: number;
   readonly toPx: {
@@ -139,12 +140,13 @@ function planFlowRoutes(
   parts: readonly DesignPart[],
   wires: SimWires,
   result: OperatingPoint,
+  sharedGeometry?: CanvasWireGeometry,
 ): FlowRoute[] {
   const flows = flowsForWires(parts, wires, result.elementCurrents);
   if (flows.length === 0) return [];
   const flowByWire = new Map(flows.map((flow) => [flow.wireIndex, flow.amps]));
   const maxAmps = Math.max(...flows.map((flow) => Math.abs(flow.amps)));
-  const geometry = buildCanvasWireGeometry(parts, wires);
+  const geometry = sharedGeometry ?? buildCanvasWireGeometry(parts, wires);
 
   const candidates: FlowRoute[] = [];
   geometry.routes.forEach((points, routeIndex) => {
@@ -178,7 +180,9 @@ export function CanvasSimOverlay(props: CanvasSimOverlayProps) {
   const tags =
     props.result === null ? [] : tagsForNodes(props.parts, props.wires, props.result.nodeVoltages);
   const flowRoutes =
-    props.result === null ? [] : planFlowRoutes(props.parts, props.wires, props.result);
+    props.result === null
+      ? []
+      : planFlowRoutes(props.parts, props.wires, props.result, props.geometry);
 
   if (props.result === null) return null;
 
