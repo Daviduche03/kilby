@@ -133,6 +133,7 @@ import { useScratchProject } from "../hooks/useScratchProject";
 import { useStartTriage } from "../hooks/useStartTriage";
 import { pickTriageEnvironment } from "../lib/triageTarget";
 import { useNewProject } from "../hooks/useNewProject";
+import { openNewProjectDialog } from "./NewProjectDialog";
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { reportProjectFailure, useProjectPin } from "../hooks/useProjectGroupUpdate";
 import {
@@ -1116,7 +1117,8 @@ function OpenCommandPaletteDialog(props: {
         icon: <FolderGit2Icon className={ITEM_ICON_CLASS} />,
         keepOpen: true,
         run: async () => {
-          startNewProject(environmentId, environmentId);
+          openNewProjectDialog({ environmentId });
+          setOpen(false);
         },
       });
     }
@@ -1332,7 +1334,9 @@ function OpenCommandPaletteDialog(props: {
 
   const openNewProjectFlow = () => {
     const firstOption = newProjectEnvironmentOptions[0];
-    if (firstOption) startNewProject(firstOption.environmentId, null);
+    if (!firstOption) return;
+    openNewProjectDialog({ environmentId: firstOption.environmentId });
+    setOpen(false);
   };
 
   const actionItems: Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> = [];

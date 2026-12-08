@@ -171,14 +171,13 @@ function SidebarBrandMark() {
     <span className="inline-flex min-w-0 items-center gap-2 text-base font-semibold tracking-tight">
       <svg
         aria-hidden="true"
-        viewBox="0 0 200 200"
+        viewBox="0 0 96 96"
         className="size-[1.45em] shrink-0 fill-current text-brand"
       >
-        <rect x="135" y="36" width="32" height="26" rx="5" transform="rotate(45 151 49)" />
-        <rect x="33" y="138" width="32" height="26" rx="5" transform="rotate(45 49 151)" />
-        <circle cx="100" cy="100" r="66" fill="none" stroke="currentColor" strokeWidth="23" />
-        <circle cx="100" cy="100" r="37" fill="none" stroke="currentColor" strokeWidth="15" />
-        <circle cx="100" cy="100" r="11" />
+        <path
+          fillRule="evenodd"
+          d="M34 12 H66 A18 18 0 0 1 84 30 V66 A18 18 0 0 1 66 84 H30 A18 18 0 0 1 12 66 V34 Z M59.5 56 H68.5 A3.5 3.5 0 0 1 72 59.5 V68.5 A3.5 3.5 0 0 1 68.5 72 H59.5 A3.5 3.5 0 0 1 56 68.5 V59.5 A3.5 3.5 0 0 1 59.5 56 Z"
+        />
       </svg>
       <span className="truncate text-foreground [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1">
         {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}

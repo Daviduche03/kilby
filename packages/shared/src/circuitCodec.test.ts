@@ -195,6 +195,21 @@ describe("circuitJsonToCanvasDocument", () => {
     expect(canvasDocumentToTscircuitTsx(parsed)).toBe(canvasDocumentToTscircuitTsx(document));
   });
 
+  it("prefers a passive's display value over its part number", () => {
+    const circuitJson = passiveCircuitJson("R1", "resistor_right", { x: 0, y: 0 }, "", [
+      { x: -0.25, y: 0 },
+      { x: 0.25, y: 0 },
+    ]);
+    const source = circuitJson[0] as Record<string, unknown>;
+    source["manufacturer_part_number"] = "RC0805FR-074K7L";
+    source["resistance"] = 4700;
+    source["display_resistance"] = "4.7kΩ";
+
+    const parsed = circuitJsonToCanvasDocument(circuitJson);
+
+    expect(parsed.parts[0]?.value).toBe("4.7kΩ");
+  });
+
   it("keeps net labels as ground symbols wired to their pin", () => {
     const parsed = circuitJsonToCanvasDocument([
       ...passiveCircuitJson("J1", "", { x: 0, y: 0 }, "", [

@@ -5,6 +5,8 @@ const CLI_RUNTIME_EXTERNAL_PREFIXES = [
   "@cursor/sdk",
   // Playwright reads package.json and browsers.json beside its runtime modules.
   "playwright-core",
+  // OpenCascade resolves its 23 MB wasm beside the package at runtime; the bundle cannot carry it.
+  "replicad-opencascadejs",
   "node-pty",
   "ffi-rs",
   "@yuuang/",

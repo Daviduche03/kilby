@@ -340,6 +340,7 @@ interface CircuitJsonSchematicComponent {
 interface CircuitJsonSourcePort {
   readonly name: string | null;
   readonly number: number | null;
+  readonly connectivityKey: string | null;
 }
 
 interface CircuitJsonSchematicPort {
@@ -468,7 +469,11 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
   const schematicPortsById = new Map<string, CircuitJsonSchematicPort>();
   const netLabels: CircuitJsonNetLabel[] = [];
   const nets = new Map<string, CircuitJsonNet>();
-  const sourceTraces: Array<{ readonly id: string | null; readonly portIds: string[] }> = [];
+  const sourceTraces: Array<{
+    readonly id: string | null;
+    readonly portIds: string[];
+    readonly netIds: string[];
+  }> = [];
   const schematicTraces: Array<{
     readonly sourceTraceId: string | null;
     readonly portIds: string[];
@@ -483,8 +488,14 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
       if (id === null) continue;
       sourceComponents.set(id, {
         ref: readString(element, "name") ?? readString(element, "display_name"),
+        // Passives carry their value as `display_resistance`/`display_capacitance`; the part number
+        // is only a fallback, or a resistor would reach the simulator as "RC0805FR-074K7L".
         value:
-          readString(element, "manufacturer_part_number") ?? readString(element, "display_value"),
+          readString(element, "display_resistance") ??
+          readString(element, "display_capacitance") ??
+          readString(element, "display_inductance") ??
+          readString(element, "display_value") ??
+          readString(element, "manufacturer_part_number"),
       });
     } else if (type === "schematic_component") {
       const id = readString(element, "schematic_component_id");
@@ -504,6 +515,7 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
       sourcePorts.set(id, {
         name: readString(element, "name"),
         number: readNumber(element["pin_number"]),
+        connectivityKey: readString(element, "subcircuit_connectivity_map_key"),
       });
     } else if (type === "schematic_port") {
       const id = readString(element, "schematic_port_id");
@@ -545,6 +557,7 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
       sourceTraces.push({
         id: readString(element, "source_trace_id"),
         portIds: readStringArray(element["connected_source_port_ids"]),
+        netIds: readStringArray(element["connected_source_net_ids"]),
       });
     } else if (type === "schematic_trace") {
       const edges = Array.isArray(element["edges"]) ? element["edges"] : [];
@@ -730,16 +743,36 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
     return id;
   };
 
+  // Nets without a `source_net` entry, such as an auto-named wire, are keyed by the subcircuit
+  // connectivity key instead, and net labels reference them that way.
+  const pinKeyByConnectivity = new Map<string, string>();
+  for (const port of schematicPortsById.values()) {
+    const source = port.sourcePortId === null ? undefined : sourcePorts.get(port.sourcePortId);
+    const pinKey = port.sourcePortId === null ? undefined : pinKeysByPortId.get(port.sourcePortId);
+    if (source?.connectivityKey != null && pinKey !== undefined) {
+      pinKeyByConnectivity.set(source.connectivityKey, pinKey);
+    }
+  }
+
   const handledSourceTraces = new Set<string>();
+  const portsByNet = new Map<string, string[]>();
   for (const trace of sourceTraces) {
     const keys = trace.portIds.map(keyOfPort);
     addChain(keys);
+    for (const netId of trace.netIds) {
+      const ports = portsByNet.get(netId) ?? [];
+      for (const key of keys) if (key !== null) ports.push(key);
+      portsByNet.set(netId, ports);
+    }
     // A trace with an unresolvable port is left to its schematic_trace, whose edge coordinates
     // can still name the ports.
     if (trace.id !== null && keys.length > 0 && keys.every((key) => key !== null)) {
       handledSourceTraces.add(trace.id);
     }
   }
+  // A trace to a net only names that port; chain every port that shares the net so the net
+  // label's single wire joins the whole net instead of one isolated pin.
+  for (const ports of portsByNet.values()) addChain(ports);
   for (const trace of schematicTraces) {
     if (trace.sourceTraceId !== null && handledSourceTraces.has(trace.sourceTraceId)) continue;
     const ids =
@@ -775,18 +808,26 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
       value: label.text,
       symbol,
       ...center,
+      ...(net?.isGround === true ? { isGround: true } : {}),
+      ...(net?.isPower === true ? { isPower: true } : {}),
       pins: pins.map((pin) => ({ ...pin })),
     });
-    let nearest: { readonly port: CircuitJsonSchematicPort; readonly distance: number } | null =
-      null;
-    for (const port of schematicPortsById.values()) {
-      const distance = Math.hypot(port.center.x - label.anchor.x, port.center.y - label.anchor.y);
-      if (distance <= 1.5 && (nearest === null || distance < nearest.distance)) {
-        nearest = { port, distance };
-      }
-    }
-    if (nearest !== null) {
-      addWire(keyOfPort(nearest.port.sourcePortId), `${ref}.${anchorPin.name}`);
+    const labelKey = `${ref}.${anchorPin.name}`;
+    const netPins = label.sourceNetId === null ? undefined : portsByNet.get(label.sourceNetId);
+    const connectivityPin =
+      label.sourceNetId === null ? undefined : pinKeyByConnectivity.get(label.sourceNetId);
+    const netPin = netPins?.[0] ?? connectivityPin ?? null;
+    if (netPin !== null) {
+      addWire(netPin, labelKey);
+    } else {
+      // A label with no traced net can only be attached by geometry; a wrong guess would short
+      // two nets, so it stays a floating annotation pin.
+      const nearest = [...schematicPortsById.values()].find(
+        (port) =>
+          Math.abs(port.center.x - label.anchor.x) <= 0.005 &&
+          Math.abs(port.center.y - label.anchor.y) <= 0.005,
+      );
+      if (nearest !== undefined) addWire(keyOfPort(nearest.sourcePortId), labelKey);
     }
   }
 

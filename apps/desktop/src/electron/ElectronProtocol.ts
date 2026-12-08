@@ -77,12 +77,13 @@ function makeDesktopContentSecurityPolicy(input: DesktopProtocolRegistrationInpu
     // The circuit evaluator transpiles and runs the user's .kilby sheet with new Function.
     "'unsafe-eval'",
     ...(clerkOrigin ? [clerkOrigin] : []),
+    "https://cdn.jsdelivr.net",
     "https://challenges.cloudflare.com",
   ];
 
   // User-configured environment origins are unknown here, so allow supported network schemes.
   // GLTFLoader fetches embedded textures through blob URLs.
-  const connectSources = ["'self'", "blob:", "http:", "https:", "ws:", "wss:"];
+  const connectSources = ["'self'", "blob:", "data:", "http:", "https:", "ws:", "wss:"];
 
   return [
     "default-src 'self'",
