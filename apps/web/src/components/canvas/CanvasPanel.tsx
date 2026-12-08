@@ -17,6 +17,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 
+import { useStableCallback } from "~/hooks/useStableCallback";
 import { cn } from "~/lib/utils";
 import { useRenderedAppearance } from "~/hooks/useTheme";
 import { observeResize } from "~/lib/observeResize";
@@ -48,7 +49,7 @@ import {
 } from "./sheets/canvasSheets";
 import { useCanvasPlayback } from "./useCanvasPlayback";
 import { useCanvasFeed } from "~/state/canvas";
-import { canvasFeedBends } from "~/state/canvasFeed";
+import { canvasFeedBends, type CanvasFeed } from "~/state/canvasFeed";
 import { canvasToPx } from "@kilby/shared/canvasLayout";
 import { circuitJsonToCanvasDocument } from "@kilby/shared/circuitCodec";
 import { SymbolLibrary } from "./SymbolLibrary";
@@ -202,6 +203,19 @@ function CircuitEvaluating() {
   );
 }
 
+const EMPTY_CIRCUIT_JSON: readonly AnyCircuitElement[] = [];
+const EMPTY_BENDS: Readonly<Record<string, { x: number; y: number }>> = {};
+
+function toPxBends(feed: CanvasFeed | null): Readonly<Record<string, { x: number; y: number }>> {
+  if (feed === null) return EMPTY_BENDS;
+  const raw = canvasFeedBends(feed);
+  const entries = Object.entries(raw);
+  if (entries.length === 0) return EMPTY_BENDS;
+  return Object.fromEntries(
+    entries.map(([key, bend]) => [key, { x: canvasToPx.x(bend.x), y: canvasToPx.y(bend.y) }]),
+  );
+}
+
 export function CanvasPanel(props: {
   visible: boolean;
   threadRef: ScopedThreadRef;
@@ -252,6 +266,7 @@ export function CanvasPanel(props: {
   const [operatingPoint, setOperatingPoint] = useState<OperatingPoint | null>(null);
   const [running, setRunning] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(176);
+  const asideRef = useRef<HTMLElement | null>(null);
   // A document swap (another sheet, another agent drawing) drops what only described the old one.
   const resetCanvasState = () => {
     setSelectedRefs([]);
@@ -259,25 +274,28 @@ export function CanvasPanel(props: {
     setPendingPin(null);
     setOperatingPoint(null);
   };
-  const fallbackCircuitJson = buildCircuitJson(parts, wires, { includeSampleNets: false });
-  const viewerCircuitJson = props.circuitJson ?? fallbackCircuitJson;
-  const renderedDocument = {
-    revision: 0,
-    parts,
-    wires: wires.map(([from, to]) => ({ from, to })),
-  };
+  const needsFallbackCircuitJson =
+    props.circuitJson == null && (view === "schematic" || view === "board" || view === "3d");
+  const viewerCircuitJson =
+    props.circuitJson ??
+    (needsFallbackCircuitJson
+      ? buildCircuitJson(parts, wires, { includeSampleNets: false })
+      : EMPTY_CIRCUIT_JSON);
+  const renderedDocument =
+    view === "schematic" && derivedDocument === null && !awaitingCode
+      ? {
+          revision: 0,
+          parts,
+          wires: wires.map(([from, to]) => ({ from, to })),
+        }
+      : null;
   const stageRef = useRef<HTMLDivElement | null>(null);
   const sketchStageRef = useRef<HTMLDivElement | null>(null);
   const appearance = useRenderedAppearance();
   const design = CANVAS_SAMPLE_DESIGN;
   const canvasFeed = useCanvasFeed(props.threadRef);
   // The feed stores waypoints in millimetres; the view routes in sheet pixels.
-  const canvasBends = Object.fromEntries(
-    Object.entries(canvasFeed === null ? {} : canvasFeedBends(canvasFeed)).map(([key, bend]) => [
-      key,
-      { x: canvasToPx.x(bend.x), y: canvasToPx.y(bend.y) },
-    ]),
-  );
+  const canvasBends = toPxBends(canvasFeed);
   const dispatchAction = (action: CanvasAction) =>
     setWorkspace((current) => dispatchActiveSheet(current, action));
   const { drawingParts, drawingWires } = useCanvasPlayback({
@@ -447,6 +465,25 @@ export function CanvasPanel(props: {
     setWorkspace((current) => renameWorkspaceSheet(current, sheet.id, name));
   };
 
+  const selectPartStable = useStableCallback(selectPart);
+  const deleteSelectionStable = useStableCallback(deleteSelection);
+  const handlePinClickStable = useStableCallback(handlePinClick);
+  const placeSymbolStable = useStableCallback(placeSymbol);
+  const resizePartStable = useStableCallback((ref: string, sizeMm: number) =>
+    dispatchAction({ type: "resize", ref, sizeMm }),
+  );
+  const movePartStable = useStableCallback((ref: string, x: number, y: number) =>
+    dispatchAction({ type: "move", ref, x, y }),
+  );
+  const clearSelectionStable = useStableCallback(() => {
+    setSelectedRefs([]);
+    setSelectedWire(null);
+  });
+  const handleStageViewChangeStable = useStableCallback((next: CanvasView) => {
+    userAdjustedViewRef.current = true;
+    setStage(next);
+  });
+
   const zoomBy = (factor: number) => {
     userAdjustedViewRef.current = true;
     const bounds = stageRef.current?.getBoundingClientRect();
@@ -592,6 +629,7 @@ export function CanvasPanel(props: {
         </div>
         {listOpen ? (
           <aside
+            ref={asideRef}
             style={{ width: sidebarWidth }}
             className="relative flex shrink-0 flex-col border-r border-border bg-card/30"
           >
@@ -603,14 +641,20 @@ export function CanvasPanel(props: {
                 event.currentTarget.setPointerCapture(event.pointerId);
                 const startX = event.clientX;
                 const startWidth = sidebarWidth;
+                let nextWidth = startWidth;
                 const move = (moveEvent: PointerEvent) => {
-                  setSidebarWidth(
-                    Math.min(340, Math.max(140, startWidth + moveEvent.clientX - startX)),
+                  nextWidth = Math.min(
+                    340,
+                    Math.max(140, startWidth + moveEvent.clientX - startX),
                   );
+                  if (asideRef.current !== null) {
+                    asideRef.current.style.width = `${nextWidth}px`;
+                  }
                 };
                 const up = () => {
                   window.removeEventListener("pointermove", move);
                   window.removeEventListener("pointerup", up);
+                  setSidebarWidth(nextWidth);
                 };
                 window.addEventListener("pointermove", move);
                 window.addEventListener("pointerup", up);
@@ -651,14 +695,11 @@ export function CanvasPanel(props: {
           {view === "schematic" ? (
             derivedDocument !== null ? (
               <CircuitViewBoundary>
-                <TscircuitSchematicView
-                  circuitJson={viewerCircuitJson}
-                  height={Math.max(320, stageHeight)}
-                />
+                <TscircuitSchematicView circuitJson={viewerCircuitJson} />
               </CircuitViewBoundary>
             ) : awaitingCode ? (
               <CircuitEvaluating />
-            ) : (
+            ) : renderedDocument !== null ? (
               <CanvasRunFrameView
                 document={renderedDocument}
                 {...(props.codeSource === null || props.codeSource === undefined
@@ -667,7 +708,7 @@ export function CanvasPanel(props: {
                 activeTab="schematic"
                 className="size-full"
               />
-            )
+            ) : null
           ) : view === "board" ? (
             derivedDocument !== null ? (
               <CircuitViewBoundary>
@@ -772,14 +813,8 @@ export function CanvasPanel(props: {
               <div ref={sketchStageRef} className="relative flex min-h-80 flex-1">
                 <CanvasStage
                   view={stage}
-                  onViewChange={(next) => {
-                    userAdjustedViewRef.current = true;
-                    setStage(next);
-                  }}
-                  onBackgroundClick={() => {
-                    setSelectedRefs([]);
-                    setSelectedWire(null);
-                  }}
+                  onViewChange={handleStageViewChangeStable}
+                  onBackgroundClick={clearSelectionStable}
                 >
                   <div className="flex size-full">
                     <CanvasSchematicView
@@ -788,23 +823,21 @@ export function CanvasPanel(props: {
                       bends={canvasBends}
                       selectedRef={selectedRef}
                       selectedRefs={selectedRefs}
-                      onSelectRef={selectPart}
+                      onSelectRef={selectPartStable}
                       onSelectRefs={setSelectedRefs}
                       selectedWire={selectedWire}
                       onSelectWire={setSelectedWire}
                       {...(readOnly
                         ? {}
                         : {
-                            onDeleteSelection: deleteSelection,
+                            onDeleteSelection: deleteSelectionStable,
                             pendingPin,
-                            onPinClick: handlePinClick,
-                            onDropSymbol: placeSymbol,
-                            onResizePart: (ref: string, sizeMm: number) =>
-                              dispatchAction({ type: "resize", ref, sizeMm }),
+                            onPinClick: handlePinClickStable,
+                            onDropSymbol: placeSymbolStable,
+                            onResizePart: resizePartStable,
                             drawingParts,
                             drawingWires,
-                            onMovePart: (ref: string, x: number, y: number) =>
-                              dispatchAction({ type: "move", ref, x, y }),
+                            onMovePart: movePartStable,
                           })}
                     />
                   </div>

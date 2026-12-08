@@ -680,18 +680,38 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
   };
   const keyOfPort = (sourcePortId: string | null): string | null =>
     sourcePortId === null ? null : (pinKeysByPortId.get(sourcePortId) ?? null);
+  const portsByCell = new Map<string, CircuitJsonSchematicPort[]>();
+  for (const port of schematicPortsById.values()) {
+    const cell = `${Math.round(port.center.x * 100)}:${Math.round(port.center.y * 100)}`;
+    const bucket = portsByCell.get(cell);
+    if (bucket === undefined) portsByCell.set(cell, [port]);
+    else bucket.push(port);
+  }
   const portKeyAt = new Map<string, string | null>();
   const portIdAt = (point: CircuitJsonPoint): string | null => {
-    const key = `${Math.round(point.x * 100)}:${Math.round(point.y * 100)}`;
+    const cx = Math.round(point.x * 100);
+    const cy = Math.round(point.y * 100);
+    const key = `${cx}:${cy}`;
     const cached = portKeyAt.get(key);
     if (cached !== undefined) return cached;
-    const port = [...schematicPortsById.values()].find(
-      (entry) =>
-        Math.abs(entry.center.x - point.x) <= 0.005 && Math.abs(entry.center.y - point.y) <= 0.005,
-    );
-    const id = port?.id ?? null;
-    portKeyAt.set(key, id);
-    return id;
+    let found: string | null = null;
+    for (let dx = -1; dx <= 1 && found === null; dx += 1) {
+      for (let dy = -1; dy <= 1 && found === null; dy += 1) {
+        const bucket = portsByCell.get(`${cx + dx}:${cy + dy}`);
+        if (bucket === undefined) continue;
+        for (const entry of bucket) {
+          if (
+            Math.abs(entry.center.x - point.x) <= 0.005 &&
+            Math.abs(entry.center.y - point.y) <= 0.005
+          ) {
+            found = entry.id;
+            break;
+          }
+        }
+      }
+    }
+    portKeyAt.set(key, found);
+    return found;
   };
 
   const handledSourceTraces = new Set<string>();

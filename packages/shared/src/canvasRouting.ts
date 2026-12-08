@@ -11,70 +11,105 @@ export interface UniqueRouteSegment {
   readonly routes: ReadonlyArray<number>;
 }
 
+const lowerBoundFixed = (
+  items: ReadonlyArray<{ readonly fixed: number }>,
+  target: number,
+): number => {
+  let lo = 0;
+  let hi = items.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (items[mid]!.fixed < target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+};
+
 /** Splits coincident wire geometry at joins and returns each visible segment once. */
 export function uniqueRouteSegments(
   routes: ReadonlyArray<ReadonlyArray<RoutePoint>>,
 ): UniqueRouteSegment[] {
-  const source = routes.flatMap((route, routeIndex) =>
-    segments(route).map((segment) => ({ ...segment, routeIndex })),
-  );
+  interface OrientedSegment {
+    readonly low: number;
+    readonly high: number;
+    readonly fixed: number;
+    readonly routeIndex: number;
+  }
+  const horizontals: OrientedSegment[] = [];
+  const verticals: OrientedSegment[] = [];
+  for (let routeIndex = 0; routeIndex < routes.length; routeIndex += 1) {
+    for (const segment of segments(routes[routeIndex]!)) {
+      const horizontal = same(segment.from.y, segment.to.y);
+      if (horizontal) {
+        horizontals.push({
+          low: Math.min(segment.from.x, segment.to.x),
+          high: Math.max(segment.from.x, segment.to.x),
+          fixed: segment.from.y,
+          routeIndex,
+        });
+      } else {
+        verticals.push({
+          low: Math.min(segment.from.y, segment.to.y),
+          high: Math.max(segment.from.y, segment.to.y),
+          fixed: segment.from.x,
+          routeIndex,
+        });
+      }
+    }
+  }
+  horizontals.sort((left, right) => left.fixed - right.fixed);
+  verticals.sort((left, right) => left.fixed - right.fixed);
+
   const output = new Map<string, { from: RoutePoint; to: RoutePoint; routes: Set<number> }>();
   const keyOf = (from: RoutePoint, to: RoutePoint) => {
     const a = `${Math.round(from.x * 10) / 10},${Math.round(from.y * 10) / 10}`;
     const b = `${Math.round(to.x * 10) / 10},${Math.round(to.y * 10) / 10}`;
     return a < b ? `${a}|${b}` : `${b}|${a}`;
   };
-  for (const segment of source) {
-    const horizontal = same(segment.from.y, segment.to.y);
-    const low = horizontal
-      ? Math.min(segment.from.x, segment.to.x)
-      : Math.min(segment.from.y, segment.to.y);
-    const high = horizontal
-      ? Math.max(segment.from.x, segment.to.x)
-      : Math.max(segment.from.y, segment.to.y);
-    const fixed = horizontal ? segment.from.y : segment.from.x;
-    const cuts = [low, high];
-    for (const other of source) {
-      const otherHorizontal = same(other.from.y, other.to.y);
-      if (horizontal === otherHorizontal) {
-        const otherFixed = horizontal ? other.from.y : other.from.x;
-        if (!same(fixed, otherFixed, 0.5)) continue;
-        const a = horizontal
-          ? Math.min(other.from.x, other.to.x)
-          : Math.min(other.from.y, other.to.y);
-        const b = horizontal
-          ? Math.max(other.from.x, other.to.x)
-          : Math.max(other.from.y, other.to.y);
-        if (a > low && a < high) cuts.push(a);
-        if (b > low && b < high) cuts.push(b);
-      } else {
-        const h = horizontal ? segment : other;
-        const v = horizontal ? other : segment;
-        const x = v.from.x;
-        const y = h.from.y;
-        if (
-          x > Math.min(h.from.x, h.to.x) &&
-          x < Math.max(h.from.x, h.to.x) &&
-          y > Math.min(v.from.y, v.to.y) &&
-          y < Math.max(v.from.y, v.to.y)
-        ) {
-          cuts.push(horizontal ? x : y);
+
+  const emit = (
+    primary: ReadonlyArray<OrientedSegment>,
+    perpendicular: ReadonlyArray<OrientedSegment>,
+    horizontal: boolean,
+  ) => {
+    for (let i = 0; i < primary.length; i += 1) {
+      const segment = primary[i]!;
+      const cuts = [segment.low, segment.high];
+      let j = lowerBoundFixed(primary, segment.fixed - 0.500001);
+      while (j < primary.length) {
+        const other = primary[j]!;
+        if (other.fixed > segment.fixed + 0.500001) break;
+        if (other.low > segment.low && other.low < segment.high) cuts.push(other.low);
+        if (other.high > segment.low && other.high < segment.high) cuts.push(other.high);
+        j += 1;
+      }
+      let k = lowerBoundFixed(perpendicular, segment.low);
+      while (k < perpendicular.length) {
+        const perp = perpendicular[k]!;
+        if (perp.fixed >= segment.high) break;
+        if (perp.fixed > segment.low && segment.fixed > perp.low && segment.fixed < perp.high) {
+          cuts.push(perp.fixed);
         }
+        k += 1;
+      }
+      const ordered = cuts.length === 2 ? cuts : [...new Set(cuts)].sort((a, b) => a - b);
+      for (let index = 1; index < ordered.length; index += 1) {
+        const a = ordered[index - 1]!;
+        const b = ordered[index]!;
+        if (b - a < 0.1) continue;
+        const from = horizontal ? { x: a, y: segment.fixed } : { x: segment.fixed, y: a };
+        const to = horizontal ? { x: b, y: segment.fixed } : { x: segment.fixed, y: b };
+        const key = keyOf(from, to);
+        const existing = output.get(key);
+        if (existing) existing.routes.add(segment.routeIndex);
+        else output.set(key, { from, to, routes: new Set([segment.routeIndex]) });
       }
     }
-    const ordered = [...new Set(cuts)].sort((a, b) => a - b);
-    for (let index = 1; index < ordered.length; index += 1) {
-      const a = ordered[index - 1]!;
-      const b = ordered[index]!;
-      if (b - a < 0.1) continue;
-      const from = horizontal ? { x: a, y: fixed } : { x: fixed, y: a };
-      const to = horizontal ? { x: b, y: fixed } : { x: fixed, y: b };
-      const key = keyOf(from, to);
-      const existing = output.get(key);
-      if (existing) existing.routes.add(segment.routeIndex);
-      else output.set(key, { from, to, routes: new Set([segment.routeIndex]) });
-    }
-  }
+  };
+
+  emit(horizontals, verticals, true);
+  emit(verticals, horizontals, false);
+
   return [...output.values()].map((segment) => ({
     ...segment,
     routes: [...segment.routes],
@@ -153,56 +188,97 @@ export function visualNetGroups(wires: ReadonlyArray<readonly [string, string]>)
  * topology. Reduce each connected net to a short Manhattan spanning tree before routing, rather
  * than drawing every agent edge separately to a shared VCC/GND pin.
  */
-export function visualNetTree(
+export function visualNetTreeFromGroups(
+  groups: ReadonlyArray<VisualNetGroup>,
   wires: ReadonlyArray<readonly [string, string]>,
   pointFor: (pin: string) => RoutePoint | null,
 ): VisualNetEdge[] {
   const sourceByPair = new Map<string, number>();
   for (let index = 0; index < wires.length; index += 1) {
     const [from, to] = wires[index]!;
-    const key = [from, to].sort().join("|");
+    const key = from < to ? `${from}|${to}` : `${to}|${from}`;
     if (!sourceByPair.has(key)) sourceByPair.set(key, index);
   }
 
   const result: VisualNetEdge[] = [];
-  for (const group of visualNetGroups(wires)) {
+  for (const group of groups) {
     const { pins, sources } = group;
-    if (pins.length < 2) continue;
-    const connected = new Set<string>([pins[0]!]);
-    while (connected.size < pins.length) {
-      let best:
-        | { readonly from: string; readonly to: string; readonly distance: number }
-        | undefined;
-      for (const from of connected) {
-        const a = pointFor(from);
-        if (a === null) continue;
-        for (const to of pins) {
-          if (connected.has(to)) continue;
-          const b = pointFor(to);
-          if (b === null) continue;
-          const distance = Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
-          if (
-            best === undefined ||
-            distance < best.distance ||
-            (distance === best.distance &&
-              `${from}|${to}`.localeCompare(`${best.from}|${best.to}`) < 0)
-          ) {
-            best = { from, to, distance };
+    const count = pins.length;
+    if (count < 2) continue;
+    const points = pins.map(pointFor);
+    if (points[0] === null || points[0] === undefined) continue;
+
+    const inTree = new Uint8Array(count);
+    const bestDist = new Float64Array(count).fill(Number.POSITIVE_INFINITY);
+    const bestFrom = new Int32Array(count).fill(-1);
+    inTree[0] = 1;
+    const p0 = points[0]!;
+    for (let j = 1; j < count; j += 1) {
+      const pj = points[j];
+      if (pj === null || pj === undefined) continue;
+      bestDist[j] = Math.abs(p0.x - pj.x) + Math.abs(p0.y - pj.y);
+      bestFrom[j] = 0;
+    }
+
+    for (let step = 1; step < count; step += 1) {
+      let pickIdx = -1;
+      let pickDist = Number.POSITIVE_INFINITY;
+      let pickPair = "";
+      for (let j = 1; j < count; j += 1) {
+        if (inTree[j] === 1 || bestFrom[j] === -1) continue;
+        const d = bestDist[j]!;
+        if (d < pickDist) {
+          pickDist = d;
+          pickIdx = j;
+          pickPair = `${pins[bestFrom[j]!]!}|${pins[j]!}`;
+        } else if (d === pickDist) {
+          const candidatePair = `${pins[bestFrom[j]!]!}|${pins[j]!}`;
+          if (candidatePair.localeCompare(pickPair) < 0) {
+            pickIdx = j;
+            pickPair = candidatePair;
           }
         }
       }
-      if (best === undefined) break;
-      connected.add(best.to);
-      const key = [best.from, best.to].sort().join("|");
+      if (pickIdx === -1) break;
+      inTree[pickIdx] = 1;
+      const fromPin = pins[bestFrom[pickIdx]!]!;
+      const toPin = pins[pickIdx]!;
+      const key = fromPin < toPin ? `${fromPin}|${toPin}` : `${toPin}|${fromPin}`;
       result.push({
-        ...best,
+        from: fromPin,
+        to: toPin,
         component: pins[0]!,
         source: sourceByPair.get(key) ?? sources[0] ?? -1,
         sources,
       });
+
+      const addedPoint = points[pickIdx]!;
+      for (let j = 1; j < count; j += 1) {
+        if (inTree[j] === 1) continue;
+        const pj = points[j];
+        if (pj === null || pj === undefined) continue;
+        const d = Math.abs(addedPoint.x - pj.x) + Math.abs(addedPoint.y - pj.y);
+        if (d < bestDist[j]!) {
+          bestDist[j] = d;
+          bestFrom[j] = pickIdx;
+        } else if (d === bestDist[j]!) {
+          const newPair = `${pins[pickIdx]!}|${pins[j]!}`;
+          const oldPair = `${pins[bestFrom[j]!]!}|${pins[j]!}`;
+          if (newPair.localeCompare(oldPair) < 0) {
+            bestFrom[j] = pickIdx;
+          }
+        }
+      }
     }
   }
   return result;
+}
+
+export function visualNetTree(
+  wires: ReadonlyArray<readonly [string, string]>,
+  pointFor: (pin: string) => RoutePoint | null,
+): VisualNetEdge[] {
+  return visualNetTreeFromGroups(visualNetGroups(wires), wires, pointFor);
 }
 
 export interface RouteWireInput {
@@ -227,6 +303,8 @@ const DEFAULT_CLEARANCE = 5;
 const BEND_COST = 30;
 const OVERLAP_COST = 500;
 const CROSSING_COST = 10_000;
+/** Body penetration dominates the score so a shorter route never wins by cutting through parts. */
+const COLLISION_COST = 100_000;
 
 const facingVector = (facing: RoutePin["facing"]): RoutePoint =>
   facing === "left"
@@ -383,6 +461,292 @@ const bendCount = (route: ReadonlyArray<{ from: RoutePoint; to: RoutePoint }>): 
   return bends;
 };
 
+interface IndexedSegment {
+  readonly from: RoutePoint;
+  readonly to: RoutePoint;
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minY: number;
+  readonly maxY: number;
+  readonly netId: string | undefined;
+}
+
+const SPATIAL_CELL = 64;
+const CELL_BIAS = 512;
+const CELL_STRIDE = 1024;
+const cellKey = (cx: number, cy: number): number =>
+  (cx + CELL_BIAS) * CELL_STRIDE + (cy + CELL_BIAS);
+
+class SpatialGrid<T> {
+  private readonly cells = new Map<number, number[]>();
+  readonly items: T[] = [];
+  private stamp = 1;
+  private marks = new Int32Array(64);
+
+  insert(item: T, minX: number, minY: number, maxX: number, maxY: number): void {
+    const id = this.items.length;
+    this.items.push(item);
+    if (id >= this.marks.length) {
+      const next = new Int32Array(this.marks.length * 2);
+      next.set(this.marks);
+      this.marks = next;
+    }
+    const cx0 = Math.floor(minX / SPATIAL_CELL);
+    const cx1 = Math.floor(maxX / SPATIAL_CELL);
+    const cy0 = Math.floor(minY / SPATIAL_CELL);
+    const cy1 = Math.floor(maxY / SPATIAL_CELL);
+    for (let cx = cx0; cx <= cx1; cx += 1) {
+      for (let cy = cy0; cy <= cy1; cy += 1) {
+        const key = cellKey(cx, cy);
+        const bucket = this.cells.get(key);
+        if (bucket) bucket.push(id);
+        else this.cells.set(key, [id]);
+      }
+    }
+  }
+
+  /** Appends the ids of every item near the box to `out`, without allocating per call. */
+  collectNear(
+    minX: number,
+    minY: number,
+    maxX: number,
+    maxY: number,
+    out: number[],
+  ): void {
+    const mark = (this.stamp += 1);
+    const cx0 = Math.floor(minX / SPATIAL_CELL);
+    const cx1 = Math.floor(maxX / SPATIAL_CELL);
+    const cy0 = Math.floor(minY / SPATIAL_CELL);
+    const cy1 = Math.floor(maxY / SPATIAL_CELL);
+    for (let cx = cx0; cx <= cx1; cx += 1) {
+      for (let cy = cy0; cy <= cy1; cy += 1) {
+        const bucket = this.cells.get(cellKey(cx, cy));
+        if (bucket === undefined) continue;
+        for (let i = 0; i < bucket.length; i += 1) {
+          const id = bucket[i]!;
+          if (this.marks[id] === mark) continue;
+          this.marks[id] = mark;
+          out.push(id);
+        }
+      }
+    }
+  }
+
+  forEachNear(
+    minX: number,
+    minY: number,
+    maxX: number,
+    maxY: number,
+    visit: (item: T) => void,
+  ): void {
+    const mark = (this.stamp += 1);
+    const cx0 = Math.floor(minX / SPATIAL_CELL);
+    const cx1 = Math.floor(maxX / SPATIAL_CELL);
+    const cy0 = Math.floor(minY / SPATIAL_CELL);
+    const cy1 = Math.floor(maxY / SPATIAL_CELL);
+    for (let cx = cx0; cx <= cx1; cx += 1) {
+      for (let cy = cy0; cy <= cy1; cy += 1) {
+        const bucket = this.cells.get(cellKey(cx, cy));
+        if (bucket === undefined) continue;
+        for (let i = 0; i < bucket.length; i += 1) {
+          const id = bucket[i]!;
+          if (this.marks[id] === mark) continue;
+          this.marks[id] = mark;
+          visit(this.items[id]!);
+        }
+      }
+    }
+  }
+}
+
+const toIndexedSegment = (
+  segment: { from: RoutePoint; to: RoutePoint },
+  netId: string | undefined,
+): IndexedSegment => ({
+  from: segment.from,
+  to: segment.to,
+  minX: Math.min(segment.from.x, segment.to.x),
+  maxX: Math.max(segment.from.x, segment.to.x),
+  minY: Math.min(segment.from.y, segment.to.y),
+  maxY: Math.max(segment.from.y, segment.to.y),
+  netId,
+});
+
+interface RouteScene {
+  readonly obstacles: ReadonlyArray<RouteBox>;
+  readonly expandedBoxes: ReadonlyArray<RouteBox>;
+  readonly boxGrid: SpatialGrid<RouteBox> | null;
+  readonly channelXs: ReadonlyArray<number>;
+  readonly channelYs: ReadonlyArray<number>;
+  readonly existingSegments: ReadonlyArray<IndexedSegment>;
+  readonly segmentGrid: SpatialGrid<IndexedSegment> | null;
+  readonly clearance: number;
+  /** Maze expansions left for the whole layout; the last-resort search is the only unbounded part. */
+  readonly gridBudget: { pops: number };
+}
+
+const buildChannelCoords = (obstacles: ReadonlyArray<RouteBox>, clearance: number) => {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const box of obstacles) {
+    xs.push(box.left - clearance - 2, box.right + clearance + 2);
+    ys.push(box.top - clearance - 2, box.bottom + clearance + 2);
+  }
+  xs.sort((a, b) => a - b);
+  ys.sort((a, b) => a - b);
+  const dedupeSorted = (values: number[]) => {
+    const out: number[] = [];
+    for (const v of values) {
+      if (out.length === 0 || out[out.length - 1]! !== v) out.push(v);
+    }
+    return out;
+  };
+  return { channelXs: dedupeSorted(xs), channelYs: dedupeSorted(ys) };
+};
+
+const nearestSortedChannels = (
+  sorted: ReadonlyArray<number>,
+  extras: ReadonlyArray<number>,
+  centre: number,
+  limit = 8,
+): number[] => {
+  if (sorted.length === 0) {
+    return [...new Set(extras)]
+      .sort((left, right) => Math.abs(left - centre) - Math.abs(right - centre))
+      .slice(0, limit);
+  }
+  let lo = 0;
+  let hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (sorted[mid]! < centre) lo = mid + 1;
+    else hi = mid;
+  }
+  const pool = new Set<number>(extras);
+  let left = lo - 1;
+  let right = lo;
+  for (let taken = 0; taken < limit && (left >= 0 || right < sorted.length); taken += 1) {
+    const leftVal = left >= 0 ? sorted[left]! : Number.POSITIVE_INFINITY;
+    const rightVal = right < sorted.length ? sorted[right]! : Number.POSITIVE_INFINITY;
+    if (Math.abs(leftVal - centre) <= Math.abs(rightVal - centre)) {
+      pool.add(leftVal);
+      left -= 1;
+    } else {
+      pool.add(rightVal);
+      right += 1;
+    }
+  }
+  return [...pool]
+    .sort((a, b) => Math.abs(a - centre) - Math.abs(b - centre))
+    .slice(0, limit);
+};
+
+const buildRouteScene = (
+  obstacles: ReadonlyArray<RouteBox>,
+  clearance: number,
+  existing?: ReadonlyArray<ReadonlyArray<RoutePoint>>,
+  existingNetIds?: ReadonlyArray<string>,
+): RouteScene => {
+  const expandedBoxes = obstacles.map((box) => expand(box, clearance));
+  let boxGrid: SpatialGrid<RouteBox> | null = null;
+  if (expandedBoxes.length > 16) {
+    boxGrid = new SpatialGrid<RouteBox>();
+    for (const box of expandedBoxes) {
+      boxGrid.insert(box, box.left, box.top, box.right, box.bottom);
+    }
+  }
+  const { channelXs, channelYs } = buildChannelCoords(obstacles, clearance);
+
+  const existingSegments: IndexedSegment[] = [];
+  if (existing !== undefined) {
+    for (let index = 0; index < existing.length; index += 1) {
+      const netId = existingNetIds?.[index];
+      for (const seg of segments(existing[index]!)) {
+        existingSegments.push(toIndexedSegment(seg, netId));
+      }
+    }
+  }
+  let segmentGrid: SpatialGrid<IndexedSegment> | null = null;
+  if (existingSegments.length > 16) {
+    segmentGrid = new SpatialGrid<IndexedSegment>();
+    for (const seg of existingSegments) {
+      segmentGrid.insert(seg, seg.minX - 2, seg.minY - 2, seg.maxX + 2, seg.maxY + 2);
+    }
+  }
+  return {
+    obstacles,
+    expandedBoxes,
+    boxGrid,
+    channelXs,
+    channelYs,
+    existingSegments,
+    segmentGrid,
+    clearance,
+    gridBudget: { pops: GRID_TOTAL_POPS },
+  };
+};
+
+export interface WireRouter {
+  route(input: Omit<RouteWireInput, "obstacles" | "existing" | "existingNetIds" | "clearance">): RoutePoint[];
+  addRoute(route: ReadonlyArray<RoutePoint>, netId?: string): void;
+}
+
+/**
+ * Stateful wire router that pre-indexes part bounding boxes once and incrementally indexes each
+ * routed wire, avoiding O(W^2) segment scanning when routing an entire schematic.
+ */
+export function createWireRouter(
+  obstacles: ReadonlyArray<RouteBox>,
+  clearance = DEFAULT_CLEARANCE,
+): WireRouter {
+  const expandedBoxes = obstacles.map((box) => expand(box, clearance));
+  const boxGrid = expandedBoxes.length > 16 ? new SpatialGrid<RouteBox>() : null;
+  if (boxGrid !== null) {
+    for (const box of expandedBoxes) {
+      boxGrid.insert(box, box.left, box.top, box.right, box.bottom);
+    }
+  }
+  const { channelXs, channelYs } = buildChannelCoords(obstacles, clearance);
+  const existingSegments: IndexedSegment[] = [];
+  const segmentGrid = new SpatialGrid<IndexedSegment>();
+  const scene: RouteScene = {
+    obstacles,
+    expandedBoxes,
+    boxGrid,
+    channelXs,
+    channelYs,
+    existingSegments,
+    segmentGrid,
+    clearance,
+    gridBudget: { pops: GRID_TOTAL_POPS },
+  };
+  return {
+    route(input) {
+      return routeWireWithScene(
+        {
+          ...input,
+          obstacles,
+          clearance,
+        },
+        scene,
+      );
+    },
+    addRoute(route, netId) {
+      for (const seg of segments(route)) {
+        const indexed = toIndexedSegment(seg, netId);
+        existingSegments.push(indexed);
+        segmentGrid.insert(
+          indexed,
+          indexed.minX - 2,
+          indexed.minY - 2,
+          indexed.maxX + 2,
+          indexed.maxY + 2,
+        );
+      }
+    },
+  };
+}
+
 interface ScoredRoute {
   readonly points: ReadonlyArray<RoutePoint>;
   readonly collision: number;
@@ -391,13 +755,25 @@ interface ScoredRoute {
   readonly score: number;
 }
 
+/** Scratch ids for the two spatial queries in a score; cleared per segment. */
+const nearBoxes: number[] = [];
+const nearSegments: number[] = [];
+
+/**
+ * Scores one candidate route. `skipAbove` is the score of a clean route already in hand: a
+ * candidate whose length and bends alone exceed it cannot win, so the spatial scans are skipped.
+ */
 const scoreRoute = (
   points: ReadonlyArray<RoutePoint>,
   input: RouteWireInput,
-  boxes: ReadonlyArray<RouteBox>,
-  existingSegments: ReadonlyArray<{ from: RoutePoint; to: RoutePoint; netId?: string | undefined }>,
-): ScoredRoute => {
+  scene: RouteScene,
+  skipAbove?: number,
+): ScoredRoute | null => {
   const route = segments(points);
+  let length = 0;
+  for (const segment of route) length += segmentLength(segment);
+  const bends = bendCount(route);
+  if (skipAbove !== undefined && length + bends * BEND_COST > skipAbove) return null;
   const stub = input.stub ?? DEFAULT_STUB;
   const fromStubLength = input.fromStub ?? stub;
   const toStubLength = input.toStub ?? stub;
@@ -405,45 +781,109 @@ const scoreRoute = (
   // after the route turns. Any segment incident to the stub is that lead, not a crossing.
   const fromStubPoint = offset(input.from, facingVector(input.from.facing), fromStubLength);
   const toStubPoint = offset(input.to, facingVector(input.to.facing), toStubLength);
-  const touches = (segment: { from: RoutePoint; to: RoutePoint }, point: RoutePoint) =>
-    (same(segment.from.x, point.x, 0.5) && same(segment.from.y, point.y, 0.5)) ||
-    (same(segment.to.x, point.x, 0.5) && same(segment.to.y, point.y, 0.5));
   let collision = 0;
-  let length = 0;
   let overlap = 0;
   let crossings = 0;
   for (let index = 0; index < route.length; index += 1) {
     const segment = route[index]!;
-    length += segmentLength(segment);
-    for (const box of boxes) {
-      // Every other part stays a full obstacle, clearance included.
-      const ownLead =
-        (fromStubLength > 0 && box.ref === input.fromRef && touches(segment, fromStubPoint)) ||
-        (toStubLength > 0 && box.ref === input.toRef && touches(segment, toStubPoint));
-      if (ownLead) continue;
-      collision += insideLength(segment, expand(box, input.clearance ?? DEFAULT_CLEARANCE));
+    const sMinX = Math.min(segment.from.x, segment.to.x);
+    const sMaxX = Math.max(segment.from.x, segment.to.x);
+    const sMinY = Math.min(segment.from.y, segment.to.y);
+    const sMaxY = Math.max(segment.from.y, segment.to.y);
+
+    nearBoxes.length = 0;
+    if (scene.boxGrid !== null) {
+      scene.boxGrid.collectNear(sMinX, sMinY, sMaxX, sMaxY, nearBoxes);
+      for (let hit = 0; hit < nearBoxes.length; hit += 1) {
+        collision += boxOverlap(segment, scene.boxGrid.items[nearBoxes[hit]!]!, input, fromStubPoint, toStubPoint, fromStubLength, toStubLength);
+      }
+    } else {
+      for (const box of scene.expandedBoxes) {
+        collision += boxOverlap(segment, box, input, fromStubPoint, toStubPoint, fromStubLength, toStubLength);
+      }
     }
-    for (const other of existingSegments) {
-      overlap += sharedLength(segment, other);
-      if (
-        intersectsWithoutSharedEndpoint(
-          segment,
-          other,
-          input.netId !== undefined && other.netId === input.netId,
-        )
-      ) {
-        crossings += 1;
+
+    nearSegments.length = 0;
+    if (scene.segmentGrid !== null && scene.existingSegments.length > 16) {
+      scene.segmentGrid.collectNear(sMinX - 2, sMinY - 2, sMaxX + 2, sMaxY + 2, nearSegments);
+      for (let hit = 0; hit < nearSegments.length; hit += 1) {
+        const other = scene.segmentGrid.items[nearSegments[hit]!]!;
+        overlap += sharedLength(segment, other);
+        if (
+          intersectsWithoutSharedEndpoint(
+            segment,
+            other,
+            input.netId !== undefined && other.netId === input.netId,
+          )
+        ) {
+          crossings += 1;
+        }
+      }
+    } else {
+      for (const other of scene.existingSegments) {
+        if (
+          other.maxX < sMinX - 2 ||
+          other.minX > sMaxX + 2 ||
+          other.maxY < sMinY - 2 ||
+          other.minY > sMaxY + 2
+        ) {
+          continue;
+        }
+        overlap += sharedLength(segment, other);
+        if (
+          intersectsWithoutSharedEndpoint(
+            segment,
+            other,
+            input.netId !== undefined && other.netId === input.netId,
+          )
+        ) {
+          crossings += 1;
+        }
       }
     }
   }
   return {
-    points: simplifyRoute(points),
+    points,
     collision,
     overlap,
     crossings,
     score:
-      length + bendCount(route) * BEND_COST + overlap * OVERLAP_COST + crossings * CROSSING_COST,
+      length +
+      bends * BEND_COST +
+      collision * COLLISION_COST +
+      overlap * OVERLAP_COST +
+      crossings * CROSSING_COST,
   };
+};
+
+/** Length of one segment inside a part body, exempting the lead that leaves its own pin. */
+const boxOverlap = (
+  segment: { from: RoutePoint; to: RoutePoint },
+  box: RouteBox,
+  input: RouteWireInput,
+  fromStubPoint: RoutePoint,
+  toStubPoint: RoutePoint,
+  fromStubLength: number,
+  toStubLength: number,
+): number => {
+  const sMinX = Math.min(segment.from.x, segment.to.x);
+  const sMaxX = Math.max(segment.from.x, segment.to.x);
+  const sMinY = Math.min(segment.from.y, segment.to.y);
+  const sMaxY = Math.max(segment.from.y, segment.to.y);
+  if (box.right <= sMinX || box.left >= sMaxX || box.bottom <= sMinY || box.top >= sMaxY) return 0;
+  const touches = (point: RoutePoint) =>
+    (same(segment.from.x, point.x, 0.5) && same(segment.from.y, point.y, 0.5)) ||
+    (same(segment.to.x, point.x, 0.5) && same(segment.to.y, point.y, 0.5));
+  // Only the short lead from the pin to its stub may sit inside the symbol it belongs to. The old
+  // rule exempted any segment touching the stub, so a route could run straight through the part.
+  let lead = 0;
+  if (fromStubLength > 0 && box.ref === input.fromRef && touches(fromStubPoint)) {
+    lead += insideLength({ from: input.from, to: fromStubPoint }, box);
+  }
+  if (toStubLength > 0 && box.ref === input.toRef && touches(toStubPoint)) {
+    lead += insideLength({ from: input.to, to: toStubPoint }, box);
+  }
+  return Math.max(0, insideLength(segment, box) - lead);
 };
 
 /**
@@ -451,6 +891,16 @@ const scoreRoute = (
  * path that avoids part bodies and steers clear of the wires already drawn.
  */
 export function routeWire(input: RouteWireInput): RoutePoint[] {
+  const scene = buildRouteScene(
+    input.obstacles,
+    input.clearance ?? DEFAULT_CLEARANCE,
+    input.existing,
+    input.existingNetIds,
+  );
+  return routeWireWithScene(input, scene);
+}
+
+function routeWireWithScene(input: RouteWireInput, scene: RouteScene): RoutePoint[] {
   const stub = input.stub ?? DEFAULT_STUB;
   const fromStubLength = input.fromStub ?? stub;
   const toStubLength = input.toStub ?? stub;
@@ -461,7 +911,6 @@ export function routeWire(input: RouteWireInput): RoutePoint[] {
   const startDirection = facingVector(input.from.facing);
   const endDirection = facingVector(input.to.facing);
 
-  const candidates: RoutePoint[][] = [];
   const heads = (origin: RoutePoint, direction: RoutePoint, target: RoutePoint) => {
     const dx = target.x - origin.x;
     const dy = target.y - origin.y;
@@ -469,12 +918,13 @@ export function routeWire(input: RouteWireInput): RoutePoint[] {
     if (length === 0) return false;
     return (dx * direction.x + dy * direction.y) / length >= 0;
   };
+  const simpleCandidates: RoutePoint[][] = [];
   if (
     (same(startStub.x, endStub.x) || same(startStub.y, endStub.y)) &&
     heads(start, startDirection, end) &&
     heads(end, endDirection, start)
   ) {
-    candidates.push([start, startStub, endStub, end]);
+    simpleCandidates.push([start, startStub, endStub, end]);
   }
 
   const horizontalFirst: RoutePoint[] = [
@@ -491,29 +941,60 @@ export function routeWire(input: RouteWireInput): RoutePoint[] {
     endStub,
     end,
   ];
-  candidates.push(horizontalFirst, verticalFirst);
+  simpleCandidates.push(horizontalFirst, verticalFirst);
 
-  const xs = new Set<number>([(startStub.x + endStub.x) / 2, startStub.x, endStub.x]);
-  const ys = new Set<number>([(startStub.y + endStub.y) / 2, startStub.y, endStub.y]);
-  const clearance = input.clearance ?? DEFAULT_CLEARANCE;
-  for (const box of input.obstacles) {
-    xs.add(box.left - clearance - 2);
-    xs.add(box.right + clearance + 2);
-    ys.add(box.top - clearance - 2);
-    ys.add(box.bottom + clearance + 2);
-  }
+  const pickBest = (routesList: ReadonlyArray<RoutePoint[]>, initialBest?: ScoredRoute) => {
+    let bestClean: ScoredRoute | undefined =
+      initialBest !== undefined && initialBest.collision <= 0.5 ? initialBest : undefined;
+    let bestAny: ScoredRoute | undefined = initialBest;
+    for (const candidate of routesList) {
+      const scored = scoreRoute(candidate, input, scene, bestClean?.score);
+      if (scored === null) continue;
+      if (bestAny === undefined || scored.score < bestAny.score) bestAny = scored;
+      if (scored.collision <= 0.5 && (bestClean === undefined || scored.score < bestClean.score)) {
+        bestClean = scored;
+      }
+    }
+    return bestClean ?? bestAny;
+  };
+
+  const settle = (best: ScoredRoute) =>
+    best.points.length > 0 ? simplifyRoute(best.points) : [start, startStub, endStub, end];
+  const isFullyClean = (scored: ScoredRoute | undefined) =>
+    scored !== undefined &&
+    scored.collision <= 0.5 &&
+    scored.overlap <= 0.5 &&
+    scored.crossings === 0;
+
+  // A clean two-corner route is already the shortest orthogonal path with the fewest bends, so no
+  // channel detour can score lower. Settle it before searching the rest of the channel set.
+  const simpleBest = pickBest(simpleCandidates);
+  if (isFullyClean(simpleBest)) return settle(simpleBest!);
+
+  const candidates: RoutePoint[][] = [];
   const outer = Math.max(stub, fromStubLength, toStubLength);
-  xs.add(Math.min(startStub.x, endStub.x) - outer);
-  xs.add(Math.max(startStub.x, endStub.x) + outer);
-  ys.add(Math.min(startStub.y, endStub.y) - outer);
-  ys.add(Math.max(startStub.y, endStub.y) + outer);
-
-  const nearestChannels = (channels: Set<number>, centre: number) =>
-    [...channels]
-      .sort((left, right) => Math.abs(left - centre) - Math.abs(right - centre))
-      .slice(0, 8);
-  const xChannels = nearestChannels(xs, (startStub.x + endStub.x) / 2);
-  const yChannels = nearestChannels(ys, (startStub.y + endStub.y) / 2);
+  const xChannels = nearestSortedChannels(
+    scene.channelXs,
+    [
+      (startStub.x + endStub.x) / 2,
+      startStub.x,
+      endStub.x,
+      Math.min(startStub.x, endStub.x) - outer,
+      Math.max(startStub.x, endStub.x) + outer,
+    ],
+    (startStub.x + endStub.x) / 2,
+  );
+  const yChannels = nearestSortedChannels(
+    scene.channelYs,
+    [
+      (startStub.y + endStub.y) / 2,
+      startStub.y,
+      endStub.y,
+      Math.min(startStub.y, endStub.y) - outer,
+      Math.max(startStub.y, endStub.y) + outer,
+    ],
+    (startStub.y + endStub.y) / 2,
+  );
   for (const x of xChannels) {
     candidates.push([start, startStub, { x, y: startStub.y }, { x, y: endStub.y }, endStub, end]);
   }
@@ -521,32 +1002,8 @@ export function routeWire(input: RouteWireInput): RoutePoint[] {
     candidates.push([start, startStub, { x: startStub.x, y }, { x: endStub.x, y }, endStub, end]);
   }
 
-  const existing = input.existing ?? [];
-  const existingSegments = existing.flatMap((route, index) =>
-    segments(route).map((segment) => ({
-      ...segment,
-      netId: input.existingNetIds?.[index],
-    })),
-  );
-  const score = (route: RoutePoint[]) =>
-    scoreRoute(route, input, input.obstacles, existingSegments);
-  const pick = (scored: ReadonlyArray<ScoredRoute>) => {
-    const clean = scored.filter((candidate) => candidate.collision <= 0.5);
-    return [...(clean.length > 0 ? clean : scored)].sort(
-      (left, right) => left.score - right.score,
-    )[0];
-  };
-
-  const simple = candidates.map(score);
-  const simpleBest = pick(simple);
-  if (
-    simpleBest !== undefined &&
-    simpleBest.collision <= 0.5 &&
-    simpleBest.overlap <= 0.5 &&
-    simpleBest.crossings === 0
-  ) {
-    return simpleBest.points.length > 0 ? [...simpleBest.points] : [start, startStub, endStub, end];
-  }
+  const channelBest = pickBest(candidates, simpleBest);
+  if (isFullyClean(channelBest)) return settle(channelBest!);
 
   // A crowded corner can block every one-channel route. Try two-channel detours through a grid of
   // every part edge; only the wires that need it pay for this larger search.
@@ -573,9 +1030,19 @@ export function routeWire(input: RouteWireInput): RoutePoint[] {
       ]);
     }
   }
-  let best = pick([...simple, ...combined.map(score)]);
-  if (best !== undefined && (best.collision > 0.5 || best.overlap > 0.5 || best.crossings > 0)) {
-    const maze = gridRoute(input, startStub, endStub);
+  let best = pickBest(combined, channelBest);
+  if (
+    best !== undefined &&
+    scene.gridBudget.pops > 0 &&
+    (best.collision > 0.5 || best.overlap > 0.5 || best.crossings > 0)
+  ) {
+    const maze = gridRoute(
+      input,
+      startStub,
+      endStub,
+      scene,
+      Math.min(GRID_CALL_POPS, scene.gridBudget.pops),
+    );
     if (maze !== null && maze.length > 0) {
       const first = maze[0]!;
       const last = maze[maze.length - 1]!;
@@ -588,7 +1055,7 @@ export function routeWire(input: RouteWireInput): RoutePoint[] {
         endStub,
         end,
       ]);
-      const scoredMaze = scoreRoute(mazePoints, input, input.obstacles, existingSegments);
+      const scoredMaze = scoreRoute(mazePoints, input, scene)!;
       if (
         scoredMaze.collision <= 1 &&
         (best.collision > 1 ||
@@ -599,58 +1066,137 @@ export function routeWire(input: RouteWireInput): RoutePoint[] {
       }
     }
   }
-  return best?.points.length ? [...best.points] : [start, startStub, endStub, end];
+  return best?.points.length ? simplifyRoute(best.points) : [start, startStub, endStub, end];
 }
 
 const GRID_STEP = 8;
 const GRID_MARGIN = 24;
+/**
+ * Expansions the last-resort maze may spend on one layout. A jammed sheet sends every wire into
+ * that search and rejects nearly all of its answers, so a total budget keeps an edit from freezing
+ * the canvas; once it is gone the channel routes are the answer, which is what a jammed sheet drew
+ * anyway. A single search that finds a usable detour needs well under the per-call cap; the ones
+ * that run past it are the searches that come back worse, so cutting them short costs no routes.
+ */
+const GRID_TOTAL_POPS = 256_000;
+const GRID_CALL_POPS = 32_000;
 const GRID_BEND_COST = 5;
 const GRID_OVERLAP_COST = 1_000;
 
-interface GridNode {
-  readonly key: number;
-  readonly estimate: number;
+/**
+ * A* working memory shared by every wire. Buffers only grow, and an epoch stamp stands in for
+ * clearing each cost slot, so a crowded sheet never allocates a new grid per wire.
+ */
+interface GridScratch {
+  cells: number;
+  states: number;
+  blocked: Uint8Array;
+  occupancy: Uint8Array;
+  costs: Int32Array;
+  cameFrom: Int32Array;
+  stamp: Int32Array;
+  epoch: number;
+  heapKeys: Int32Array;
+  heapEstimates: Int32Array;
+  heapSize: number;
+  poppedKey: number;
 }
 
-class MinHeap {
-  private readonly nodes: GridNode[] = [];
+const gridScratch: GridScratch = {
+  cells: 0,
+  states: 0,
+  blocked: new Uint8Array(0),
+  occupancy: new Uint8Array(0),
+  costs: new Int32Array(0),
+  cameFrom: new Int32Array(0),
+  stamp: new Int32Array(0),
+  epoch: 0,
+  heapKeys: new Int32Array(0),
+  heapEstimates: new Int32Array(0),
+  heapSize: 0,
+  poppedKey: 0,
+};
 
-  get size(): number {
-    return this.nodes.length;
+function gridSession(cells: number): GridScratch {
+  const states = cells * 4;
+  if (gridScratch.cells < cells) {
+    gridScratch.blocked = new Uint8Array(cells);
+    gridScratch.occupancy = new Uint8Array(cells);
+    gridScratch.cells = cells;
   }
+  if (gridScratch.states < states) {
+    gridScratch.costs = new Int32Array(states);
+    gridScratch.cameFrom = new Int32Array(states);
+    gridScratch.stamp = new Int32Array(states);
+    gridScratch.states = states;
+  }
+  if (gridScratch.heapKeys.length < Math.min(states + 8, 1 << 16)) {
+    const capacity = Math.min(states + 8, 1 << 16);
+    gridScratch.heapKeys = new Int32Array(capacity);
+    gridScratch.heapEstimates = new Int32Array(capacity);
+  }
+  gridScratch.epoch += 1;
+  if (gridScratch.epoch >= 0x3fffffff) {
+    gridScratch.stamp.fill(0);
+    gridScratch.epoch = 1;
+  }
+  gridScratch.heapSize = 0;
+  gridScratch.blocked.fill(0, 0, cells);
+  gridScratch.occupancy.fill(0, 0, cells);
+  return gridScratch;
+}
 
-  push(node: GridNode): void {
-    this.nodes.push(node);
-    let index = this.nodes.length - 1;
-    while (index > 0) {
-      const parent = Math.floor((index - 1) / 2);
-      if (this.nodes[parent]!.estimate <= node.estimate) break;
-      this.nodes[index] = this.nodes[parent]!;
-      index = parent;
-    }
-    this.nodes[index] = node;
+function heapPush(scratch: GridScratch, key: number, estimate: number): void {
+  if (scratch.heapSize >= scratch.heapKeys.length) {
+    const grownKeys = new Int32Array(scratch.heapKeys.length * 2);
+    const grownEstimates = new Int32Array(scratch.heapEstimates.length * 2);
+    grownKeys.set(scratch.heapKeys);
+    grownEstimates.set(scratch.heapEstimates);
+    scratch.heapKeys = grownKeys;
+    scratch.heapEstimates = grownEstimates;
   }
+  const keys = scratch.heapKeys;
+  const estimates = scratch.heapEstimates;
+  let index = scratch.heapSize;
+  scratch.heapSize += 1;
+  while (index > 0) {
+    const parent = (index - 1) >> 1;
+    if (estimates[parent]! <= estimate) break;
+    keys[index] = keys[parent]!;
+    estimates[index] = estimates[parent]!;
+    index = parent;
+  }
+  keys[index] = key;
+  estimates[index] = estimate;
+}
 
-  pop(): GridNode | undefined {
-    const first = this.nodes[0];
-    const last = this.nodes.pop();
-    if (first === undefined || last === undefined || this.nodes.length === 0) return first;
-    let index = 0;
-    while (true) {
-      const left = index * 2 + 1;
-      const right = left + 1;
-      if (left >= this.nodes.length) break;
-      const child =
-        right < this.nodes.length && this.nodes[right]!.estimate < this.nodes[left]!.estimate
-          ? right
-          : left;
-      if (this.nodes[child]!.estimate >= last.estimate) break;
-      this.nodes[index] = this.nodes[child]!;
-      index = child;
-    }
-    this.nodes[index] = last;
-    return first;
+/** Pops the cheapest state, returning its estimate and leaving the key in `poppedKey`. */
+function heapPop(scratch: GridScratch): number {
+  const keys = scratch.heapKeys;
+  const estimates = scratch.heapEstimates;
+  const firstKey = keys[0]!;
+  const firstEstimate = estimates[0]!;
+  const lastIndex = scratch.heapSize - 1;
+  const lastKey = keys[lastIndex]!;
+  const lastEstimate = estimates[lastIndex]!;
+  scratch.heapSize = lastIndex;
+  scratch.poppedKey = firstKey;
+  if (lastIndex === 0) return firstEstimate;
+  let index = 0;
+  while (true) {
+    const left = index * 2 + 1;
+    if (left >= lastIndex) break;
+    const right = left + 1;
+    const child =
+      right < lastIndex && estimates[right]! < estimates[left]! ? right : left;
+    if (estimates[child]! >= lastEstimate) break;
+    keys[index] = keys[child]!;
+    estimates[index] = estimates[child]!;
+    index = child;
   }
+  keys[index] = lastKey;
+  estimates[index] = lastEstimate;
+  return firstEstimate;
 }
 
 /** Last-resort maze search for a crowded corner where every two-channel detour hits a part. */
@@ -658,52 +1204,74 @@ function gridRoute(
   input: RouteWireInput,
   startStub: RoutePoint,
   endStub: RoutePoint,
+  scene: RouteScene,
+  budget: number,
 ): RoutePoint[] | null {
-  const clearance = input.clearance ?? DEFAULT_CLEARANCE;
-  const xs = [startStub.x, endStub.x];
-  const ys = [startStub.y, endStub.y];
-  for (const box of input.obstacles) {
-    xs.push(box.left - clearance, box.right + clearance);
-    ys.push(box.top - clearance, box.bottom + clearance);
+  // The maze must see the whole sheet the same way the channel search does, or its detour can run
+  // outside a clipped window and be rejected where a wider search would have found a clean route.
+  let minX = Math.min(startStub.x, endStub.x) - GRID_MARGIN;
+  let maxX = Math.max(startStub.x, endStub.x) + GRID_MARGIN;
+  let minY = Math.min(startStub.y, endStub.y) - GRID_MARGIN;
+  let maxY = Math.max(startStub.y, endStub.y) + GRID_MARGIN;
+  for (const box of scene.expandedBoxes) {
+    if (box.left - GRID_MARGIN < minX) minX = box.left - GRID_MARGIN;
+    if (box.right + GRID_MARGIN > maxX) maxX = box.right + GRID_MARGIN;
+    if (box.top - GRID_MARGIN < minY) minY = box.top - GRID_MARGIN;
+    if (box.bottom + GRID_MARGIN > maxY) maxY = box.bottom + GRID_MARGIN;
   }
-  const minX = Math.min(...xs) - GRID_MARGIN;
-  const maxX = Math.max(...xs) + GRID_MARGIN;
-  const minY = Math.min(...ys) - GRID_MARGIN;
-  const maxY = Math.max(...ys) + GRID_MARGIN;
-  const cols = Math.max(2, Math.ceil((maxX - minX) / GRID_STEP) + 1);
-  const rows = Math.max(2, Math.ceil((maxY - minY) / GRID_STEP) + 1);
-  const cellX = (x: number) => Math.max(0, Math.min(cols - 1, Math.round((x - minX) / GRID_STEP)));
-  const cellY = (y: number) => Math.max(0, Math.min(rows - 1, Math.round((y - minY) / GRID_STEP)));
-  const worldX = (gx: number) => minX + gx * GRID_STEP;
-  const worldY = (gy: number) => minY + gy * GRID_STEP;
+
+  const step = GRID_STEP;
+  const spanX = Math.max(GRID_STEP, maxX - minX);
+  const spanY = Math.max(GRID_STEP, maxY - minY);
+  const cols = Math.max(2, Math.ceil(spanX / step) + 1);
+  const rows = Math.max(2, Math.ceil(spanY / step) + 1);
+  const cellX = (x: number) => Math.max(0, Math.min(cols - 1, Math.round((x - minX) / step)));
+  const cellY = (y: number) => Math.max(0, Math.min(rows - 1, Math.round((y - minY) / step)));
+  const worldX = (gx: number) => minX + gx * step;
+  const worldY = (gy: number) => minY + gy * step;
   const cellIndex = (gx: number, gy: number) => gy * cols + gx;
 
-  const blocked = new Uint8Array(cols * rows);
-  for (const box of input.obstacles) {
-    const left = cellX(box.left - clearance);
-    const right = cellX(box.right + clearance);
-    const top = cellY(box.top - clearance);
-    const bottom = cellY(box.bottom + clearance);
+  const scratch = gridSession(cols * rows);
+  const epoch = scratch.epoch;
+  const blocked = scratch.blocked;
+  const occupancy = scratch.occupancy;
+  const costs = scratch.costs;
+  const stamp = scratch.stamp;
+  const cameFrom = scratch.cameFrom;
+
+  for (const box of scene.expandedBoxes) {
+    if (box.right < minX || box.left > maxX || box.bottom < minY || box.top > maxY) continue;
+    const left = cellX(box.left);
+    const right = cellX(box.right);
+    const top = cellY(box.top);
+    const bottom = cellY(box.bottom);
     for (let gy = top; gy <= bottom; gy += 1) {
-      for (let gx = left; gx <= right; gx += 1) blocked[cellIndex(gx, gy)] = 1;
+      const rowOffset = gy * cols;
+      for (let gx = left; gx <= right; gx += 1) blocked[rowOffset + gx] = 1;
     }
   }
 
-  const occupancy = new Uint8Array(cols * rows);
-  for (const route of input.existing ?? []) {
-    for (const segment of segments(route)) {
-      const steps = Math.ceil(segmentLength(segment) / 2);
-      for (let index = 0; index <= steps; index += 1) {
-        const x = segment.from.x + ((segment.to.x - segment.from.x) * index) / Math.max(1, steps);
-        const y = segment.from.y + ((segment.to.y - segment.from.y) * index) / Math.max(1, steps);
-        occupancy[cellIndex(cellX(x), cellY(y))] = 1;
-      }
+  const rasterizeSegment = (segment: IndexedSegment) => {
+    if (segment.maxX < minX || segment.minX > maxX || segment.maxY < minY || segment.minY > maxY) {
+      return;
     }
+    const steps = Math.max(1, Math.ceil(segmentLength(segment) / 2));
+    for (let index = 0; index <= steps; index += 1) {
+      const x = segment.from.x + ((segment.to.x - segment.from.x) * index) / steps;
+      const y = segment.from.y + ((segment.to.y - segment.from.y) * index) / steps;
+      if (x < minX || x > maxX || y < minY || y > maxY) continue;
+      occupancy[cellIndex(cellX(x), cellY(y))] = 1;
+    }
+  };
+  if (scene.segmentGrid !== null && scene.existingSegments.length > 16) {
+    scene.segmentGrid.forEachNear(minX, minY, maxX, maxY, rasterizeSegment);
+  } else {
+    for (const segment of scene.existingSegments) rasterizeSegment(segment);
   }
 
   const startDirection = facingVector(input.from.facing);
-  const startX = cellX(startStub.x + startDirection.x * GRID_STEP);
-  const startY = cellY(startStub.y + startDirection.y * GRID_STEP);
+  const startX = cellX(startStub.x + startDirection.x * step);
+  const startY = cellY(startStub.y + startDirection.y * step);
   const goalX = cellX(endStub.x);
   const goalY = cellY(endStub.y);
   // Continue out of the source pin. Starting the maze at the snapped stub cell can choose the
@@ -718,31 +1286,30 @@ function gridRoute(
     [0, -1],
   ] as const;
   const stateKey = (gx: number, gy: number, direction: number) => (gy * cols + gx) * 4 + direction;
-  const costs = new Float64Array(cols * rows * 4).fill(Number.POSITIVE_INFINITY);
-  const cameFrom = new Int32Array(cols * rows * 4).fill(-1);
-  const heap = new MinHeap();
   const startDirectionIndex = directions.findIndex(
     ([dx, dy]) => dx === startDirection.x && dy === startDirection.y,
   );
   const initialDirection = Math.max(0, startDirectionIndex);
   const initialKey = stateKey(startX, startY, initialDirection);
   costs[initialKey] = 0;
-  heap.push({
-    key: initialKey,
-    estimate: Math.abs(startX - goalX) + Math.abs(startY - goalY),
-  });
+  stamp[initialKey] = epoch;
+  cameFrom[initialKey] = -1;
+  heapPush(scratch, initialKey, Math.abs(startX - goalX) + Math.abs(startY - goalY));
 
   let goalKey: number | null = null;
-  while (heap.size > 0) {
-    const current = heap.pop()!;
-    const cell = Math.floor(current.key / 4);
-    const direction = current.key % 4;
+  let pops = 0;
+  while (scratch.heapSize > 0 && pops < budget) {
+    pops += 1;
+    const estimate = heapPop(scratch);
+    const key = scratch.poppedKey;
+    const cell = Math.floor(key / 4);
+    const direction = key % 4;
     const gx = cell % cols;
     const gy = Math.floor(cell / cols);
-    const cost = costs[current.key]!;
-    if (current.estimate > cost + Math.abs(gx - goalX) + Math.abs(gy - goalY)) continue;
+    const cost = costs[key]!;
+    if (estimate > cost + Math.abs(gx - goalX) + Math.abs(gy - goalY)) continue;
     if (gx === goalX && gy === goalY) {
-      goalKey = current.key;
+      goalKey = key;
       break;
     }
     for (let next = 0; next < 4; next += 1) {
@@ -757,13 +1324,15 @@ function gridRoute(
         1 +
         (next === direction ? 0 : GRID_BEND_COST) +
         occupancy[nextCell]! * GRID_OVERLAP_COST;
-      const key = stateKey(nx, ny, next);
-      if (nextCost >= costs[key]!) continue;
-      costs[key] = nextCost;
-      cameFrom[key] = current.key;
-      heap.push({ key, estimate: nextCost + Math.abs(nx - goalX) + Math.abs(ny - goalY) });
+      const nextKey = stateKey(nx, ny, next);
+      if (stamp[nextKey] === epoch && nextCost >= costs[nextKey]!) continue;
+      costs[nextKey] = nextCost;
+      stamp[nextKey] = epoch;
+      cameFrom[nextKey] = key;
+      heapPush(scratch, nextKey, nextCost + Math.abs(nx - goalX) + Math.abs(ny - goalY));
     }
   }
+  scene.gridBudget.pops -= pops;
   if (goalKey === null) return null;
 
   const cells: RoutePoint[] = [];

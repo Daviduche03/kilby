@@ -150,6 +150,15 @@ export async function createCanvas3dRenderer(
   }
 
   let materials = new Map<string, ThreeMaterial>();
+  let boxInstances = new Map<
+    string,
+    {
+      readonly material: ThreeMaterial;
+      readonly transforms: Array<readonly [number, number, number, number, number, number, number]>;
+    }
+  >();
+  const unitBox = new three.BoxGeometry(1, 1, 1);
+  const instanceMatrix = new three.Matrix4();
 
   function material(color: string, roughness: number, metalness: number) {
     const key = `${color}:${roughness}:${metalness}`;
@@ -164,6 +173,46 @@ export async function createCanvas3dRenderer(
     resources.push(created);
     materials.set(key, created);
     return created;
+  }
+
+  function queueBox(
+    size: readonly [number, number, number],
+    position: readonly [number, number, number],
+    rotation: number,
+    color: string,
+    roughness: number,
+    metalness: number,
+  ) {
+    const key = `${color}:${roughness}:${metalness}`;
+    let batch = boxInstances.get(key);
+    if (batch === undefined) {
+      batch = { material: material(color, roughness, metalness), transforms: [] };
+      boxInstances.set(key, batch);
+    }
+    batch.transforms.push([
+      size[0],
+      size[1],
+      size[2],
+      position[0],
+      position[1],
+      position[2],
+      rotation,
+    ]);
+  }
+
+  function flushBoxes() {
+    for (const batch of boxInstances.values()) {
+      const mesh = new three.InstancedMesh(unitBox, batch.material, batch.transforms.length);
+      for (let index = 0; index < batch.transforms.length; index += 1) {
+        const [sx, sy, sz, tx, ty, tz, rotation] = batch.transforms[index]!;
+        const c = Math.cos(rotation);
+        const s = Math.sin(rotation);
+        instanceMatrix.set(c * sx, -s * sy, 0, tx, s * sx, c * sy, 0, ty, 0, 0, sz, tz, 0, 0, 0, 1);
+        mesh.setMatrixAt(index, instanceMatrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      content.add(mesh);
+    }
   }
 
   function addGeometry(
@@ -200,10 +249,7 @@ export async function createCanvas3dRenderer(
       [-(board.width / 2 - inset - band / 2), 0, band, depth],
     ];
     for (const [x, y, sizeX, sizeY] of strips) {
-      addGeometry(
-        cuboid({ size: [sizeX, sizeY, 0.03], center: [x, y, z] }),
-        material(color, roughness, metalness),
-      );
+      queueBox([sizeX, sizeY, 0.03], [x, y, z], 0, color, roughness, metalness);
     }
   }
 
@@ -211,42 +257,58 @@ export async function createCanvas3dRenderer(
     for (const resource of resources) resource.dispose();
     resources = [];
     materials = new Map();
+    boxInstances = new Map();
     content.clear();
 
     const board = model.board;
     const holes = model.holes ?? [];
-    const plate = cuboid({
-      size: [board.width, board.height, board.thickness],
-      center: [0, 0, board.thickness / 2],
-    });
-    const cutters = holes.map((hole) =>
-      cylinder({
-        radius: hole.radius,
-        height: board.thickness * 3,
-        segments: 28,
-        center: [hole.x, hole.y, board.thickness / 2],
-      }),
-    );
-    addGeometry(
-      cutters.length === 0 ? plate : subtract(plate, ...cutters),
-      material(palette.substrate, 0.72, 0.05),
-    );
+    if (holes.length === 0) {
+      queueBox(
+        [board.width, board.height, board.thickness],
+        [0, 0, board.thickness / 2],
+        0,
+        palette.substrate,
+        0.72,
+        0.05,
+      );
+    } else {
+      const plate = cuboid({
+        size: [board.width, board.height, board.thickness],
+        center: [0, 0, board.thickness / 2],
+      });
+      const cutters = holes.map((hole) =>
+        cylinder({
+          radius: hole.radius,
+          height: board.thickness * 3,
+          segments: 28,
+          center: [hole.x, hole.y, board.thickness / 2],
+        }),
+      );
+      addGeometry(
+        subtract(plate, ...cutters),
+        material(palette.substrate, 0.72, 0.05),
+      );
+    }
 
     for (const component of model.components) {
       const isTop = component.side === "top";
       const face = isTop ? board.thickness : 0;
       const bodyHeight = Math.max(0.2, component.heightZ);
-      addGeometry(
-        cuboid({ size: [component.width, component.height, bodyHeight] }),
-        material(component.color ?? componentColor(component, palette), 0.58, 0.12),
+      queueBox(
+        [component.width, component.height, bodyHeight],
         [component.x, component.y, isTop ? face + bodyHeight / 2 : face - bodyHeight / 2],
         component.rotation,
+        component.color ?? componentColor(component, palette),
+        0.58,
+        0.12,
       );
-      addGeometry(
-        cuboid({ size: [component.width + 0.5, component.height + 0.5, 0.04] }),
-        material(palette.pad, 0.42, 0.75),
+      queueBox(
+        [component.width + 0.5, component.height + 0.5, 0.04],
         [component.x, component.y, isTop ? face + 0.02 : face - 0.02],
         component.rotation,
+        palette.pad,
+        0.42,
+        0.75,
       );
     }
 
@@ -255,6 +317,7 @@ export async function createCanvas3dRenderer(
       addFaceFrame(face, direction, 0.7, 0.5, palette.copper, 0.45, 0.65);
       addFaceFrame(face, direction, 1.45, 0.18, palette.silk, 0.9, 0);
     }
+    flushBoxes();
   }
 
   function applyCamera() {
@@ -402,6 +465,7 @@ export async function createCanvas3dRenderer(
       drag = null;
       for (const resource of resources) resource.dispose();
       resources = [];
+      unitBox.dispose();
       content.clear();
       // Never force context loss: StrictMode remounts reuse this canvas, and a lost context
       // makes the next renderer fail in getShaderPrecisionFormat.

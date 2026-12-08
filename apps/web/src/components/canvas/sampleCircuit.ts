@@ -176,10 +176,12 @@ export function buildCircuitJson(
     }
   }
 
+  const partsByRef = new Map(parts.map((part) => [part.ref, part] as const));
   const pointOf = (key: string) => {
-    const [ref, ...rest] = key.split(".");
-    const pinName = rest.join(".");
-    const part = parts.find((entry) => entry.ref === ref);
+    const dot = key.indexOf(".");
+    if (dot <= 0) return null;
+    const part = partsByRef.get(key.slice(0, dot));
+    const pinName = key.slice(dot + 1);
     const pin = part?.pins.find((entry) => entry.name === pinName);
     return part && pin ? pinPoint(part, pin) : null;
   };

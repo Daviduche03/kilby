@@ -11,7 +11,29 @@ export interface ThreeBufferGeometry {
   setAttribute(name: string, attribute: ThreeBufferAttribute): this;
   computeVertexNormals(): void;
   rotateZ(angle: number): this;
+  translate(x: number, y: number, z: number): this;
   dispose(): void;
+}
+
+export interface ThreeMatrix4 {
+  set(
+    n11: number,
+    n12: number,
+    n13: number,
+    n14: number,
+    n21: number,
+    n22: number,
+    n23: number,
+    n24: number,
+    n31: number,
+    n32: number,
+    n33: number,
+    n34: number,
+    n41: number,
+    n42: number,
+    n43: number,
+    n44: number,
+  ): this;
 }
 
 export interface ThreeMaterial {
@@ -36,6 +58,11 @@ export interface ThreeGroup extends ThreeObject3D {}
 export interface ThreeScene extends ThreeObject3D {}
 
 export interface ThreeMesh extends ThreeObject3D {}
+
+export interface ThreeInstancedMesh extends ThreeObject3D {
+  readonly instanceMatrix: { needsUpdate: boolean };
+  setMatrixAt(index: number, matrix: ThreeMatrix4): void;
+}
 
 export interface ThreePerspectiveCamera extends ThreeObject3D {
   up: ThreeVector3;
@@ -65,6 +92,13 @@ export interface ThreeModule {
   Scene: new () => ThreeScene;
   Group: new () => ThreeGroup;
   Mesh: new (geometry?: ThreeBufferGeometry, material?: ThreeMaterial) => ThreeMesh;
+  InstancedMesh: new (
+    geometry: ThreeBufferGeometry,
+    material: ThreeMaterial,
+    count: number,
+  ) => ThreeInstancedMesh;
+  BoxGeometry: new (width?: number, height?: number, depth?: number) => ThreeBufferGeometry;
+  Matrix4: new () => ThreeMatrix4;
   PerspectiveCamera: new (
     fov?: number,
     aspect?: number,

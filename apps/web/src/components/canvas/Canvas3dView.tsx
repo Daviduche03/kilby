@@ -23,7 +23,8 @@ export function Canvas3dView(props: { circuitJson?: readonly unknown[]; theme: C
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands new circuit data to the imperative renderer
   useEffect(() => {
-    rendererRef.current?.setScene(sceneFromCircuitJson(circuitJson ?? NO_ELEMENTS));
+    rendererRef.current?.setScene(scene);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- scene derives directly from circuitJson
   }, [circuitJson]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands a theme change to the imperative renderer

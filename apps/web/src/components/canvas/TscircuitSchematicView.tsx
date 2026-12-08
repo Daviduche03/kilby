@@ -32,17 +32,29 @@ const SCHEMATIC_COLORS = {
   },
 } as const;
 
+const CONTAINER_STYLE = { height: "100%", minHeight: 320, width: "100%", backgroundColor: "#ffffff" } as const;
+const NET_HOVER_COMPONENT_LIMIT = 40;
+
+function exceedsHoverComponentLimit(circuitJson: readonly AnyCircuitElement[]): boolean {
+  let count = 0;
+  for (const element of circuitJson) {
+    if (element.type === "schematic_component") {
+      count += 1;
+      if (count > NET_HOVER_COMPONENT_LIMIT) return true;
+    }
+  }
+  return false;
+}
+
 const SchematicViewer = lazy(() =>
   import("@tscircuit/schematic-viewer").then((module) => ({
     default: module.SchematicViewer,
   })),
 );
 
-export function TscircuitSchematicView(props: {
-  circuitJson: readonly AnyCircuitElement[];
-  height: number;
-}) {
+export function TscircuitSchematicView(props: { circuitJson: readonly AnyCircuitElement[] }) {
   const gt = useGT();
+  const netHoverHighlightEnabled = !exceedsHoverComponentLimit(props.circuitJson);
   return (
     <Suspense
       fallback={
@@ -53,8 +65,9 @@ export function TscircuitSchematicView(props: {
     >
       <SchematicViewer
         circuitJson={props.circuitJson as never}
-        containerStyle={{ height: props.height, width: "100%", backgroundColor: "#ffffff" }}
+        containerStyle={CONTAINER_STYLE}
         colorOverrides={SCHEMATIC_COLORS}
+        netHoverHighlightEnabled={netHoverHighlightEnabled}
         searchEnabled
       />
     </Suspense>

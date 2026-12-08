@@ -22,7 +22,7 @@ import {
   clampCanvasY,
   separateCanvasParts,
 } from "@kilby/shared/canvasModel";
-import { routeWire, simplifyRoute, type RoutePoint } from "@kilby/shared/canvasRouting";
+import { createWireRouter, simplifyRoute, type RoutePoint } from "@kilby/shared/canvasRouting";
 import {
   boxPins,
   isKnownSymbol,
@@ -309,6 +309,7 @@ export function planCanvas(document: CanvasDocument, input: CanvasPlanInput): Ca
   const routes: RoutePoint[][] = [];
   const routeNetIds: string[] = [];
   const wires: CanvasPlanWire[] = [];
+  const router = createWireRouter(obstacles);
 
   for (const wire of virtual.wires) {
     const from = pinAt.get(wire.from);
@@ -332,20 +333,18 @@ export function planCanvas(document: CanvasDocument, input: CanvasPlanInput): Ca
           ];
     const points = simplifyRoute(
       manual ??
-        routeWire({
+        router.route({
           from: { ...start, facing: from.facing },
           fromRef: wire.from.slice(0, wire.from.indexOf(".")),
           to: { ...end, facing: to.facing },
           toRef: wire.to.slice(0, wire.to.indexOf(".")),
-          obstacles,
-          existing: routes,
-          existingNetIds: routeNetIds,
           netId,
           stub: STUB_MM * CANVAS_PPM,
         }),
     );
     routes.push(points);
     routeNetIds.push(netId);
+    router.addRoute(points, netId);
     wires.push({
       from: wire.from,
       to: wire.to,
