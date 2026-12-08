@@ -1066,6 +1066,222 @@
         "licenseId": "MIT",
         "copyrights": ["Copyright (c) 2024 tscircuit"]
       }
+    },
+    {
+      "name": "@tscircuit/3d-viewer",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/3d-viewer",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "jscad-electronics",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/jscad-electronics",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@jscad/regl-renderer",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/jscad/OpenJSCAD.org",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@jscad/stl-serializer",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/jscad/OpenJSCAD.org",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "troika-three-text",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/protectwise/troika",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "three-stdlib",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/pmndrs/three-stdlib",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "react-hot-toast",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/timolins/react-hot-toast",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/cableprinter",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/cableprinter",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/mm",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/mm",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "draco3d",
+      "license": "Apache-2.0",
+      "sourceUrl": "https://github.com/google/draco",
+      "generatedNotice": {
+        "licenseId": "Apache-2.0",
+        "copyrights": ["Copyright 2016 Google Inc."]
+      }
+    },
+    {
+      "name": "@tscircuit/capacity-autorouter",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/tscircuit-autorouter",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2025 tscircuit"]
+      }
+    },
+    {
+      "name": "graphics-debug",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/graphics-debug",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "circuit-json-to-gltf",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/circuit-json-to-gltf",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit Inc."]
+      }
+    },
+    {
+      "name": "jscad-to-gltf",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/jscad-to-gltf",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2025 tscircuit Inc."]
+      }
+    },
+    {
+      "name": "@tscircuit/infgrid-ijump-astar",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/infgrid-ijump-astar",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/copper-pour-solver",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/copper-pour-solver",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/matchpack",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/matchpack",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2025 tscircuit Inc."]
+      }
+    },
+    {
+      "name": "@tscircuit/miniflex",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/miniflex",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit Inc."]
+      }
+    },
+    {
+      "name": "circuit-json-to-bpc",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/circuit-json-to-bpc",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2025 tscircuit"]
+      }
+    },
+    {
+      "name": "bpc-graph",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/bpc-graph",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit Inc."]
+      }
+    },
+    {
+      "name": "spicey",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/spicey",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2025 tscircuit"]
+      }
+    },
+    {
+      "name": "spicets",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/spicets",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2026 tscircuit"]
+      }
+    },
+    {
+      "name": "circuit-json-to-spice",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/circuit-json-to-spice",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2024 tscircuit"]
+      }
+    },
+    {
+      "name": "@tscircuit/image-utils",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/tscircuit/image-utils",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) 2025 tscircuit Inc."]
+      }
     }
   ]
 }

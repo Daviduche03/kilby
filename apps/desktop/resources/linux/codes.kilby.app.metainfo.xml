@@ -5,8 +5,8 @@
   <project_license>MIT</project_license>
   <name>Kilby</name>
   <summary>Desktop GUI for coding agents</summary>
-  <developer id="com.t3tools">
-    <name>T3 Tools Inc.</name>
+  <developer id="codes.kilby">
+    <name>Kilby</name>
   </developer>
   <description>
     <p>
@@ -19,9 +19,9 @@
     </p>
   </description>
   <launchable type="desktop-id">codes.kilby.app.desktop</launchable>
-  <icon type="stock">t3code</icon>
+  <icon type="stock">kilby</icon>
   <provides>
-    <binary>t3code</binary>
+    <binary>kilby</binary>
   </provides>
   <categories>
     <category>Development</category>

@@ -35,7 +35,7 @@ export class MigrateDevDbSharedHomeError extends Schema.TaggedError<MigrateDevDb
   {},
 ) {
   override get message(): string {
-    return "Refusing to rebuild the shared ~/.kilby database. Use an isolated --base-dir.";
+    return "Refusing to rebuild the shared home database (~/.kilby, or the legacy ~/.t3). Use an isolated --base-dir.";
   }
 }
 
@@ -602,6 +602,20 @@ const forgetPeerLinksPreviewHistory = Effect.fn("forgetPeerLinksPreviewHistory")
   );
 });
 
+const defaultSharedHome = Effect.fn("migrateDevDb.defaultSharedHome")(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const home = NodeOS.homedir();
+  const current = path.join(home, ".kilby");
+  const legacy = path.join(home, ".t3");
+  const exists = (target: string) => fs.exists(target).pipe(Effect.orElseSucceed(() => false));
+
+  // Matches server home selection: an existing legacy home stays in use.
+  if (yield* exists(current)) return current;
+  if (yield* exists(legacy)) return legacy;
+  return current;
+});
+
 export const runMigrateDevDb = Effect.fn("runMigrateDevDb")(function* (
   input: RunMigrateDevDbInput,
   options: RunMigrateDevDbOptions = {},
@@ -613,7 +627,7 @@ export const runMigrateDevDb = Effect.fn("runMigrateDevDb")(function* (
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
 
-  const sharedHome = path.resolve(options.sharedHome ?? path.join(NodeOS.homedir(), ".kilby"));
+  const sharedHome = path.resolve(options.sharedHome ?? (yield* defaultSharedHome()));
   const sourcePath = path.resolve(
     input.source ?? path.join(sharedHome, "userdata", "statev2.sqlite"),
   );

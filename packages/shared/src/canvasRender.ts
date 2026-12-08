@@ -243,10 +243,15 @@ function renderCanvasSvgFrom(
         return `${label}<circle cx="${x}" cy="${y}" r="${isConnected ? 2.4 : 1.2}" fill="${isConnected ? colors.connected : colors.pin}" opacity="${isConnected ? 1 : 0.55}" />`;
       })
       .join("");
-    const annotation = part.symbol === "" ? part.ref : canvasPartLabel(part);
-    // Power symbols carry their rail on the pin side, so keep the label off that side; other
-    // parts keep the usual ref (and value) above the symbol.
-    const power = part.symbol.startsWith("ground_") || part.symbol.startsWith("vcc_");
+    const power =
+      part.symbol.startsWith("ground_") ||
+      part.symbol.startsWith("vcc_") ||
+      part.symbol.startsWith("rail_") ||
+      part.symbol.startsWith("bridged_ground") ||
+      part.symbol.startsWith("digital_ground") ||
+      part.symbol.startsWith("tilted_ground");
+    const annotation =
+      part.symbol === "" ? part.ref : power ? part.value || part.ref : canvasPartLabel(part);
     const lead = part.pins[0] === undefined ? "up" : pinFacing(part, part.pins[0]);
     const label =
       power && lead === "up"

@@ -3,6 +3,11 @@ import * as Config from "effect/Config";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Option from "effect/Option";
 
+const envName = (name: string) => `KILBY_${name}`;
+const legacyEnvName = (name: string) => `T3CODE_${name}`;
+const envConfig = <A>(read: (name: string) => Config.Config<A>, name: string): Config.Config<A> =>
+  read(envName(name)).pipe(Config.orElse(() => read(legacyEnvName(name))));
+
 const trimNonEmptyOption = (value: string): Option.Option<string> => {
   const trimmed = value.trim();
   return trimmed.length > 0 ? Option.some(trimmed) : Option.none();
@@ -12,10 +17,16 @@ export const trimmedString = (name: string) =>
   Config.String(name).pipe(Config.option, Config.map(Option.flatMap(trimNonEmptyOption)));
 
 const optionalBoolean = (name: string) =>
-  Config.Boolean(name).pipe(Config.option, Config.map(Option.getOrElse(() => false)));
+  envConfig(Config.Boolean, name).pipe(Config.option, Config.map(Option.getOrElse(() => false)));
+
+const kilbyTrimmedString = (name: string) =>
+  envConfig(Config.String, name).pipe(
+    Config.option,
+    Config.map(Option.flatMap(trimNonEmptyOption)),
+  );
 
 const commaSeparatedStrings = (name: string) =>
-  trimmedString(name).pipe(
+  kilbyTrimmedString(name).pipe(
     Config.map(
       Option.match({
         onNone: () => [],
@@ -32,6 +43,41 @@ const compactEnv = (env: Readonly<Record<string, string | undefined>>): Record<s
   Object.fromEntries(
     Object.entries(env).filter((entry): entry is [string, string] => entry[1] !== undefined),
   );
+
+const ALIASED_ENV_NAMES = [
+  "COMMIT_HASH",
+  "DESKTOP_APP_USER_MODEL_ID",
+  "DESKTOP_HTTPS_ENDPOINTS",
+  "DESKTOP_LAN_HOST",
+  "DESKTOP_LAUNCHER_PATH",
+  "DESKTOP_MOCK_UPDATES",
+  "DESKTOP_MOCK_UPDATE_SERVER_PORT",
+  "DISABLE_AUTO_UPDATE",
+  "HOME",
+  "OTLP_EXPORT_INTERVAL_MS",
+  "OTLP_HEADERS",
+  "OTLP_LOGS_URL",
+  "OTLP_METRICS_URL",
+  "OTLP_PROTOCOL",
+  "OTLP_TRACES_URL",
+  "PORT",
+] as const;
+
+const announced = new Set<string>();
+
+/** Mirrors the server's notice: one line per still-set legacy variable, once per process. */
+export const logLegacyDesktopEnvSettings = (
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): void => {
+  for (const name of ALIASED_ENV_NAMES) {
+    const legacy = legacyEnvName(name);
+    if (!env[legacy]?.trim() || env[envName(name)] !== undefined || announced.has(legacy)) continue;
+    announced.add(legacy);
+    process.stderr.write(
+      `[kilby] ${legacy} still works, but ${envName(name)} is the current name.\n`,
+    );
+  }
+};
 
 export const DesktopConfig = Config.all({
   appDataDirectory: trimmedString("APPDATA"),

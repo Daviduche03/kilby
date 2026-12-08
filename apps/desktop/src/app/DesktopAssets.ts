@@ -69,8 +69,8 @@ const sourceTreeIconFileNames = {
   },
   prod: {
     ico: "t3-black-windows.ico",
-    macPng: "black-macos-1024.png",
-    universalPng: "black-universal-1024.png",
+    macPng: "kilby-1024.png",
+    universalPng: "kilby-1024.png",
   },
 } as const;
 

@@ -258,7 +258,7 @@ async function serviceUnitFromEnvironment(
 // The launch agent's PATH names a versions directory without the executable; leave it.
 const SERVICE_UNIT_PROGRAMS = [
   /^(ExecStart=.*?[\\/]runtime[\\/]versions[\\/])([^\\/\s"]+)([\\/]kilby)(?=["\s])/m,
-  /(<string>[^<]*?[\\/]runtime[\\/]versions[\\/])([^\\/<]+)([\\/]t3<\/string>\s*<string>__service-launcher<\/string>)/,
+  /(<string>[^<]*?[\\/]runtime[\\/]versions[\\/])([^\\/<]+)([\\/]kilby<\/string>\s*<string>__service-launcher<\/string>)/,
   /(<Arguments>--headless "[^"<]*?[\\/]runtime[\\/]versions[\\/])([^\\/"<]+)([\\/]kilby\.exe" "__service-launcher")/,
 ] as const;
 
@@ -335,6 +335,7 @@ async function pathExists(target: string): Promise<boolean> {
 const MANAGED_SERVICE_ENV_NAMES = new Set([
   "PATH",
   "KILBY_HOME",
+  "T3CODE_HOME",
   "T3_BOOT_SERVICE_UNIT",
   SERVICE_LAUNCHER_CONTEXT_ENV,
 ]);
@@ -1585,9 +1586,11 @@ export interface LauncherOptions {
 }
 
 export async function main(options: LauncherOptions = {}): Promise<void> {
-  const baseDir = options.baseDir ?? process.env.KILBY_HOME;
+  const baseDir = options.baseDir ?? process.env.KILBY_HOME ?? process.env.T3CODE_HOME;
   if (baseDir === undefined || baseDir.trim() === "") {
-    throw new Error("KILBY_HOME is required by the Kilby service launcher.");
+    throw new Error(
+      "KILBY_HOME (or the legacy T3CODE_HOME) is required by the Kilby service launcher.",
+    );
   }
   const output =
     options.logFile === undefined ? undefined : NodeFS.openSync(options.logFile, "a", 0o600);
@@ -1602,6 +1605,8 @@ export async function main(options: LauncherOptions = {}): Promise<void> {
     const managerEnvironment = {
       ...process.env,
       KILBY_HOME: baseDir,
+      // Units written before the rename pass the old name; keep both for pinned runtimes.
+      T3CODE_HOME: baseDir,
       ...(options.serviceUnit === undefined ? {} : { [SERVICE_UNIT_ENV]: options.serviceUnit }),
     };
     const environment = await readServiceEnvironment(baseDir, managerEnvironment);

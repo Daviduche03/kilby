@@ -2257,22 +2257,6 @@
   "bc8ab792af1d656f": "コンピューターで実行:",
   "0ba14e4e920cfa00": "またはデスクトップアプリをダウンロード",
   "0e79b7a6508a6286": "次に",
-  "363b9991fa23d36b": [
-    "すでに ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "kilby"
-    },
-    " がある場合はインストールを省略できます。インストール後に",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "kilby"
-    },
-    " が見つからない場合は、インストーラーが示すフォルダーを PATH に追加してください。"
-  ],
   "87b24d00c08f54bb": "キーボードショートカットのファイルを開けません",
   "0ee16208cbfcdbf4": "ファイルを開く際に不明なエラーが発生しました。",
   "9e20856550715c74": [
@@ -3114,7 +3098,6 @@
   "c646366e142ba05f": "デスクトップの WSL 状態を利用できません。",
   "228dcd284ea651b3": "WSL の状態を読み込めませんでした。",
   "b08d105dd2553f8d": "プロジェクトがデスクトップアプリに表示されませんでした。",
-  "7a4b3f3b83e121d7": "{organization} は匿名の使用状況データを無効にしています。",
   "d85822b18e9475df": "{organization} によって管理されています。",
   "a6dd531d58080010": "リリースを確認するには、このサーバーに接続してください。",
   "314cdccee9c14774": "このサーバーはレジストリの検索をサポートしていません。トラックを切り替える前に更新してください。",
@@ -5125,7 +5108,7 @@
   "471b8dd6129d565c": "サーバーを切断できませんでした",
   "db8370d71c2cff77": "切断に失敗しました。",
   "afcdd2cfeee51b11": "{environment} サーバー",
-  "5f12b4d78cc2c642": "サーバー",
+  "5f12b4d78cc2c642": "server",
   "e63659de3a4f93ce": "このサーバーのスレッドを非表示にします。[環境] で再びオンにできます。",
   "8ad813abcdd1a8fa": "{environment} はこのデバイスの承認を待っています",
   "04c7052ba330de71": "{environment} に再接続しています",
@@ -5262,7 +5245,7 @@
     {
       "t": "a",
       "i": 1,
-      "c": "kilby.chat"
+      "c": "t3.chat"
     },
     " で確認してから、[更新] を選択してください。"
   ],
@@ -6385,14 +6368,6 @@
     },
     " をご覧ください。"
   ],
-  "b33f35083757b42c": [
-    {
-      "t": "a",
-      "i": 1,
-      "c": "プライバシーポリシー"
-    },
-    " をご覧ください。"
-  ],
   "f77d000c0710f066": "オンにする",
   "4ed27bf946e504db": "セットアップ",
   "7a26eaacff0607f7": [
@@ -6445,36 +6420,6 @@
     "を実行してください。"
   ],
   "9d9b9624c7bd95df": "その他のフォルダー",
-  "1eb8f3d4695033fb": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " に追加しました。",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "kilby"
-    },
-    " を使うには新しいターミナルを開いてください。"
-  ],
-  "ad72bb102aa39c31": [
-    {
-      "t": "code",
-      "i": 1,
-      "c": "kilby"
-    },
-    " をどのターミナルからでも使えるようにします。",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    " に 1 行追加します。"
-  ],
   "f5d986fad54b4670": "PATH に追加",
   "7f5a37821edc1814": "許可済み",
   "86a2917f997a6e61": "許可",
@@ -7673,9 +7618,6 @@
   "f1b3d0634ec035cb": "ラベル (省略可)",
   "52814dd6f7d0a15c": "ハブを追加",
   "27b770d3402abfa2": "詳細設定",
-  "584595dfcadab699": "アートワーク",
-  "7df1a31c9019f5ff": "Nightly のアートワーク",
-  "2f265d02c8753150": "Dev のアートワーク",
   "20160954f38eeb66": "バージョン表示",
   "d5dc7576fd468be7": "標準",
   "3141408bf3874e64": "広い",
@@ -7683,10 +7625,6 @@
   "6287212fed0deec6": "チャットに合わせる",
   "a96255594ebf2ce3": "文字",
   "1ee44eb65708a8aa": "バー",
-  "7670f789e0d8672a": "アートワークを表示するのは組み込みのテーマだけのため、このテーマではバージョン表示を使用します。",
-  "3c60ded47d8f82e5": "アートワークを表示するのは組み込みのテーマだけです。",
-  "a11f85722f908aa4": "Dev と Nightly の環境の見分け方を選択します。",
-  "ddfb7f26acaf4d0f": "サイドバーのヘッダーに Dev または Nightly のアートワークを表示します。",
   "a6ec9f054ea34962": "色とテーマ",
   "009ed3b10618aa5f": "インターフェイス",
   "9d49e865858d0305": "インターフェイス全体の色と境界線のコントラストを調整します。",
@@ -8041,8 +7979,8 @@
   "371ca438cf467125": "{path} にインストールし、{file} で PATH に追加しました。使うには新しいターミナルを開いてください。",
   "fd3eece9d1a7ea38": "{path} にインストールしましたが、まだ PATH に含まれていません。",
   "0cffb1867e0570a1": "{path} にインストールしましたが、まだ PATH に含まれていません。`kilby` を実行するには、そのフォルダーを PATH に追加してください。",
-  "3c0113b6d10c3c3f": "削除",
-  "b5b62e8340180b49": "Install",
+  "3c0113b6d10c3c3f": "Remove",
+  "b5b62e8340180b49": "インストール",
   "9a284b5893dc04a2": "OpenRouter のモデル",
   "c8361c16c47d5fb5": "文字起こしモデルを検索",
   "d72eccdd92d4f989": "この変更を保存できませんでした。接続を確認して、もう一度お試しください。",
@@ -10369,7 +10307,6 @@
   "82d9538af590f58c": "エージェントの確認、プロジェクトのインポート、スマートフォンのセットアップができます。",
   "6a48fd0a37e725a1": "法的情報",
   "803f9160feeda88e": "Kilby が収集する匿名の使用状況データを含め、データの取り扱いについて。",
-  "e741b1ab9396053a": "データの取り扱いについて。{telemetryOff}",
   "89d8a34e9665e294": "Kilby が使用する依存関係、アセット、オプションのツールに関する通知。",
   "e39a57514be028e9": "レビュー",
   "7c0512387c3a42ea": "安定版",
@@ -10398,7 +10335,6 @@
   "5fe5a45199fa9c07": "利用できるテキスト生成プロバイダーはありません。",
   "99ceba64591c9257": "診断を表示",
   "eb576a5feda7b535": "開く",
-  "66647e8c8123a51f": "ポリシーを表示",
   "6d59e1e516e53d17": "ライセンスを表示",
   "941d08db15f62d17": "アーカイブ済み",
   "e122b2428c0d03a5": "すべての環境を開く",
@@ -12047,8 +11983,6 @@
   "dc2a999ca67ccf31": "スマートフォン タブレット iPhone iPad iOS Android App Store Google Play QR mobile",
   "6310b97b04ef239f": "ようこそページ",
   "df9fa3a9cb004b9b": "オンボーディング セットアップ 初回起動 はじめに エージェント インポート プロジェクト onboarding",
-  "3188bc3b3c4508bc": "プライバシーポリシー",
-  "901a823214edc8c4": "テレメトリー 分析 使用状況データ トラッキング 法的事項 オプトアウト telemetry",
   "82136480255a5106": "OTel OTLP テレメトリー エクスポート エンドポイント ログ トレース メトリクス Grafana",
   "659d081051faf7ff": "ログ トレース プロセス リソース履歴 失敗 スパン CPU メモリ diagnostics",
   "a3323aa80cfeefd6": "報告 不具合 問題 kilby チーム 送信 フィードバック エージェント ツール 自動 依頼したとき",
@@ -12553,7 +12487,7 @@
   "b54c78d85fd942ea": "削除しましたが、実行中の内容はまだ反映されていません。",
   "407c228d7da0b7df": "削除されませんでした。サーバー上では何も変更されていません。",
   "1a6aa10f3cc14fff": "これらのファイルは互いに整合しません。以前のものが引き続き実行されます。",
-  "259312516a1dbe6f": "ファイル名",
+  "259312516a1dbe6f": "File name",
   "2f48ab2aa0586853": "ワークフローの定義なし",
   "ba5adfa37b55b8c5": [
     {
@@ -12903,5 +12837,132 @@
   "27d76249d09eb69f": "レビューガイドの準備ができました",
   "faa3bb26abb39c93": "レビューガイドの作成に失敗しました",
   "b7df38b7d8792d78": "ガイドを開く",
-  "9e91e9a77b664e4e": "レビューガイドを開始できませんでした"
+  "9e91e9a77b664e4e": "レビューガイドを開始できませんでした",
+  "4147084c7f38be65": "Read the circuit guide",
+  "a4954124c61b252a": [
+    "すでに ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby"
+    },
+    " がある場合はインストールを省略できます。インストール後に",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "kilby"
+    },
+    " が見つからない場合は、インストーラーが示すフォルダーを PATH に追加してください。"
+  ],
+  "a290bb3c4abb0540": "Machine for the new project",
+  "010576715fa90f34": "My LED sequencer",
+  "bcbe061c0ecb8fd3": "Choose a project name.",
+  "b46bbf08061b7bfa": "Create project",
+  "ce9a4284583ec40b": "New project",
+  "b21bc1bb04cf40e9": "A fresh Git repository for your circuit sheets.",
+  "8645583332ec940f": "Project name",
+  "3af2ade82accd529": "Location",
+  "37078c5dd568b7f1": "Starts with a README, a project icon, and a first commit.",
+  "e9994b1ad5c95a6d": [
+    "[他のアプリで Kilby を使用 (MCP)]、[設定] → [共有とアクセス]、またはこのマシンで",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby auth pairing create"
+    },
+    " を実行して取得します。"
+  ],
+  "7b2eff861306d45a": "No checks reported.",
+  "2c3cd389222022f0": "Reading {path}…",
+  "9decd97607344e2f": "No parts in this sheet.",
+  "38c03b30d80a409d": "No board yet.",
+  "ec585f447a72c1d8": "A board appears once a sheet places parts. Ask the agent to create a .kilby file.",
+  "09f7e7cd0bdec640": "New sheet",
+  "40a4634f28367661": "Ask the agent to create a .kilby file.",
+  "b12a5128b9c1b8a9": "Read-only · edit {path}",
+  "47172ce8857cf291": "solving…",
+  "22e41c5c381afc81": "transient · live",
+  "448d0003f5f1210e": "no data",
+  "be6d6bc28ce0b5e0": "0 → {stop}",
+  "fd8a49440fde0570": "{count} traces",
+  "d3493d72e58553cf": "Supply",
+  "0b29e07cabc6552b": "Simulation supply voltage",
+  "6c673a5285a4158c": "{count} warnings",
+  "519ac3f5a967777d": "Solving the transient…",
+  "4fe32a34f4b7b2d7": "Nothing to plot yet",
+  "6b542cc69b6dec4d": "A transient needs a ground and a source. Capacitors and inductors start empty, so their charge and current show up as curves.",
+  "028274e95af84c73": "Could not create the file",
+  "bce84f68fb50a719": "A file with that name already exists.",
+  "11a3a9990be3abd5": "Could not create the file.",
+  "cb47b5907e24179f": "New file",
+  "748d6cc27bcc1fd8": "New file name",
+  "16e36ecb4ca644bf": "Create file",
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
+  "1e19651974333119": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " に追加しました。",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "kilby"
+    },
+    " を使うには新しいターミナルを開いてください。"
+  ],
+  "636f62f09d4bcc14": [
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby"
+    },
+    " をどのターミナルからでも使えるようにします。",
+    " ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " に 1 行追加します。"
+  ],
+  "2737a340a091635b": "Show a Dev or Nightly badge in the sidebar header.",
+  "9745a4a0787d0871": [
+    "Turn capture off in Kilby to stop it. Remove the shortcut from ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " to free up the keys."
+  ],
+  "52da66591689cc3c": "{label} を削除しますか？ここのエージェントはそこで作業できなくなります。そこでのセッションも終了するには、{label} の「共有とアクセス」で \"Kilby · …\" を取り消してください。",
+  "1ef57fee9cb50130": "Kilby",
+  "75a9ef0894db8772": "Model file",
+  "1e09d37cf8d837f1": "built-in case",
+  "610596f008b6cd08": "{width}×{height}×{depth} mm",
+  "0690845916373847": "{volume} cm³",
+  "f806fa7d5216f4de": "STL",
+  "5faae54d4b291107": "STEP",
+  "37bc0ec267d19859": "Isometric preview of the part",
+  "b141c9b63f11fa3c": "Waiting for {path}…",
+  "28234e92a8290b00": "Building the case…",
+  "c2f9598f6bb7a573": "Loading the solid modelling kernel. This happens once per session.",
+  "d0f4d2413a85d526": "Board width",
+  "5cfeb693c33745ec": "Board height",
+  "49d3836cf168fda1": "Wall",
+  "e92867ee79d1255a": "Clearance",
+  "f81d20da81280b97": "Floor",
+  "9a6f7b95147b656c": "Inner height",
+  "2530be26d1ad51ec": "Corner fillet",
+  "81699c6c66c9b8a0": "Port Ø",
+  "e0be012f056dff3d": "Open top, printable as-is. STEP keeps the exact surfaces; STL is what the slicer wants.",
+  "3add12da478a5262": "Drawing {path}. Its parameters come from the model's own defaults, so the agent owns the numbers and this panel just shows the result.",
+  "30c7e4211f36f6b7": "{count} triangles",
+  "30eb468e75d36379": "built-in case · no models in cad/",
+  "23f0302528c510ae": "from {name}"
 }

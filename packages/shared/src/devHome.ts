@@ -51,6 +51,7 @@ export const resolveGitWorktreePath = Effect.fn("devHome.resolveGitWorktreePath"
 });
 
 /**
+ * A worktree's gitignored dev state, `.kilby` when it holds state, else `.t3`.
  * Setup markers live in `.t3` for every worktree, so only actual dev/userdata state
  * keeps a worktree on the legacy name; a fresh worktree starts in `.kilby`.
  */

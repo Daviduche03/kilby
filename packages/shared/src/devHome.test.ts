@@ -80,4 +80,29 @@ describe("resolveWorktreeDevHome", () => {
       assert.isFalse(NodeFS.existsSync(home ?? ""));
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
+
+  it.effect("prefers .kilby once it holds state", () =>
+    Effect.gen(function* () {
+      const { root, nested } = yield* makeRepo("worktree");
+      NodeFS.mkdirSync(NodePath.join(root, ".kilby"));
+      assert.equal(yield* resolveWorktreeDevHome(nested), NodePath.join(root, ".kilby"));
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect("keeps a worktree that already has .t3 dev state on the legacy name", () =>
+    Effect.gen(function* () {
+      const { root, nested } = yield* makeRepo("worktree");
+      NodeFS.mkdirSync(NodePath.join(root, ".t3", "dev"), { recursive: true });
+      assert.equal(yield* resolveWorktreeDevHome(nested), NodePath.join(root, ".t3"));
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect("ignores setup markers when .t3 holds no state", () =>
+    Effect.gen(function* () {
+      const { root, nested } = yield* makeRepo("worktree");
+      NodeFS.mkdirSync(NodePath.join(root, ".t3"), { recursive: true });
+      NodeFS.writeFileSync(NodePath.join(root, ".t3", "setup-done"), "");
+      assert.equal(yield* resolveWorktreeDevHome(nested), NodePath.join(root, ".kilby"));
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
 });

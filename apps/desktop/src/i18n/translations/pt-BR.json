@@ -123,5 +123,10 @@
   "8af79268f2349f4c": "Copiar endereço de e-mail",
   "a9f9254d458e49fe": "Copiar imagem",
   "9c1b20fbc881de5d": "Configuração do desktop",
-  "1b14230874f19eb9": "Imagens"
+  "1b14230874f19eb9": "Imagens",
+  "884a19c0d29147e9": "Outro servidor do Kilby, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `kilby update`. Se o inicializador mais antigo não conseguir atualizar, execute `kilby service uninstall` e, se quiser, reinstale com `kilby service install` a partir de uma CLI atual. Use `npx kilby@latest` se o `kilby` estiver ausente ou desatualizado e passe `--base-dir` com o T3 home do serviço em cada comando. Depois, reabra o Kilby. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
+  "f299845d7d32af1f": "O serviço em segundo plano do Kilby está usando este T3 home (PID {pid}, porta {port}, versão {version}). Pare-o com `kilby service uninstall`, passando `--base-dir` com este T3 home, e reabra o Kilby. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
+  "32c9382a97755194": "O serviço em segundo plano do Kilby está usando este T3 home (PID {pid}, porta {port}). Pare-o com `kilby service uninstall`, passando `--base-dir` com este T3 home, e reabra o Kilby. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
+  "8984992c0a73fbcc": "Outro servidor do Kilby (por exemplo, `kilby serve` ou um iniciado por SSH) está usando este T3 home (PID {pid}, porta {port}, versão {version}). Se um app do Kilby em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Kilby. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
+  "8e2184e02361bf03": "Outro servidor do Kilby (por exemplo, `kilby serve` ou um iniciado por SSH) está usando este T3 home (PID {pid}, porta {port}). Se um app do Kilby em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Kilby. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
 }

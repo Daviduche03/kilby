@@ -123,5 +123,10 @@
   "8af79268f2349f4c": "Kopiera e-postadress",
   "a9f9254d458e49fe": "Kopiera bild",
   "9c1b20fbc881de5d": "Skrivbordskonfiguration",
-  "1b14230874f19eb9": "Bilder"
+  "1b14230874f19eb9": "Bilder",
+  "884a19c0d29147e9": "En annan Kilby-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `kilby update`. Om den äldre startaren inte kan uppdatera kör du `kilby service uninstall` och installerar eventuellt om med `kilby service install` från ett aktuellt CLI. Använd `npx kilby@latest` om `kilby` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens T3-hemkatalog till varje kommando. Öppna sedan Kilby igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
+  "f299845d7d32af1f": "Kilbys bakgrundstjänst använder den här T3-hemkatalogen (PID {pid}, port {port}, version {version}). Stoppa den med `kilby service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna Kilby igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
+  "32c9382a97755194": "Kilbys bakgrundstjänst använder den här T3-hemkatalogen (PID {pid}, port {port}). Stoppa den med `kilby service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna Kilby igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
+  "8984992c0a73fbcc": "En annan Kilby-server (till exempel `kilby serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID {pid}, port {port}, version {version}). Om en Kilby-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Kilby igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
+  "8e2184e02361bf03": "En annan Kilby-server (till exempel `kilby serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID {pid}, port {port}). Om en Kilby-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Kilby igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
 }

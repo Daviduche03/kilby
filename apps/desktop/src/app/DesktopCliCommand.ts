@@ -94,7 +94,7 @@ export const make = Effect.gen(function* () {
   const fail = (message: string) => new DesktopCliCommandError({ message });
   const exists = (target: string) => fs.exists(target).pipe(Effect.orElseSucceed(() => false));
   // Read before this launch writes either one: an app that ran before left its launcher or
-  // settings. Its user may have removed t3 or chosen another, so only Settings installs there.
+  // settings. Its user may have removed kilby or chosen another, so only Settings installs there.
   const freshInstall =
     !(yield* exists(launcher)) && !(yield* exists(environment.desktopSettingsPath));
   const writableDirectory = (directory: string) =>
@@ -253,8 +253,8 @@ export const make = Effect.gen(function* () {
     const onPath = windows
       ? Option.isSome(installed)
       : Option.isSome(first) && (yield* runsOurLauncher(first.value));
-    // Only a folder missing from PATH, with no other t3 first: with one, the added folder (last
-    // on PATH) would still not run this t3.
+    // Only a folder missing from PATH, with no other kilby first: with one, the added folder (last
+    // on PATH) would still not run this kilby.
     const setup =
       onPath ||
       Option.isSome(shadowedBy) ||
@@ -324,7 +324,7 @@ export const make = Effect.gen(function* () {
         `Another kilby at ${shadowedBy.value} runs first in a new terminal. Remove it, or run the launcher directly at ${launcher}.`,
       );
     }
-    // An old link of ours is updated where it is, so a t3 that works now keeps working. It is
+    // An old link of ours is updated where it is, so a kilby that works now keeps working. It is
     // removed only once a new link exists elsewhere.
     const onPath = pathEntries(env.PATH, ":").map((entry) => entry.replace(/\/+$/, ""));
     for (const directory of new Set([
@@ -434,8 +434,8 @@ export const make = Effect.gen(function* () {
           });
         }
       }
-      // A t3 that is not ours in these folders, even off PATH, means the user has one already. On
-      // Windows the app never writes there, so any t3 there is someone else's.
+      // A kilby that is not ours in these folders, even off PATH, means the user has one already. On
+      // Windows the app never writes there, so any kilby there is someone else's.
       for (const directory of userCandidates(environment.homeDirectory)) {
         for (const name of windows ? ["kilby.cmd", "kilby.exe"] : ["kilby"]) {
           const other = path.join(directory, name);

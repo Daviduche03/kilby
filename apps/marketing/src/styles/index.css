@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "General Sans";
+  src: url("../assets/fonts/general-sans.woff2") format("woff2");
+  font-weight: 200 700;
+  font-display: swap;
+}
+
+@theme {
+  /* Brand: blue-600 is the one action color; the rest of the ramp exists for tints and rings. */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+
+  /* Surfaces and ink: white canvas, slate neutrals. */
+  --color-canvas: #f1f1ef;
+  --color-surface: #f8fafc;
+  --color-surface-strong: #f1f5f9;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-ink: #0f172a;
+  --color-ink-soft: #475569;
+  --color-ink-muted: #64748b;
+  --color-ink-inverse: #ffffff;
+
+  /* Actions. Only `primary` is blue-600; the rest are state steps of the same hue. */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-active: #1e40af;
+  --color-primary-soft: #eff6ff;
+
+  /* Feedback. Text-safe variants are the darker step, for copy that must pass AA. */
+  --color-success: #059669;
+  --color-success-text: #047857;
+  --color-warning: #d97706;
+  --color-warning-text: #b45309;
+  --color-danger: #dc2626;
+  --color-danger-text: #b91c1c;
+  --color-danger-soft: #fef2f2;
+
+  /* Action: the raised charcoal button, with blue kept for brand and links. */
+  --color-action: #1a1a1a;
+  --color-action-hover: #282828;
+  --color-action-ink: #f2f2f0;
+  --color-glass: #f5f5f3;
+
+  --color-header-ink: #323232;
+
+  /* Radii: buttons are pills; everything else is a quiet rounded rectangle. */
+  --radius-button: 9999px;
+  --radius-input: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1rem;
+
+  /* Type: General Sans variable, self-hosted. */
+  --font-sans:
+    "General Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer components {
+  .btn-action,
+  .btn-glass {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background-color 160ms,
+      box-shadow 160ms,
+      color 160ms;
+  }
+
+  .btn-action {
+    background-color: var(--color-primary);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent);
+    color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 0 0 1px rgb(30 64 175 / 0.45),
+      0 1px 2px rgb(15 23 42 / 0.16),
+      0 4px 12px -4px rgb(37 99 235 / 0.35);
+  }
+
+  .btn-action:hover {
+    background-color: var(--color-primary-hover);
+  }
+
+  .btn-glass {
+    background-color: var(--color-glass);
+    color: var(--color-action);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 0 0 1px rgb(26 26 26 / 0.1),
+      0 1px 2px rgb(26 26 26 / 0.06),
+      0 4px 12px -4px rgb(26 26 26 / 0.08);
+  }
+
+  .btn-glass:hover {
+    background-color: #fff;
+  }
+}
+
+@layer components {
+  /* Letterpress: reversed button bevel, dark top edge and light bottom edge, pressed into the page. */
+  .footer-watermark {
+    color: var(--color-brand-400);
+    -webkit-text-stroke: 1px rgb(15 23 42 / 0.22);
+    text-shadow:
+      0 -2px 1px rgb(15 23 42 / 0.32),
+      0 2px 0 #fff,
+      0 3px 2px rgb(255 255 255 / 0.7);
+  }
+}
+
+@layer base {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    content-visibility: hidden;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      block-size 220ms cubic-bezier(0.2, 0, 0, 1),
+      opacity 160ms ease-out,
+      transform 220ms cubic-bezier(0.2, 0, 0, 1),
+      content-visibility 220ms allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+    content-visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    details::details-content {
+      transition: none;
+    }
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-100);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}

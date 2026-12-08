@@ -45,12 +45,8 @@ describe("buildCanvasWireGeometry power buses", () => {
       const xs = route.map((point) => point.x);
       return [Math.min(...xs), Math.max(...xs)];
     });
-    expect(spans.map(([from]) => Math.round(from! * 100) / 100)).toEqual([
-      151.65, 250, 350, 450,
-    ]);
-    expect(spans.map(([, to]) => Math.round(to! * 100) / 100)).toEqual([
-      250, 350, 450, 550,
-    ]);
+    expect(spans.map(([from]) => Math.round(from! * 100) / 100)).toEqual([151.65, 250, 350, 450]);
+    expect(spans.map(([, to]) => Math.round(to! * 100) / 100)).toEqual([250, 350, 450, 550]);
 
     const junctionCounts = [...geometry.junctionPoints.values()]
       .filter((junction) => junction.point.y === busY)
@@ -108,7 +104,9 @@ describe("buildCanvasWireGeometry drag reuse", () => {
     ["B1.2", "B2.1"],
     ["C1.2", "C2.1"],
   ] as const;
-  const movedParts = parts.map((entry) => (entry.ref === "B2" ? { ...entry, y: entry.y + 12 } : entry));
+  const movedParts = parts.map((entry) =>
+    entry.ref === "B2" ? { ...entry, y: entry.y + 12 } : entry,
+  );
 
   it("copies routes the dragged part cannot reach and redraws the ones it can", () => {
     const before = buildCanvasWireGeometry(parts, wires);

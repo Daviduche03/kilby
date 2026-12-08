@@ -187,7 +187,7 @@ export const buildTriageSeedPrompt = (input: {
   readonly contextFilePath: string;
   readonly entry: TriageEntry;
 }) => `A Kilby user is having a problem with their install and started this \
-session ${input.entry.kind === "cli" ? "with `t3 triage`" : "from the Kilby app"}.
+session ${input.entry.kind === "cli" ? "with `kilby triage`" : "from the Kilby app"}.
 
 Machine facts (versions, OS, paths, server liveness) are in the triage context file:
 

@@ -161,7 +161,10 @@ export default defineConfig({
       entry: ["src/preview-pick-preload.ts"],
       plugins: [pageWorldFunction()],
       deps: {
-        alwaysBundle: (id) => id === "@kilby/shared/keybindingMatching",
+        alwaysBundle: (id) =>
+          id === "react-grab" ||
+          id.startsWith("react-grab/") ||
+          id === "@kilby/shared/keybindingMatching",
       },
     },
     {

@@ -53,6 +53,17 @@ export interface SimNetlist {
   warnings: string[];
 }
 
+export interface NetlistOptions {
+  /** Treat a two-pin VCC/GND header as a supply with this voltage. */
+  readonly supplyVoltage?: number | null;
+}
+
+export interface SupplyCandidate {
+  readonly ref: string;
+  readonly positivePin: string;
+  readonly negativePin: string;
+}
+
 const KIND_BY_PREFIX: Readonly<Record<string, SimElement["kind"]>> = {
   R: "R",
   C: "C",
@@ -192,6 +203,10 @@ function isGroundSymbol(symbol: string): boolean {
   return name === "gnd" || name.startsWith("ground") || symbolMeta(symbol).prefix === "GND";
 }
 
+function isGroundPart(part: DesignPart): boolean {
+  return part.isGround === true || isGroundSymbol(part.symbol);
+}
+
 function elementKind(symbol: string): SimElement["kind"] | null {
   if (symbol === "") return null;
   const name = symbol.toLowerCase();
@@ -287,6 +302,33 @@ function resolvePins(part: DesignPart, family: DeviceFamily): ResolvedPins {
   };
 }
 
+const SUPPLY_POSITIVE_PIN = /^(vcc|vdd|vin|vbus|vbat|vsupply|supply|v\+|\+)$/i;
+const SUPPLY_NEGATIVE_PIN = /^(gnd|ground|vss|v-|-|0v|0)$/i;
+
+/** A two-pin header that names a positive and a negative rail, such as J1 VCC/GND. */
+export function findSupplyCandidate(parts: readonly DesignPart[]): SupplyCandidate | null {
+  for (const part of parts) {
+    if (isGroundSymbol(part.symbol) || part.pins.length !== 2) continue;
+    let positivePin: string | null = null;
+    let negativePin: string | null = null;
+    for (const pin of part.pins) {
+      if (positivePin === null && SUPPLY_POSITIVE_PIN.test(pin.name)) positivePin = pin.name;
+      if (negativePin === null && SUPPLY_NEGATIVE_PIN.test(pin.name)) negativePin = pin.name;
+    }
+    if (positivePin !== null && negativePin !== null) {
+      return { ref: part.ref, positivePin, negativePin };
+    }
+  }
+  return null;
+}
+
+export function hasSimulationSource(parts: readonly DesignPart[]): boolean {
+  return parts.some((part) => {
+    const kind = elementKind(part.symbol);
+    return kind === "V" || kind === "I";
+  });
+}
+
 /**
  * Turns a drawn schematic into nodes and two-terminal elements. Wires merge pins into nets, a
  * ground symbol pins the reference node to `0`, and every other connected island is reported
@@ -295,6 +337,7 @@ function resolvePins(part: DesignPart, family: DeviceFamily): ResolvedPins {
 export function extractNetlist(
   parts: readonly DesignPart[],
   wires: ReadonlyArray<readonly [string, string]>,
+  options: NetlistOptions = {},
 ): SimNetlist {
   const warnings: string[] = [];
   const pinKeys: string[] = [];
@@ -341,12 +384,45 @@ export function extractNetlist(
 
   let groundRoot: number | null = null;
   for (const part of parts) {
-    if (!isGroundSymbol(part.symbol)) continue;
+    if (!isGroundPart(part)) continue;
     for (const pin of part.pins) {
       const index = pinIndex.get(`${part.ref}.${pin.name}`);
       if (index === undefined) continue;
       const root = find(index);
       groundRoot = groundRoot === null ? root : union(groundRoot, root);
+    }
+  }
+
+  const pinCountByRoot = new Map<number, number>();
+  for (let index = 0; index < pinKeys.length; index += 1) {
+    const root = find(index);
+    pinCountByRoot.set(root, (pinCountByRoot.get(root) ?? 0) + 1);
+  }
+
+  // A sheet often draws the supply inlet as a bare header. Reference the deck to its return pin
+  // when that pin is unconnected; otherwise the source would have nowhere to push current.
+  const supplyVoltage = options.supplyVoltage ?? null;
+  let supplyCandidate: SupplyCandidate | null = null;
+  if (supplyVoltage !== null && supplyVoltage > 0 && !hasSimulationSource(parts)) {
+    const candidate = findSupplyCandidate(parts);
+    const positive =
+      candidate === null ? undefined : pinIndex.get(`${candidate.ref}.${candidate.positivePin}`);
+    const negative =
+      candidate === null ? undefined : pinIndex.get(`${candidate.ref}.${candidate.negativePin}`);
+    if (candidate !== null && positive !== undefined && negative !== undefined) {
+      const negativeRoot = find(negative);
+      if (groundRoot === null) {
+        groundRoot = negativeRoot;
+        supplyCandidate = candidate;
+      } else if (find(groundRoot) === negativeRoot) {
+        supplyCandidate = candidate;
+      } else if (pinCountByRoot.get(negativeRoot) === 1) {
+        groundRoot = union(groundRoot, negativeRoot);
+        supplyCandidate = candidate;
+        warnings.push(
+          `${candidate.ref}.${candidate.negativePin} is not wired to ground; using it as the 0 V supply return.`,
+        );
+      }
     }
   }
 
@@ -384,7 +460,9 @@ export function extractNetlist(
 
   const elements: SimElement[] = [];
   for (const part of parts) {
-    if (isGroundSymbol(part.symbol)) continue;
+    if (isGroundPart(part) || part.isPower === true || symbolMeta(part.symbol).isAnnotation) {
+      continue;
+    }
 
     const family = deviceFamily(part.symbol);
     if (family !== null) {
@@ -448,6 +526,21 @@ export function extractNetlist(
       value: parsed.value,
       unit: parsed.unit === "" ? PREFIX_BY_KIND[kind] : parsed.unit,
     });
+  }
+
+  if (supplyCandidate !== null && supplyVoltage !== null) {
+    const positive = netNameOfPin(`${supplyCandidate.ref}.${supplyCandidate.positivePin}`);
+    const negative = netNameOfPin(`${supplyCandidate.ref}.${supplyCandidate.negativePin}`);
+    if (positive !== null && positive !== "0" && negative === "0") {
+      elements.push({
+        kind: "V",
+        ref: "VSUPPLY",
+        a: positive,
+        b: "0",
+        value: supplyVoltage,
+        unit: "V",
+      });
+    }
   }
 
   if (groundRoot === null) {

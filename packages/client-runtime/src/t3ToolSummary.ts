@@ -852,6 +852,10 @@ export function summarizeT3ToolCalls(
       label = resolve(msg("Updated the circuit canvas"));
       break;
     }
+    case "circuit-guide": {
+      label = resolve(msg("Read the circuit guide"));
+      break;
+    }
     case "send-to-user": {
       const count = selected.length;
       label = done

@@ -54,6 +54,7 @@ import { useStableCallback } from "../hooks/useStableCallback";
 import { useProjectScriptEditing } from "./chat/useProjectScriptEditing";
 import { RightPanelSurfaceContent } from "./chat/RightPanelSurfaceContent";
 import { CanvasAgentActivityWatcher } from "./canvas/CanvasAgentActivityWatcher";
+import { CircuitPrewarm } from "./canvas/CircuitPrewarm";
 import { usePendingThreadRequests } from "./chat/usePendingThreadRequests";
 import { isScratchProject } from "@kilby/client-runtime/state/projects";
 import { resolveWorktreeRepositorySelection } from "@kilby/client-runtime/state/thread-repositories";
@@ -3542,6 +3543,13 @@ export default function ChatView(props: ChatViewProps) {
     >
       {!embedded && activeThreadRef ? (
         <CanvasAgentActivityWatcher threadRef={activeThreadRef} />
+      ) : null}
+      {!embedded && activeThreadRef && activeWorkspaceRoot ? (
+        <CircuitPrewarm
+          key={activeThreadKey ?? activeWorkspaceRoot}
+          environmentId={activeThreadRef.environmentId}
+          workspaceRoot={activeWorkspaceRoot}
+        />
       ) : null}
       {embedded ? null : (
         <DeviceSetupDialogHost

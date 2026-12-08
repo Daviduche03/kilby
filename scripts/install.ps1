@@ -1,7 +1,7 @@
 # Installs the Kilby CLI from a GitHub Release archive on Windows. Needs
 # only PowerShell 5.1+; no Node, npm, or compiler.
 #
-#   irm https://t3.codes/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/Daviduche03/t3code/main/scripts/install.ps1 | iex
 #
 # Environment:
 #   KILBY_CHANNEL           release train to follow: stable, nightly, or preview
@@ -18,9 +18,9 @@
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$repo = "pingdotgg/t3code"
+$repo = "Daviduche03/t3code"
 $baseUrl = if ($env:KILBY_RELEASE_BASE_URL) { $env:KILBY_RELEASE_BASE_URL.TrimEnd("/") } else { "https://github.com/$repo/releases/download" }
-$kilbyHome = if ($env:KILBY_HOME) { $env:KILBY_HOME }
+$t3Home = if ($env:KILBY_HOME) { $env:KILBY_HOME }
   elseif ($env:T3CODE_HOME) { $env:T3CODE_HOME }
   elseif (Test-Path (Join-Path $HOME ".kilby")) { Join-Path $HOME ".kilby" }
   elseif (Test-Path (Join-Path $HOME ".t3")) { Join-Path $HOME ".t3" }
@@ -162,12 +162,12 @@ if (-not $version) {
   if ($channel -eq "stable") {
     # release.yml marks only plain stable releases latest. This is a github.com
     # page, so it is not cut off by a page of newer nightlies or the API quota.
-    $release = Invoke-Retrying { Invoke-RestMethod -Uri "https://github.com/$repo/releases/latest" -Headers @{ "User-Agent" = "t3-install"; "Accept" = "application/json" } }
+    $release = Invoke-Retrying { Invoke-RestMethod -Uri "https://github.com/$repo/releases/latest" -Headers @{ "User-Agent" = "kilby-install"; "Accept" = "application/json" } }
     $tag = ($release | Where-Object { $_.tag_name -match $tagPattern }).tag_name
   } else {
     $tag = $null
     for ($page = 1; -not $tag -and $page -le 10; $page++) {
-      $releases = Invoke-Retrying { Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases?per_page=100&page=$page" -Headers @{ "User-Agent" = "t3-install" } }
+      $releases = Invoke-Retrying { Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases?per_page=100&page=$page" -Headers @{ "User-Agent" = "kilby-install" } }
       $tag = ($releases | Where-Object { -not $_.draft -and $_.tag_name -match $tagPattern } | Select-Object -First 1).tag_name
       if (-not $releases) { break }
     }
@@ -182,7 +182,7 @@ if ($version -match '-preview\.') {
   }
 }
 
-$stem = "t3-$version-win32-$arch"
+$stem = "kilby-$version-win32-$arch"
 $archive = "$stem.zip"
 $versionsDir = Join-Path $kilbyHome "runtime\versions"
 $targetDir = Join-Path $versionsDir $version

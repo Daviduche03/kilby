@@ -140,6 +140,18 @@ export function RightPanelSurfaceContent(props: {
           />
         </Suspense>
       );
+    case "canvas":
+      return (
+        <Suspense fallback={null}>
+          <CanvasSurface
+            environmentId={props.environmentId}
+            workspaceRoot={props.files.workspaceRoot}
+            workspaceMutationId={props.workspaceMutationId}
+            visible={visible}
+            threadRef={threadRef}
+          />
+        </Suspense>
+      );
     case "pull-request": {
       const pullRequest = props.pullRequest;
       if (!pullRequest.capabilityKnown) return <PullRequestDetailGhost />;

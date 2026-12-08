@@ -1,204 +1,250 @@
-// oxlint-disable t3code/no-untranslated-copy -- axis values and units on a plot are drawing labels, not UI copy.
 import { useGT } from "gt-react";
+import { useState } from "react";
 
-const OK = "#3ecf8e";
-const INFO = "#5ccfe6";
-const PHASE = "#c4b5fd";
-const CROSS = "#f0a35e";
+import type { DesignPart } from "./sampleCircuit";
+import { findSupplyCandidate, hasSimulationSource } from "./simulation/netlist";
+import type { SimWires } from "./simulation/simOverlay.logic";
+import { useTransientSimulation } from "./simulation/useLiveSimulation";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 
-export function CanvasWavesView() {
+const COLOR = "#3ecf8e";
+const PLOT_WIDTH = 330;
+const PLOT_HEIGHT = 130;
+const PLOT_PAD = 6;
+const MAX_PLOT_POINTS = 200;
+const SUPPLY_STORAGE_KEY = "kilby.sim.supply";
+const SUPPLY_OPTIONS = ["3.3", "5", "9", "12", "none"] as const;
+
+function readStoredSupply(): number | null {
+  if (typeof window === "undefined") return 5;
+  try {
+    const raw = window.localStorage.getItem(SUPPLY_STORAGE_KEY);
+    if (raw === null) return 5;
+    if (raw === "none") return null;
+    const voltage = Number(raw);
+    return Number.isFinite(voltage) && voltage > 0 ? voltage : 5;
+  } catch {
+    return 5;
+  }
+}
+
+export function CanvasWavesView({
+  parts,
+  wires,
+}: {
+  parts: readonly DesignPart[];
+  wires: SimWires;
+}) {
   const gt = useGT();
+  const [supplyVoltage, setSupplyVoltage] = useState<number | null>(readStoredSupply);
+  const supplyAvailable = findSupplyCandidate(parts) !== null && !hasSimulationSource(parts);
+  const live = useTransientSimulation(parts, wires, true, supplyAvailable ? supplyVoltage : null);
+  const changeSupply = (value: string | null) => {
+    const next = value === null || value === "none" ? null : Number(value);
+    setSupplyVoltage(next);
+    try {
+      window.localStorage.setItem(SUPPLY_STORAGE_KEY, next === null ? "none" : String(next));
+    } catch {
+      // A blocked storage write must not change the chosen supply.
+    }
+  };
+  const transient = live.result;
+  const traces = transient?.traces ?? [];
+  const warnings = transient?.warnings ?? [];
+  const error = live.error;
+
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-3 pt-2">
-        <Chip>{gt("run #12 · 41s")}</Chip>
-        <Chip>{gt("vs #11")}</Chip>
-        <div className="grow" />
-        <Chip className="hidden @[560px]/canvas:inline-flex">
-          {gt("probes: VOUT · IL · EFF · LOOP")}
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-3 pt-2 pr-20">
+        <Chip>
+          {live.running
+            ? gt("solving…")
+            : traces.length > 0
+              ? gt("transient · live")
+              : gt("no data")}
         </Chip>
+        {transient && transient.time.length > 1 ? (
+          <Chip>{gt("0 → {stop}", { stop: formatTime(transient.time.at(-1) ?? 0) })}</Chip>
+        ) : null}
+        {traces.length > 0 ? (
+          <Chip>
+            {gt("{count} traces", {
+              count: String(traces.length),
+            })}
+          </Chip>
+        ) : null}
+        {supplyAvailable ? (
+          <span className="flex items-center gap-1 text-2xs text-muted-foreground">
+            {gt("Supply")}
+            <Select
+              value={supplyVoltage === null ? "none" : String(supplyVoltage)}
+              onValueChange={changeSupply}
+              items={SUPPLY_OPTIONS.map((value) => ({
+                value,
+                label: value === "none" ? gt("Off") : `${value} V`,
+              }))}
+            >
+              <SelectTrigger size="sm" className="h-6" aria-label={gt("Simulation supply voltage")}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectPopup>
+                {SUPPLY_OPTIONS.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {value === "none" ? gt("Off") : `${value} V`}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
+          </span>
+        ) : null}
+        <div className="grow" />
+        {warnings.length > 0 ? (
+          <Chip className="text-warning">
+            {gt("{count} warnings", { count: String(warnings.length) })}
+          </Chip>
+        ) : null}
       </div>
 
-      <div className="grid min-h-0 flex-1 auto-rows-fr gap-2 overflow-auto p-3 @[680px]/canvas:grid-cols-2">
-        <WavePanel title={gt("Output ripple · VOUT")} value="18.2 mV" unit={gt("pp · limit 30")}>
-          <path d="M0 100 H330" className="stroke-border" strokeWidth="1" />
-          <path
-            d="M0 25 H330 M0 62 H330"
-            className="stroke-border/60"
-            strokeWidth="1"
-            strokeDasharray="2 4"
-          />
-          <path
-            d="M0 74 q16 -6 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.3"
-            strokeDasharray="3 3"
-            opacity=".3"
-          />
-          <path
-            d="M0 62 q16 -5 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0"
-            fill="none"
-            stroke={OK}
-            strokeWidth="1.8"
-          />
-          <text x="0" y="118" fontSize="9" className="fill-muted-foreground">
-            0 µs
-          </text>
-          <text x="296" y="118" fontSize="9" className="fill-muted-foreground">
-            20
-          </text>
-          <text x="2" y="30" fontSize="9" className="fill-muted-foreground">
-            1.81
-          </text>
-          <text x="2" y="105" fontSize="9" className="fill-muted-foreground">
-            1.79
-          </text>
-        </WavePanel>
+      {traces.length > 0 ? (
+        <div className="grid min-h-0 flex-1 auto-rows-fr gap-2 overflow-auto p-3 @[680px]/canvas:grid-cols-2">
+          {traces.map((trace) => (
+            <WavePanel
+              key={trace.label}
+              label={trace.label}
+              unit={trace.unit}
+              values={trace.values}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="flex min-h-0 flex-1 items-center justify-center p-6">
+          <div className="max-w-sm text-center">
+            <p className="text-xs font-medium text-foreground">
+              {live.running ? gt("Solving the transient…") : gt("Nothing to plot yet")}
+            </p>
+            <p className="mt-1 text-2xs leading-relaxed text-muted-foreground">
+              {gt(
+                "A transient needs a ground and a source. Capacitors and inductors start empty, so their charge and current show up as curves.",
+              )}
+            </p>
+            {error !== null ? (
+              <p className="mt-2 text-2xs leading-relaxed text-destructive-foreground">{error}</p>
+            ) : null}
+          </div>
+        </div>
+      )}
 
-        <WavePanel title={gt("Inductor current · IL")} value="2.04 A" unit={gt("avg · 0.7 App")}>
-          <path d="M0 100 H330" className="stroke-border" strokeWidth="1" />
-          <path
-            d="M0 25 H330 M0 62 H330"
-            className="stroke-border/60"
-            strokeWidth="1"
-            strokeDasharray="2 4"
-          />
-          <path
-            d="M0 62 H330"
-            className="stroke-muted-foreground/40"
-            strokeWidth="1"
-            strokeDasharray="3 3"
-          />
-          <path
-            d="M0 58 l33 16 l33 -16 l33 16 l33 -16 l33 16 l33 -16 l33 16 l33 -16 l33 16"
-            fill="none"
-            stroke={INFO}
-            strokeWidth="1.8"
-          />
-          <text x="0" y="118" fontSize="9" className="fill-muted-foreground">
-            0 µs
-          </text>
-          <text x="296" y="118" fontSize="9" className="fill-muted-foreground">
-            20
-          </text>
-          <text x="2" y="30" fontSize="9" className="fill-muted-foreground">
-            2.4
-          </text>
-          <text x="2" y="105" fontSize="9" className="fill-muted-foreground">
-            1.7
-          </text>
-        </WavePanel>
-
-        <WavePanel title={gt("Efficiency vs load")} value="91.2 %" unit={gt("@ 1 A · +1.8 pt")}>
-          <path d="M0 100 H330" className="stroke-border" strokeWidth="1" />
-          <path
-            d="M0 25 H330 M0 62 H330"
-            className="stroke-border/60"
-            strokeWidth="1"
-            strokeDasharray="2 4"
-          />
-          <path
-            d="M0 74 C60 46 120 34 200 30 S300 44 330 56"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.3"
-            strokeDasharray="3 3"
-            opacity=".3"
-          />
-          <path
-            d="M0 68 C60 38 120 26 200 22 S300 34 330 46"
-            fill="none"
-            stroke={OK}
-            strokeWidth="1.8"
-          />
-          <circle cx="190" cy="25" r="3" fill="none" stroke={OK} strokeWidth="1.6" />
-          <text x="0" y="118" fontSize="9" className="fill-muted-foreground">
-            0.1 A
-          </text>
-          <text x="296" y="118" fontSize="9" className="fill-muted-foreground">
-            2 A
-          </text>
-          <text x="2" y="30" fontSize="9" className="fill-muted-foreground">
-            95
-          </text>
-          <text x="2" y="105" fontSize="9" className="fill-muted-foreground">
-            80
-          </text>
-        </WavePanel>
-
-        <WavePanel
-          title={gt("Loop gain · phase margin")}
-          value="64°"
-          unit={gt("@ 41 kHz · stable")}
-        >
-          <path d="M0 100 H330" className="stroke-border" strokeWidth="1" />
-          <path
-            d="M0 25 H330 M0 62 H330"
-            className="stroke-border/60"
-            strokeWidth="1"
-            strokeDasharray="2 4"
-          />
-          <path
-            d="M0 20 C80 22 140 30 200 52 S290 92 330 98"
-            fill="none"
-            stroke={PHASE}
-            strokeWidth="1.8"
-          />
-          <path
-            d="M0 92 C90 90 150 80 210 56 S300 26 330 22"
-            fill="none"
-            stroke={CROSS}
-            strokeWidth="1.8"
-            strokeDasharray="4 3"
-          />
-          <circle cx="196" cy="54" r="3" fill="none" stroke={PHASE} strokeWidth="1.6" />
-          <text x="0" y="118" fontSize="9" className="fill-muted-foreground">
-            10 Hz
-          </text>
-          <text x="292" y="118" fontSize="9" className="fill-muted-foreground">
-            1 MHz
-          </text>
-        </WavePanel>
-      </div>
-
-      <div className="flex shrink-0 flex-wrap items-center gap-3 px-3 pb-2 text-2xs text-muted-foreground/70">
-        <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-0.5 w-4 rounded-sm" style={{ background: OK }} />
-          {gt("run #12")}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-0.5 w-4 rounded-sm bg-muted-foreground/50" />
-          {gt("run #11")}
-        </span>
-        <span className="ml-auto hidden @[520px]/canvas:inline">{gt("cursor 8.4 µs")}</span>
-      </div>
+      {warnings.length > 0 ? (
+        <div className="max-h-24 shrink-0 overflow-auto border-t border-border px-3 py-2">
+          <ul className="space-y-0.5 text-2xs text-muted-foreground/70">
+            {warnings.slice(0, 6).map((warning) => (
+              <li key={warning} className="truncate">
+                {warning}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function WavePanel(props: {
-  title: string;
-  value: string;
-  unit: string;
-  children: React.ReactNode;
+function WavePanel({
+  label,
+  unit,
+  values,
+}: {
+  label: string;
+  unit: "V" | "A";
+  values: readonly number[];
 }) {
+  const range = valueRange(values);
+  const last = lastFinite(values);
   return (
     <div className="flex min-h-40 flex-col rounded-lg border border-border bg-card/40 p-2.5">
-      <div className="flex shrink-0 items-baseline gap-2">
-        <span className="text-2xs text-muted-foreground">{props.title}</span>
-      </div>
+      <span className="shrink-0 text-2xs text-muted-foreground">{label}</span>
       <div className="mt-0.5 flex shrink-0 items-baseline gap-2">
         <span className="font-mono text-sm font-medium tabular-nums text-foreground">
-          {props.value}
+          {formatValue(last, unit)}
         </span>
-        <span className="truncate text-2xs text-muted-foreground/70">{props.unit}</span>
+        <span className="truncate text-2xs text-muted-foreground/70">
+          {formatValue(range.min, unit)} → {formatValue(range.max, unit)}
+        </span>
       </div>
-      <svg viewBox="0 0 330 130" preserveAspectRatio="none" className="mt-1 min-h-0 w-full flex-1">
-        {props.children}
+      <svg
+        viewBox={`0 0 ${PLOT_WIDTH} ${PLOT_HEIGHT}`}
+        preserveAspectRatio="none"
+        className="mt-1 min-h-0 w-full flex-1"
+      >
+        <path
+          d={`M0 ${PLOT_HEIGHT / 2} H${PLOT_WIDTH}`}
+          className="stroke-border/60"
+          strokeWidth="1"
+          strokeDasharray="2 4"
+        />
+        <path
+          d={toPath(values)}
+          fill="none"
+          stroke={COLOR}
+          strokeWidth="1.8"
+          vectorEffect="non-scaling-stroke"
+        />
       </svg>
     </div>
   );
+}
+
+function valueRange(values: readonly number[]): { min: number; max: number } {
+  let min = Number.POSITIVE_INFINITY;
+  let max = Number.NEGATIVE_INFINITY;
+  for (const value of values) {
+    if (!Number.isFinite(value)) continue;
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+  }
+  return Number.isFinite(min) ? { min, max } : { min: 0, max: 0 };
+}
+
+function lastFinite(values: readonly number[]): number {
+  for (let index = values.length - 1; index >= 0; index -= 1) {
+    const value = values[index];
+    if (value !== undefined && Number.isFinite(value)) return value;
+  }
+  return 0;
+}
+
+/** The plot is a picture of the samples, so thin dense runs before building the path. */
+function toPath(values: readonly number[]): string {
+  const points = values.filter((value) => Number.isFinite(value));
+  if (points.length < 2) return "";
+  const stride = Math.max(1, Math.ceil(points.length / MAX_PLOT_POINTS));
+  const sampled = points.filter((_, index) => index % stride === 0 || index === points.length - 1);
+  const { min, max } = valueRange(sampled);
+  const span = max - min || 1;
+  const innerHeight = PLOT_HEIGHT - PLOT_PAD * 2;
+
+  return sampled
+    .map((value, index) => {
+      const x = PLOT_PAD + (index / (sampled.length - 1)) * (PLOT_WIDTH - PLOT_PAD * 2);
+      const y = PLOT_HEIGHT - PLOT_PAD - ((value - min) / span) * innerHeight;
+      return `${index === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`;
+    })
+    .join(" ");
+}
+
+function formatValue(value: number, unit: "V" | "A"): string {
+  if (!Number.isFinite(value)) return "n/a";
+  const abs = Math.abs(value);
+  if (abs < 1e-3) return `${(value * 1e6).toFixed(1)} µ${unit}`;
+  if (abs < 1) return `${(value * 1e3).toFixed(1)} m${unit}`;
+  return `${value.toFixed(2)} ${unit}`;
+}
+
+function formatTime(seconds: number): string {
+  const abs = Math.abs(seconds);
+  if (abs < 1e-6) return `${(seconds * 1e9).toFixed(0)} ns`;
+  if (abs < 1e-3) return `${(seconds * 1e6).toFixed(1)} µs`;
+  return `${(seconds * 1e3).toFixed(1)} ms`;
 }
 
 function Chip(props: { children: React.ReactNode; className?: string }) {

@@ -39,6 +39,7 @@ const logT3ProjectFileLoadError = (error: T3ProjectFileLoadError) =>
     Effect.annotateLogs({
       operation: error.operation,
       workspaceRoot: error.workspaceRoot,
+      fileName: error.fileName,
       filePath: error.filePath,
       errorTag: error._tag,
     }),

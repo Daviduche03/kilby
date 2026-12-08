@@ -123,5 +123,10 @@
   "8af79268f2349f4c": "Copy Email Address",
   "a9f9254d458e49fe": "Copy Image",
   "9c1b20fbc881de5d": "Desktop config",
-  "1b14230874f19eb9": "Images"
+  "1b14230874f19eb9": "Images",
+  "884a19c0d29147e9": "Another Kilby server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `kilby update`. If the older launcher cannot update, run `kilby service uninstall` and optionally reinstall with `kilby service install` from a current CLI. Use `npx kilby@latest` if `kilby` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen Kilby. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "f299845d7d32af1f": "The Kilby background service is using this T3 home (PID {pid}, port {port}, version {version}). Stop it with `kilby service uninstall`, passing `--base-dir` with this T3 home, and reopen Kilby. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "32c9382a97755194": "The Kilby background service is using this T3 home (PID {pid}, port {port}). Stop it with `kilby service uninstall`, passing `--base-dir` with this T3 home, and reopen Kilby. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "8984992c0a73fbcc": "Another Kilby server (for example `kilby serve`, or one started over SSH) is using this T3 home (PID {pid}, port {port}, version {version}). If a Kilby app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Kilby. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "8e2184e02361bf03": "Another Kilby server (for example `kilby serve`, or one started over SSH) is using this T3 home (PID {pid}, port {port}). If a Kilby app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Kilby. You can also set a separate T3CODE_HOME and pair with the running server."
 }

@@ -2259,22 +2259,6 @@
   "bc8ab792af1d656f": "Ejecuta en tu equipo:",
   "0ba14e4e920cfa00": "O descarga la app de escritorio",
   "0e79b7a6508a6286": "Después",
-  "363b9991fa23d36b": [
-    "Omite la instalación si ya tienes ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "kilby"
-    },
-    ". Si no se encuentra",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "kilby"
-    },
-    " después de instalarlo, añade a tu PATH la carpeta que indique el instalador."
-  ],
   "87b24d00c08f54bb": "No se puede abrir el archivo de atajos de teclado",
   "0ee16208cbfcdbf4": "Error desconocido al abrir el archivo.",
   "9e20856550715c74": [
@@ -3116,7 +3100,6 @@
   "c646366e142ba05f": "El estado de WSL del escritorio no está disponible.",
   "228dcd284ea651b3": "No se pudo cargar el estado de WSL.",
   "b08d105dd2553f8d": "El proyecto no apareció en la app de escritorio.",
-  "7a4b3f3b83e121d7": "{organization} desactivó los datos de uso anónimos.",
   "d85822b18e9475df": "Gestionado por {organization}.",
   "a6dd531d58080010": "Conéctate a este servidor para comprobar las versiones.",
   "314cdccee9c14774": "Este servidor no permite consultas al registro. Actualízalo antes de cambiar de canal.",
@@ -5135,7 +5118,7 @@
   "471b8dd6129d565c": "No se pudo desconectar el servidor",
   "db8370d71c2cff77": "No se pudo desconectar.",
   "afcdd2cfeee51b11": "Servidor {environment}",
-  "5f12b4d78cc2c642": "servidor",
+  "5f12b4d78cc2c642": "server",
   "e63659de3a4f93ce": "Oculta los hilos de este servidor. Vuelve a activarlo en Entornos.",
   "8ad813abcdd1a8fa": "{environment} está esperando para aprobar este dispositivo",
   "04c7052ba330de71": "{environment} se está reconectando",
@@ -5275,7 +5258,7 @@
     {
       "t": "a",
       "i": 1,
-      "c": "kilby.chat"
+      "c": "t3.chat"
     },
     " y selecciona Actualizar."
   ],
@@ -6405,16 +6388,6 @@
     },
     "."
   ],
-  "b33f35083757b42c": [
-    "Consulta la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidad"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Activar",
   "4ed27bf946e504db": "Configurar",
   "7a26eaacff0607f7": [
@@ -6469,38 +6442,6 @@
     "en esta terminal."
   ],
   "9d9b9624c7bd95df": "Otras carpetas",
-  "1eb8f3d4695033fb": [
-    "Añadido a ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ". Abre una terminal nueva para usar",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "kilby"
-    },
-    "."
-  ],
-  "ad72bb102aa39c31": [
-    "Usa ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "kilby"
-    },
-    " desde cualquier terminal. Añade una línea a",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    "."
-  ],
   "f5d986fad54b4670": "Añadir al PATH",
   "7f5a37821edc1814": "Permitido",
   "86a2917f997a6e61": "Permitir",
@@ -7707,9 +7648,6 @@
   "f1b3d0634ec035cb": "Etiqueta (opcional)",
   "52814dd6f7d0a15c": "Añadir hub",
   "27b770d3402abfa2": "Avanzado",
-  "584595dfcadab699": "Ilustración",
-  "7df1a31c9019f5ff": "Ilustración de Nightly",
-  "2f265d02c8753150": "Ilustración de Dev",
   "20160954f38eeb66": "Etiqueta de versión",
   "d5dc7576fd468be7": "Cómodo",
   "3141408bf3874e64": "Ancho",
@@ -7717,10 +7655,6 @@
   "6287212fed0deec6": "Igual que el chat",
   "a96255594ebf2ce3": "Palabra",
   "1ee44eb65708a8aa": "Barras",
-  "7670f789e0d8672a": "Solo los temas integrados muestran ilustración, así que este tema muestra la etiqueta de versión.",
-  "3c60ded47d8f82e5": "Solo los temas integrados muestran ilustración.",
-  "a11f85722f908aa4": "Elige cómo se identifican los entornos Dev y Nightly.",
-  "ddfb7f26acaf4d0f": "Muestra la ilustración de Dev o Nightly en la cabecera de la barra lateral.",
   "a6ec9f054ea34962": "Colores y temas",
   "009ed3b10618aa5f": "Interfaz",
   "9d49e865858d0305": "Ajusta el contraste de los colores y los bordes en toda la interfaz.",
@@ -8076,8 +8010,8 @@
   "371ca438cf467125": "Instalado en {path} y añadido al PATH en {file}. Abre una terminal nueva para usarlo.",
   "fd3eece9d1a7ea38": "Instalado en {path}, que aún no está en tu PATH.",
   "0cffb1867e0570a1": "Instalado en {path}, que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `kilby`.",
-  "3c0113b6d10c3c3f": "Quitar",
-  "b5b62e8340180b49": "Install",
+  "3c0113b6d10c3c3f": "Remove",
+  "b5b62e8340180b49": "Instalar",
   "9a284b5893dc04a2": "Modelo de OpenRouter",
   "c8361c16c47d5fb5": "Buscar modelos de transcripción",
   "d72eccdd92d4f989": "No se pudo guardar este cambio. Comprueba tu conexión y vuelve a intentarlo.",
@@ -10414,7 +10348,6 @@
   "82d9538af590f58c": "Consulta tus agentes, importa proyectos y configura tu teléfono.",
   "6a48fd0a37e725a1": "Legal",
   "803f9160feeda88e": "Cómo tratamos tus datos, incluidos los datos de uso anónimos que recopila Kilby.",
-  "e741b1ab9396053a": "Cómo tratamos tus datos. {telemetryOff}",
   "89d8a34e9665e294": "Avisos de las dependencias, recursos y herramientas opcionales que usa Kilby.",
   "e39a57514be028e9": "Revisar",
   "7c0512387c3a42ea": "Estable",
@@ -10443,7 +10376,6 @@
   "5fe5a45199fa9c07": "No hay proveedores de generación de texto disponibles.",
   "99ceba64591c9257": "Ver diagnóstico",
   "eb576a5feda7b535": "Abrir",
-  "66647e8c8123a51f": "Ver política",
   "6d59e1e516e53d17": "Ver licencias",
   "941d08db15f62d17": "Archivado",
   "e122b2428c0d03a5": "Abrir todos los entornos",
@@ -12091,8 +12023,6 @@
   "dc2a999ca67ccf31": "teléfono tableta iPhone iPad iOS Android App Store Google Play QR",
   "6310b97b04ef239f": "Página de bienvenida",
   "df9fa3a9cb004b9b": "bienvenida configuración primer inicio primeros pasos agentes importar proyectos",
-  "3188bc3b3c4508bc": "Política de privacidad",
-  "901a823214edc8c4": "telemetría analítica datos de uso seguimiento legal desactivar",
   "82136480255a5106": "OTel OTLP telemetría exportar endpoints registros trazas métricas Grafana",
   "659d081051faf7ff": "registros trazas procesos historial de recursos fallos spans cpu memoria",
   "a3323aa80cfeefd6": "informe error problema kilby equipo enviar comentarios agentes herramientas automático cuando lo pida",
@@ -12597,7 +12527,7 @@
   "b54c78d85fd942ea": "Eliminado, pero lo que se ejecuta aún no se ha actualizado.",
   "407c228d7da0b7df": "No se eliminó. No cambió nada en el servidor.",
   "1a6aa10f3cc14fff": "Estos archivos no encajan entre sí. Lo que se ejecutaba antes sigue en ejecución.",
-  "259312516a1dbe6f": "Nombre del archivo",
+  "259312516a1dbe6f": "File name",
   "2f48ab2aa0586853": "No define ningún flujo de trabajo",
   "ba5adfa37b55b8c5": [
     "Línea ",
@@ -12957,5 +12887,134 @@
   "27d76249d09eb69f": "Guía de revisión lista",
   "faa3bb26abb39c93": "Falló la guía de revisión",
   "b7df38b7d8792d78": "Abrir guía",
-  "9e91e9a77b664e4e": "No se pudo iniciar una guía de revisión"
+  "9e91e9a77b664e4e": "No se pudo iniciar una guía de revisión",
+  "4147084c7f38be65": "Read the circuit guide",
+  "a4954124c61b252a": [
+    "Omite la instalación si ya tienes ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby"
+    },
+    ". Si no se encuentra",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "kilby"
+    },
+    " después de instalarlo, añade a tu PATH la carpeta que indique el instalador."
+  ],
+  "a290bb3c4abb0540": "Machine for the new project",
+  "010576715fa90f34": "My LED sequencer",
+  "bcbe061c0ecb8fd3": "Choose a project name.",
+  "b46bbf08061b7bfa": "Create project",
+  "ce9a4284583ec40b": "New project",
+  "b21bc1bb04cf40e9": "A fresh Git repository for your circuit sheets.",
+  "8645583332ec940f": "Project name",
+  "3af2ade82accd529": "Location",
+  "37078c5dd568b7f1": "Starts with a README, a project icon, and a first commit.",
+  "e9994b1ad5c95a6d": [
+    "Obtén uno en Usar Kilby en otra app (MCP), Ajustes → Compartir y acceso, o con",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby auth pairing create"
+    },
+    " en esta máquina."
+  ],
+  "7b2eff861306d45a": "No checks reported.",
+  "2c3cd389222022f0": "Reading {path}…",
+  "9decd97607344e2f": "No parts in this sheet.",
+  "38c03b30d80a409d": "No board yet.",
+  "ec585f447a72c1d8": "A board appears once a sheet places parts. Ask the agent to create a .kilby file.",
+  "09f7e7cd0bdec640": "New sheet",
+  "40a4634f28367661": "Ask the agent to create a .kilby file.",
+  "b12a5128b9c1b8a9": "Read-only · edit {path}",
+  "47172ce8857cf291": "solving…",
+  "22e41c5c381afc81": "transient · live",
+  "448d0003f5f1210e": "no data",
+  "be6d6bc28ce0b5e0": "0 → {stop}",
+  "fd8a49440fde0570": "{count} traces",
+  "d3493d72e58553cf": "Supply",
+  "0b29e07cabc6552b": "Simulation supply voltage",
+  "6c673a5285a4158c": "{count} warnings",
+  "519ac3f5a967777d": "Solving the transient…",
+  "4fe32a34f4b7b2d7": "Nothing to plot yet",
+  "6b542cc69b6dec4d": "A transient needs a ground and a source. Capacitors and inductors start empty, so their charge and current show up as curves.",
+  "028274e95af84c73": "Could not create the file",
+  "bce84f68fb50a719": "A file with that name already exists.",
+  "11a3a9990be3abd5": "Could not create the file.",
+  "cb47b5907e24179f": "New file",
+  "748d6cc27bcc1fd8": "New file name",
+  "16e36ecb4ca644bf": "Create file",
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
+  "1e19651974333119": [
+    "Añadido a ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ". Abre una terminal nueva para usar",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "kilby"
+    },
+    "."
+  ],
+  "636f62f09d4bcc14": [
+    "Usa ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby"
+    },
+    " desde cualquier terminal. Añade una línea a",
+    " ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    "."
+  ],
+  "2737a340a091635b": "Show a Dev or Nightly badge in the sidebar header.",
+  "9745a4a0787d0871": [
+    "Turn capture off in Kilby to stop it. Remove the shortcut from ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " to free up the keys."
+  ],
+  "52da66591689cc3c": "¿Olvidar {label}? Los agentes de aquí dejarán de trabajar allí. Revoca \"Kilby · …\" en Compartir y acceso de {label} para cerrar también la sesión allí.",
+  "1ef57fee9cb50130": "Kilby",
+  "75a9ef0894db8772": "Model file",
+  "1e09d37cf8d837f1": "built-in case",
+  "610596f008b6cd08": "{width}×{height}×{depth} mm",
+  "0690845916373847": "{volume} cm³",
+  "f806fa7d5216f4de": "STL",
+  "5faae54d4b291107": "STEP",
+  "37bc0ec267d19859": "Isometric preview of the part",
+  "b141c9b63f11fa3c": "Waiting for {path}…",
+  "28234e92a8290b00": "Building the case…",
+  "c2f9598f6bb7a573": "Loading the solid modelling kernel. This happens once per session.",
+  "d0f4d2413a85d526": "Board width",
+  "5cfeb693c33745ec": "Board height",
+  "49d3836cf168fda1": "Wall",
+  "e92867ee79d1255a": "Clearance",
+  "f81d20da81280b97": "Floor",
+  "9a6f7b95147b656c": "Inner height",
+  "2530be26d1ad51ec": "Corner fillet",
+  "81699c6c66c9b8a0": "Port Ø",
+  "e0be012f056dff3d": "Open top, printable as-is. STEP keeps the exact surfaces; STL is what the slicer wants.",
+  "3add12da478a5262": "Drawing {path}. Its parameters come from the model's own defaults, so the agent owns the numbers and this panel just shows the result.",
+  "30c7e4211f36f6b7": "{count} triangles",
+  "30eb468e75d36379": "built-in case · no models in cad/",
+  "23f0302528c510ae": "from {name}"
 }

@@ -1,0 +1,6 @@
+General Sans
+Indian Type Foundry, distributed by Fontshare.
+ITF Free Font License: free for personal and commercial use.
+https://www.fontshare.com/fonts/general-sans
+
+File: general-sans.woff2 (variable, weights 200-700).

@@ -54,6 +54,23 @@ export function fitCanvasView(
 
 const clampScale = (scale: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
 
+function applyViewDom(
+  next: CanvasView,
+  liveViewRef: React.RefObject<CanvasView>,
+  transformRef: React.RefObject<HTMLDivElement | null>,
+  surfaceRef: React.RefObject<HTMLDivElement | null>,
+) {
+  liveViewRef.current = next;
+  if (transformRef.current !== null) {
+    transformRef.current.style.transform = `translate(${next.x}px, ${next.y}px) scale(${next.scale})`;
+  }
+  if (surfaceRef.current !== null) {
+    const step = GRID_STEP * next.scale;
+    surfaceRef.current.style.backgroundSize = `${step}px ${step}px`;
+    surfaceRef.current.style.backgroundPosition = `${next.x}px ${next.y}px`;
+  }
+}
+
 /** Zoom about a point in stage pixels, so the drawing stays under the cursor. */
 export function zoomAt(
   view: CanvasView,
@@ -102,21 +119,9 @@ export function CanvasStage(props: {
   const [panning, setPanning] = useState(false);
   const drag = useRef<{ pointerId: number; x: number; y: number; moved: boolean } | null>(null);
 
-  const applyViewDom = (next: CanvasView) => {
-    liveViewRef.current = next;
-    if (transformRef.current !== null) {
-      transformRef.current.style.transform = `translate(${next.x}px, ${next.y}px) scale(${next.scale})`;
-    }
-    if (surfaceRef.current !== null) {
-      const step = GRID_STEP * next.scale;
-      surfaceRef.current.style.backgroundSize = `${step}px ${step}px`;
-      surfaceRef.current.style.backgroundPosition = `${next.x}px ${next.y}px`;
-    }
-  };
-
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps imperative pan/zoom DOM state aligned when the parent fits or zooms via buttons
   useEffect(() => {
-    applyViewDom(view);
+    applyViewDom(view, liveViewRef, transformRef, surfaceRef);
   }, [view]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears pending wheel commit timer on unmount
@@ -139,7 +144,7 @@ export function CanvasStage(props: {
       event.clientX - bounds.left,
       event.clientY - bounds.top,
     );
-    applyViewDom(next);
+    applyViewDom(next, liveViewRef, transformRef, surfaceRef);
     if (wheelCommitTimerRef.current !== null) {
       window.clearTimeout(wheelCommitTimerRef.current);
     }
@@ -172,7 +177,12 @@ export function CanvasStage(props: {
       moved: current.moved || Math.abs(dx) + Math.abs(dy) > 1,
     };
     const base = liveViewRef.current;
-    applyViewDom({ ...base, x: base.x + dx, y: base.y + dy });
+    applyViewDom(
+      { ...base, x: base.x + dx, y: base.y + dy },
+      liveViewRef,
+      transformRef,
+      surfaceRef,
+    );
   };
 
   const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -203,7 +213,7 @@ export function CanvasStage(props: {
       onDoubleClick={(event) => {
         const bounds = event.currentTarget.getBoundingClientRect();
         const next = fitCanvasView(CANVAS_SHEET_BOUNDS, bounds.width, bounds.height);
-        applyViewDom(next);
+        applyViewDom(next, liveViewRef, transformRef, surfaceRef);
         onViewChange(next);
       }}
       style={gridStyle(view)}

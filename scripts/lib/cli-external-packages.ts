@@ -5,6 +5,8 @@ const CLI_RUNTIME_EXTERNAL_PREFIXES = [
   "@cursor/sdk",
   // Playwright reads package.json and browsers.json beside its runtime modules.
   "playwright-core",
+  // OpenCascade resolves its 23 MB wasm beside the package at runtime; the bundle cannot carry it.
+  "replicad-opencascadejs",
   "node-pty",
   "ffi-rs",
   "@yuuang/",
@@ -30,6 +32,9 @@ const CURSOR_RUNTIME_DEPENDENCIES = [
   "@statsig/js-client",
   "@statsig/client-core",
   "zod",
+  // The tscircuit evaluator needs zod 3 while the server keeps zod 4 for the
+  // Claude Agent SDK. The build rewrites the evaluator's import to this alias.
+  "zod3",
   "undici",
   "@fastify/busboy",
 ] as const;

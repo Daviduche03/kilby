@@ -147,7 +147,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       yield* later.installOnFirstLaunch;
       expect(yield* fs.exists(path.join(laterHome, ".local", "bin", "kilby"))).toBe(false);
 
-      // An app that ran before left its settings or launcher. Its user may have removed t3 or
+      // An app that ran before left its settings or launcher. Its user may have removed kilby or
       // chosen another, so first launch leaves it to Settings, where Install still works.
       for (const left of ["userdata/desktop-settings.json", "bin/kilby"]) {
         const upgradedHome = yield* fs.makeTempDirectoryScoped();

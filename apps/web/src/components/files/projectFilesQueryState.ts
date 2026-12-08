@@ -3,10 +3,10 @@ import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { msg } from "gt-react";
 import {
   type EnvironmentId,
+  PROJECT_FILE_NAMES,
   type ProjectListEntriesResult,
   ProjectReadFileError,
   type ProjectReadFileResult,
-  PROJECT_FILE_NAMES,
 } from "@kilby/contracts";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";

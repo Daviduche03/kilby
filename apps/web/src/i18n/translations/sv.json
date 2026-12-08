@@ -2259,22 +2259,6 @@
   "bc8ab792af1d656f": "Kör på din dator:",
   "0ba14e4e920cfa00": "Eller ladda ned skrivbordsappen",
   "0e79b7a6508a6286": "Sedan",
-  "363b9991fa23d36b": [
-    "Hoppa över installationen om du redan har ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "kilby"
-    },
-    ". Om",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "kilby"
-    },
-    " inte hittas efter installationen, lägg till mappen som installationsprogrammet anger i din PATH."
-  ],
   "87b24d00c08f54bb": "Det gick inte att öppna filen med kortkommandon",
   "0ee16208cbfcdbf4": "Okänt fel när filen öppnades.",
   "9e20856550715c74": [
@@ -2512,7 +2496,7 @@
   "febf4ec3cdcdf372": "Uppdateringskommandot kopierades",
   "bee440d0da53841c": "Omstartskommandot kopierades",
   "8037f53a94773559": "Kör `{command}` på {serverLabel} och starta sedan om kilby med dina vanliga alternativ.",
-  "a98330e8ea551d92": "Stoppa kilby på {serverLabel} och starta sedan om med `{command}` med samma underkommando och alternativ. Det här uppdaterar inte ett installerat t3-kommando.",
+  "a98330e8ea551d92": "Stoppa kilby på {serverLabel} och starta sedan om med `{command}` med samma underkommando och alternativ. Det här uppdaterar inte ett installerat kilby-kommando.",
   "3cb4fcae1546e2eb": "Kunde inte kopiera uppdateringskommandot",
   "037190a082c6ffeb": "Uppdatera Kilby-skrivbordsappen som kör {serverLabel}? Den stängs och startas om på den datorn.",
   "a1581c125ff5ba06": "Kopiera uppdateringskommando",
@@ -3116,7 +3100,6 @@
   "c646366e142ba05f": "Skrivbordsappens WSL-status är inte tillgänglig.",
   "228dcd284ea651b3": "Det gick inte att läsa in WSL-statusen.",
   "b08d105dd2553f8d": "Projektet visades inte i skrivbordsappen.",
-  "7a4b3f3b83e121d7": "{organization} har stängt av anonym användningsdata.",
   "d85822b18e9475df": "Hanteras av {organization}.",
   "a6dd531d58080010": "Anslut till den här servern för att söka efter versioner.",
   "314cdccee9c14774": "Den här servern stöder inte registeruppslag. Uppdatera den innan du byter spår.",
@@ -5276,7 +5259,7 @@
     {
       "t": "a",
       "i": 1,
-      "c": "kilby.chat"
+      "c": "t3.chat"
     },
     " och välj sedan Uppdatera."
   ],
@@ -6406,16 +6389,6 @@
     },
     " för att välja bort det."
   ],
-  "b33f35083757b42c": [
-    "Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Aktivera",
   "4ed27bf946e504db": "Konfigurera",
   "7a26eaacff0607f7": [
@@ -6471,38 +6444,6 @@
     "i den här terminalen."
   ],
   "9d9b9624c7bd95df": "Andra mappar",
-  "1eb8f3d4695033fb": [
-    "Tillagd i ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ". Öppna en ny terminal för att använda",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "kilby"
-    },
-    "."
-  ],
-  "ad72bb102aa39c31": [
-    "Använd ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "kilby"
-    },
-    " från valfri terminal. Lägger till en rad i",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    "."
-  ],
   "f5d986fad54b4670": "Lägg till i PATH",
   "7f5a37821edc1814": "Tillåten",
   "86a2917f997a6e61": "Tillåt",
@@ -7713,9 +7654,6 @@
   "f1b3d0634ec035cb": "Etikett (valfritt)",
   "52814dd6f7d0a15c": "Lägg till hubb",
   "27b770d3402abfa2": "Avancerat",
-  "584595dfcadab699": "Grafik",
-  "7df1a31c9019f5ff": "Nightly-grafik",
-  "2f265d02c8753150": "Dev-grafik",
   "20160954f38eeb66": "Versionsetikett",
   "d5dc7576fd468be7": "Bekväm",
   "3141408bf3874e64": "Bred",
@@ -7723,10 +7661,6 @@
   "6287212fed0deec6": "Samma som chatten",
   "a96255594ebf2ce3": "Ord",
   "1ee44eb65708a8aa": "Staplar",
-  "7670f789e0d8672a": "Bara inbyggda teman visar grafik, så det här temat visar versionsetiketten.",
-  "3c60ded47d8f82e5": "Bara inbyggda teman visar grafik.",
-  "a11f85722f908aa4": "Välj hur Dev- och Nightly-miljöer identifieras.",
-  "ddfb7f26acaf4d0f": "Visa Dev- eller Nightly-grafik i sidofältets sidhuvud.",
   "a6ec9f054ea34962": "Färger och teman",
   "009ed3b10618aa5f": "Gränssnitt",
   "9d49e865858d0305": "Justera kontrasten för färger och kantlinjer i hela gränssnittet.",
@@ -8082,8 +8016,8 @@
   "371ca438cf467125": "Installerad i {path} och tillagd i PATH i {file}. Öppna en ny terminal för att använda den.",
   "fd3eece9d1a7ea38": "Installerad i {path}, som inte finns i din PATH än.",
   "0cffb1867e0570a1": "Installerad i {path}, som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `kilby`.",
-  "3c0113b6d10c3c3f": "Ta bort",
-  "b5b62e8340180b49": "Install",
+  "3c0113b6d10c3c3f": "Remove",
+  "b5b62e8340180b49": "Installera",
   "9a284b5893dc04a2": "OpenRouter-modell",
   "c8361c16c47d5fb5": "Sök transkriberingsmodeller",
   "d72eccdd92d4f989": "Kunde inte spara ändringen. Kontrollera anslutningen och försök igen.",
@@ -9760,9 +9694,9 @@
   "d2b0987f8c907e13": "Samplar var {ms} ms",
   "4a3d538e12caed70": "{count, plural, one {Samplar var {seconds} sekund} other {Samplar var {seconds}:e sekund}}",
   "32c787e014d8f2ec": "Underprocess i backend",
-  "ca84041dbbfb9e45": "Electrons huvudprocess",
+  "ca84041dbbfb9e45": "Electron main",
   "0693ca29c961e19b": "Renderare",
-  "fb4e08f7e0f78d3b": "Electrons hjälpprocess",
+  "fb4e08f7e0f78d3b": "Electron utility",
   "7f206abc2cb38ab2": "Övervakare",
   "7cdfa8c2f4106d6a": "T3-process",
   "9bc60e1d0ef816cf": "Lagringsbyte",
@@ -10424,7 +10358,6 @@
   "82d9538af590f58c": "Se dina agenter, importera projekt och konfigurera din telefon.",
   "6a48fd0a37e725a1": "Juridiskt",
   "803f9160feeda88e": "Hur vi hanterar dina data, inklusive de anonyma användningsdata som Kilby samlar in.",
-  "e741b1ab9396053a": "Hur vi hanterar dina data. {telemetryOff}",
   "89d8a34e9665e294": "Meddelanden för beroenden, resurser och valfria verktyg som Kilby använder.",
   "e39a57514be028e9": "Granska",
   "7c0512387c3a42ea": "Stable",
@@ -10453,7 +10386,6 @@
   "5fe5a45199fa9c07": "Inga leverantörer för textgenerering tillgängliga.",
   "99ceba64591c9257": "Visa diagnostik",
   "eb576a5feda7b535": "Öppna",
-  "66647e8c8123a51f": "Visa policy",
   "6d59e1e516e53d17": "Visa licenser",
   "941d08db15f62d17": "Arkiverat",
   "e122b2428c0d03a5": "Öppna alla miljöer",
@@ -12104,8 +12036,6 @@
   "dc2a999ca67ccf31": "telefon surfplatta iPhone iPad iOS Android App Store Google Play QR",
   "6310b97b04ef239f": "Välkomstsida",
   "df9fa3a9cb004b9b": "introduktion konfiguration första start kom igång agenter importera projekt",
-  "3188bc3b3c4508bc": "Integritetspolicy",
-  "901a823214edc8c4": "telemetri analys användningsdata spårning juridiskt avböj",
   "82136480255a5106": "OTel OTLP telemetri export slutpunkter loggar spår mätvärden Grafana",
   "659d081051faf7ff": "loggar spår processer resurshistorik fel spans cpu minne",
   "a3323aa80cfeefd6": "rapport bugg problem kilby team skicka återkoppling agenter verktyg automatiskt när jag ber om det",
@@ -12610,7 +12540,7 @@
   "b54c78d85fd942ea": "Borttagen, men det som körs har inte hunnit ikapp än.",
   "407c228d7da0b7df": "Inte borttagen. Inget ändrades på servern.",
   "1a6aa10f3cc14fff": "De här filerna passar inte ihop. Det som kördes förut körs vidare.",
-  "259312516a1dbe6f": "Filnamn",
+  "259312516a1dbe6f": "File name",
   "2f48ab2aa0586853": "Definierar inga arbetsflöden",
   "ba5adfa37b55b8c5": [
     "Rad ",
@@ -12969,5 +12899,134 @@
   "27d76249d09eb69f": "Granskningsguiden är klar",
   "faa3bb26abb39c93": "Granskningsguiden misslyckades",
   "b7df38b7d8792d78": "Öppna guiden",
-  "9e91e9a77b664e4e": "Kunde inte starta en granskningsguide"
+  "9e91e9a77b664e4e": "Kunde inte starta en granskningsguide",
+  "4147084c7f38be65": "Read the circuit guide",
+  "a4954124c61b252a": [
+    "Hoppa över installationen om du redan har ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby"
+    },
+    ". Om",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "kilby"
+    },
+    " inte hittas efter installationen, lägg till mappen som installationsprogrammet anger i din PATH."
+  ],
+  "a290bb3c4abb0540": "Machine for the new project",
+  "010576715fa90f34": "My LED sequencer",
+  "bcbe061c0ecb8fd3": "Choose a project name.",
+  "b46bbf08061b7bfa": "Create project",
+  "ce9a4284583ec40b": "New project",
+  "b21bc1bb04cf40e9": "A fresh Git repository for your circuit sheets.",
+  "8645583332ec940f": "Project name",
+  "3af2ade82accd529": "Location",
+  "37078c5dd568b7f1": "Starts with a README, a project icon, and a first commit.",
+  "e9994b1ad5c95a6d": [
+    "Hämta en från Använd Kilby i en annan app (MCP), Inställningar → Delning och åtkomst eller",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby auth pairing create"
+    },
+    " på den här datorn."
+  ],
+  "7b2eff861306d45a": "No checks reported.",
+  "2c3cd389222022f0": "Reading {path}…",
+  "9decd97607344e2f": "No parts in this sheet.",
+  "38c03b30d80a409d": "No board yet.",
+  "ec585f447a72c1d8": "A board appears once a sheet places parts. Ask the agent to create a .kilby file.",
+  "09f7e7cd0bdec640": "New sheet",
+  "40a4634f28367661": "Ask the agent to create a .kilby file.",
+  "b12a5128b9c1b8a9": "Read-only · edit {path}",
+  "47172ce8857cf291": "solving…",
+  "22e41c5c381afc81": "transient · live",
+  "448d0003f5f1210e": "no data",
+  "be6d6bc28ce0b5e0": "0 → {stop}",
+  "fd8a49440fde0570": "{count} traces",
+  "d3493d72e58553cf": "Supply",
+  "0b29e07cabc6552b": "Simulation supply voltage",
+  "6c673a5285a4158c": "{count} warnings",
+  "519ac3f5a967777d": "Solving the transient…",
+  "4fe32a34f4b7b2d7": "Nothing to plot yet",
+  "6b542cc69b6dec4d": "A transient needs a ground and a source. Capacitors and inductors start empty, so their charge and current show up as curves.",
+  "028274e95af84c73": "Could not create the file",
+  "bce84f68fb50a719": "A file with that name already exists.",
+  "11a3a9990be3abd5": "Could not create the file.",
+  "cb47b5907e24179f": "New file",
+  "748d6cc27bcc1fd8": "New file name",
+  "16e36ecb4ca644bf": "Create file",
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
+  "1e19651974333119": [
+    "Tillagd i ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ". Öppna en ny terminal för att använda",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "kilby"
+    },
+    "."
+  ],
+  "636f62f09d4bcc14": [
+    "Använd ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby"
+    },
+    " från valfri terminal. Lägger till en rad i",
+    " ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    "."
+  ],
+  "2737a340a091635b": "Show a Dev or Nightly badge in the sidebar header.",
+  "9745a4a0787d0871": [
+    "Turn capture off in Kilby to stop it. Remove the shortcut from ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " to free up the keys."
+  ],
+  "52da66591689cc3c": "Glöm {label}? Agenter här slutar arbeta där. Återkalla ”Kilby · …” under Delning och åtkomst på {label} för att avsluta sessionen där också.",
+  "1ef57fee9cb50130": "Kilby",
+  "75a9ef0894db8772": "Model file",
+  "1e09d37cf8d837f1": "built-in case",
+  "610596f008b6cd08": "{width}×{height}×{depth} mm",
+  "0690845916373847": "{volume} cm³",
+  "f806fa7d5216f4de": "STL",
+  "5faae54d4b291107": "STEP",
+  "37bc0ec267d19859": "Isometric preview of the part",
+  "b141c9b63f11fa3c": "Waiting for {path}…",
+  "28234e92a8290b00": "Building the case…",
+  "c2f9598f6bb7a573": "Loading the solid modelling kernel. This happens once per session.",
+  "d0f4d2413a85d526": "Board width",
+  "5cfeb693c33745ec": "Board height",
+  "49d3836cf168fda1": "Wall",
+  "e92867ee79d1255a": "Clearance",
+  "f81d20da81280b97": "Floor",
+  "9a6f7b95147b656c": "Inner height",
+  "2530be26d1ad51ec": "Corner fillet",
+  "81699c6c66c9b8a0": "Port Ø",
+  "e0be012f056dff3d": "Open top, printable as-is. STEP keeps the exact surfaces; STL is what the slicer wants.",
+  "3add12da478a5262": "Drawing {path}. Its parameters come from the model's own defaults, so the agent owns the numbers and this panel just shows the result.",
+  "30c7e4211f36f6b7": "{count} triangles",
+  "30eb468e75d36379": "built-in case · no models in cad/",
+  "23f0302528c510ae": "from {name}"
 }

@@ -2258,22 +2258,6 @@
   "bc8ab792af1d656f": "컴퓨터에서 실행:",
   "0ba14e4e920cfa00": "또는 데스크톱 앱 다운로드",
   "0e79b7a6508a6286": "그다음",
-  "363b9991fa23d36b": [
-    "이미 ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "kilby"
-    },
-    "이(가) 있다면 설치를 건너뛰세요. 설치 후",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "kilby"
-    },
-    "을(를) 찾을 수 없으면 설치 프로그램이 알려 주는 폴더를 PATH에 추가하세요."
-  ],
   "87b24d00c08f54bb": "단축키 파일을 열 수 없습니다",
   "0ee16208cbfcdbf4": "파일을 여는 중 알 수 없는 오류가 발생했습니다.",
   "9e20856550715c74": [
@@ -3115,7 +3099,6 @@
   "c646366e142ba05f": "데스크톱 WSL 상태를 사용할 수 없습니다.",
   "228dcd284ea651b3": "WSL 상태를 불러오지 못했습니다.",
   "b08d105dd2553f8d": "데스크톱 앱에 프로젝트가 나타나지 않았습니다.",
-  "7a4b3f3b83e121d7": "{organization}에서 익명 사용 데이터를 껐습니다.",
   "d85822b18e9475df": "{organization}에서 관리합니다.",
   "a6dd531d58080010": "릴리스를 확인하려면 이 서버에 연결하세요.",
   "314cdccee9c14774": "이 서버는 레지스트리 조회를 지원하지 않습니다. 트랙을 전환하기 전에 업데이트하세요.",
@@ -5122,7 +5105,7 @@
   "471b8dd6129d565c": "서버 연결을 끊을 수 없습니다",
   "db8370d71c2cff77": "연결을 끊지 못했습니다.",
   "afcdd2cfeee51b11": "{environment} 서버",
-  "5f12b4d78cc2c642": "서버",
+  "5f12b4d78cc2c642": "server",
   "e63659de3a4f93ce": "이 서버의 스레드를 숨깁니다. 환경에서 다시 켤 수 있습니다.",
   "8ad813abcdd1a8fa": "{environment}에서 이 기기의 승인을 기다리는 중입니다",
   "04c7052ba330de71": "{environment}에 다시 연결하는 중입니다",
@@ -5259,7 +5242,7 @@
     {
       "t": "a",
       "i": 1,
-      "c": "kilby.chat"
+      "c": "t3.chat"
     },
     "에서 확인한 다음 새로 고침을 선택하세요."
   ],
@@ -6383,14 +6366,6 @@
     },
     "을 확인하세요."
   ],
-  "b33f35083757b42c": [
-    {
-      "t": "a",
-      "i": 1,
-      "c": "개인정보처리방침"
-    },
-    "을 확인하세요."
-  ],
   "f77d000c0710f066": "켜기",
   "4ed27bf946e504db": "설정",
   "7a26eaacff0607f7": [
@@ -6442,37 +6417,6 @@
     "을(를) 실행하세요."
   ],
   "9d9b9624c7bd95df": "기타 폴더",
-  "1eb8f3d4695033fb": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "에 추가했습니다.",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "kilby"
-    },
-    "을(를) 사용하려면 새 터미널을 여세요."
-  ],
-  "ad72bb102aa39c31": [
-    "어느 터미널에서나 ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "kilby"
-    },
-    "을(를) 사용합니다.",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    "에 한 줄을 추가합니다."
-  ],
   "f5d986fad54b4670": "PATH에 추가",
   "7f5a37821edc1814": "허용됨",
   "86a2917f997a6e61": "허용",
@@ -7674,9 +7618,6 @@
   "f1b3d0634ec035cb": "레이블(선택 사항)",
   "52814dd6f7d0a15c": "허브 추가",
   "27b770d3402abfa2": "고급",
-  "584595dfcadab699": "아트워크",
-  "7df1a31c9019f5ff": "Nightly 아트워크",
-  "2f265d02c8753150": "Dev 아트워크",
   "20160954f38eeb66": "버전 배지",
   "d5dc7576fd468be7": "보통",
   "3141408bf3874e64": "넓게",
@@ -7684,10 +7625,6 @@
   "6287212fed0deec6": "채팅에 맞춤",
   "a96255594ebf2ce3": "단어",
   "1ee44eb65708a8aa": "막대",
-  "7670f789e0d8672a": "기본 제공 테마에만 아트워크가 표시되므로 이 테마는 버전 배지를 표시합니다.",
-  "3c60ded47d8f82e5": "기본 제공 테마에만 아트워크가 표시됩니다.",
-  "a11f85722f908aa4": "Dev 및 Nightly 환경을 구분하는 방법을 선택합니다.",
-  "ddfb7f26acaf4d0f": "사이드바 헤더에 Dev 또는 Nightly 아트워크를 표시합니다.",
   "a6ec9f054ea34962": "색 및 테마",
   "009ed3b10618aa5f": "인터페이스",
   "9d49e865858d0305": "인터페이스 전체의 색과 테두리 대비를 조정합니다.",
@@ -8043,8 +7980,8 @@
   "371ca438cf467125": "{path}에 설치되었고 {file}에서 PATH에 추가되었습니다. 사용하려면 새 터미널을 여세요.",
   "fd3eece9d1a7ea38": "{path}에 설치되었지만 아직 PATH에 없습니다.",
   "0cffb1867e0570a1": "{path}에 설치되었지만 아직 PATH에 없습니다. `kilby`를 실행하려면 해당 폴더를 PATH에 추가하세요.",
-  "3c0113b6d10c3c3f": "제거",
-  "b5b62e8340180b49": "Install",
+  "3c0113b6d10c3c3f": "Remove",
+  "b5b62e8340180b49": "설치",
   "9a284b5893dc04a2": "OpenRouter 모델",
   "c8361c16c47d5fb5": "받아쓰기 모델 검색",
   "d72eccdd92d4f989": "이 변경 사항을 저장할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
@@ -10371,7 +10308,6 @@
   "82d9538af590f58c": "에이전트를 확인하고, 프로젝트를 가져오고, 휴대폰을 설정하세요.",
   "6a48fd0a37e725a1": "법적 고지",
   "803f9160feeda88e": "Kilby가 수집하는 익명 사용 데이터를 포함해 데이터를 처리하는 방법입니다.",
-  "e741b1ab9396053a": "데이터를 처리하는 방법입니다. {telemetryOff}",
   "89d8a34e9665e294": "Kilby에서 사용하는 종속성, 에셋, 선택적 도구에 대한 고지입니다.",
   "e39a57514be028e9": "검토",
   "7c0512387c3a42ea": "Stable",
@@ -10400,7 +10336,6 @@
   "5fe5a45199fa9c07": "사용 가능한 텍스트 생성 제공자가 없습니다.",
   "99ceba64591c9257": "진단 보기",
   "eb576a5feda7b535": "열기",
-  "66647e8c8123a51f": "정책 보기",
   "6d59e1e516e53d17": "라이선스 보기",
   "941d08db15f62d17": "보관됨",
   "e122b2428c0d03a5": "모든 환경 열기",
@@ -12043,8 +11978,6 @@
   "dc2a999ca67ccf31": "휴대폰 태블릿 iPhone iPad iOS Android App Store Google Play QR",
   "6310b97b04ef239f": "시작 페이지",
   "df9fa3a9cb004b9b": "온보딩 설정 첫 실행 시작하기 에이전트 프로젝트 가져오기",
-  "3188bc3b3c4508bc": "개인정보 처리방침",
-  "901a823214edc8c4": "원격 분석 분석 사용 데이터 추적 법적 옵트아웃",
   "82136480255a5106": "OTel OTLP 원격 분석 내보내기 엔드포인트 로그 추적 메트릭 Grafana",
   "659d081051faf7ff": "로그 추적 프로세스 리소스 기록 실패 스팬 cpu 메모리",
   "a3323aa80cfeefd6": "보고 버그 문제 kilby 팀 보내기 피드백 에이전트 도구 자동 내가 요청할 때",
@@ -12549,7 +12482,7 @@
   "b54c78d85fd942ea": "삭제했지만 실행 중인 내용에 아직 반영되지 않았습니다.",
   "407c228d7da0b7df": "삭제되지 않았습니다. 서버에서 변경된 것은 없습니다.",
   "1a6aa10f3cc14fff": "이 파일들은 서로 맞지 않습니다. 이전에 실행되던 것이 계속 실행됩니다.",
-  "259312516a1dbe6f": "파일 이름",
+  "259312516a1dbe6f": "File name",
   "2f48ab2aa0586853": "정의된 워크플로 없음",
   "ba5adfa37b55b8c5": [
     {
@@ -12899,5 +12832,133 @@
   "27d76249d09eb69f": "검토 가이드 준비됨",
   "faa3bb26abb39c93": "검토 가이드 실패",
   "b7df38b7d8792d78": "가이드 열기",
-  "9e91e9a77b664e4e": "검토 가이드를 시작할 수 없습니다"
+  "9e91e9a77b664e4e": "검토 가이드를 시작할 수 없습니다",
+  "4147084c7f38be65": "Read the circuit guide",
+  "a4954124c61b252a": [
+    "이미 ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby"
+    },
+    "이(가) 있다면 설치를 건너뛰세요. 설치 후",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "kilby"
+    },
+    "을(를) 찾을 수 없으면 설치 프로그램이 알려 주는 폴더를 PATH에 추가하세요."
+  ],
+  "a290bb3c4abb0540": "Machine for the new project",
+  "010576715fa90f34": "My LED sequencer",
+  "bcbe061c0ecb8fd3": "Choose a project name.",
+  "b46bbf08061b7bfa": "Create project",
+  "ce9a4284583ec40b": "New project",
+  "b21bc1bb04cf40e9": "A fresh Git repository for your circuit sheets.",
+  "8645583332ec940f": "Project name",
+  "3af2ade82accd529": "Location",
+  "37078c5dd568b7f1": "Starts with a README, a project icon, and a first commit.",
+  "e9994b1ad5c95a6d": [
+    "다른 앱에서 Kilby 사용(MCP), 설정 → 공유 및 액세스, 또는 이 머신의",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby auth pairing create"
+    },
+    "에서 받으세요."
+  ],
+  "7b2eff861306d45a": "No checks reported.",
+  "2c3cd389222022f0": "Reading {path}…",
+  "9decd97607344e2f": "No parts in this sheet.",
+  "38c03b30d80a409d": "No board yet.",
+  "ec585f447a72c1d8": "A board appears once a sheet places parts. Ask the agent to create a .kilby file.",
+  "09f7e7cd0bdec640": "New sheet",
+  "40a4634f28367661": "Ask the agent to create a .kilby file.",
+  "b12a5128b9c1b8a9": "Read-only · edit {path}",
+  "47172ce8857cf291": "solving…",
+  "22e41c5c381afc81": "transient · live",
+  "448d0003f5f1210e": "no data",
+  "be6d6bc28ce0b5e0": "0 → {stop}",
+  "fd8a49440fde0570": "{count} traces",
+  "d3493d72e58553cf": "Supply",
+  "0b29e07cabc6552b": "Simulation supply voltage",
+  "6c673a5285a4158c": "{count} warnings",
+  "519ac3f5a967777d": "Solving the transient…",
+  "4fe32a34f4b7b2d7": "Nothing to plot yet",
+  "6b542cc69b6dec4d": "A transient needs a ground and a source. Capacitors and inductors start empty, so their charge and current show up as curves.",
+  "028274e95af84c73": "Could not create the file",
+  "bce84f68fb50a719": "A file with that name already exists.",
+  "11a3a9990be3abd5": "Could not create the file.",
+  "cb47b5907e24179f": "New file",
+  "748d6cc27bcc1fd8": "New file name",
+  "16e36ecb4ca644bf": "Create file",
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
+  "1e19651974333119": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "에 추가했습니다.",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "kilby"
+    },
+    "을(를) 사용하려면 새 터미널을 여세요."
+  ],
+  "636f62f09d4bcc14": [
+    "어느 터미널에서나 ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby"
+    },
+    "을(를) 사용합니다.",
+    " ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    "에 한 줄을 추가합니다."
+  ],
+  "2737a340a091635b": "Show a Dev or Nightly badge in the sidebar header.",
+  "9745a4a0787d0871": [
+    "Turn capture off in Kilby to stop it. Remove the shortcut from ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " to free up the keys."
+  ],
+  "52da66591689cc3c": "{label}을(를) 삭제할까요? 이곳의 에이전트가 그곳에서 더 이상 작업하지 않습니다. 그곳의 세션도 끝내려면 {label}의 공유 및 액세스에서 \"Kilby · …\"를 취소하세요.",
+  "1ef57fee9cb50130": "Kilby",
+  "75a9ef0894db8772": "Model file",
+  "1e09d37cf8d837f1": "built-in case",
+  "610596f008b6cd08": "{width}×{height}×{depth} mm",
+  "0690845916373847": "{volume} cm³",
+  "f806fa7d5216f4de": "STL",
+  "5faae54d4b291107": "STEP",
+  "37bc0ec267d19859": "Isometric preview of the part",
+  "b141c9b63f11fa3c": "Waiting for {path}…",
+  "28234e92a8290b00": "Building the case…",
+  "c2f9598f6bb7a573": "Loading the solid modelling kernel. This happens once per session.",
+  "d0f4d2413a85d526": "Board width",
+  "5cfeb693c33745ec": "Board height",
+  "49d3836cf168fda1": "Wall",
+  "e92867ee79d1255a": "Clearance",
+  "f81d20da81280b97": "Floor",
+  "9a6f7b95147b656c": "Inner height",
+  "2530be26d1ad51ec": "Corner fillet",
+  "81699c6c66c9b8a0": "Port Ø",
+  "e0be012f056dff3d": "Open top, printable as-is. STEP keeps the exact surfaces; STL is what the slicer wants.",
+  "3add12da478a5262": "Drawing {path}. Its parameters come from the model's own defaults, so the agent owns the numbers and this panel just shows the result.",
+  "30c7e4211f36f6b7": "{count} triangles",
+  "30eb468e75d36379": "built-in case · no models in cad/",
+  "23f0302528c510ae": "from {name}"
 }

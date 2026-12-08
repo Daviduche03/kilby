@@ -123,5 +123,10 @@
   "8af79268f2349f4c": "复制邮箱地址",
   "a9f9254d458e49fe": "复制图片",
   "9c1b20fbc881de5d": "桌面配置",
-  "1b14230874f19eb9": "图片"
+  "1b14230874f19eb9": "图片",
+  "884a19c0d29147e9": "另一个 Kilby 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `kilby update`。如果旧版启动器无法更新，请运行 `kilby service uninstall`，并可使用当前 CLI 运行 `kilby service install` 重新安装。如果 `kilby` 缺失或过旧，请使用 `npx kilby@latest`，并在每条命令中通过 `--base-dir` 指定该服务的 T3 主目录。然后重新打开 Kilby。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
+  "f299845d7d32af1f": "Kilby 后台服务正在使用此 T3 主目录（PID {pid}，端口 {port}，版本 {version}）。请使用 `kilby service uninstall` 停止它，并通过 `--base-dir` 传入此 T3 主目录，然后重新打开 Kilby。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。",
+  "32c9382a97755194": "Kilby 后台服务正在使用此 T3 主目录（PID {pid}，端口 {port}）。请使用 `kilby service uninstall` 停止它，并通过 `--base-dir` 传入此 T3 主目录，然后重新打开 Kilby。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。",
+  "8984992c0a73fbcc": "另一个 Kilby 服务器（例如 `kilby serve`，或通过 SSH 启动的服务器）正在使用此 T3 主目录（PID {pid}，端口 {port}，版本 {version}）。如果是另一台机器上的 Kilby 应用通过 SSH 启动了它，该应用会重新启动它：请在那里移除或断开该 SSH 环境，或退出该应用。然后停止该服务器，并重新打开 Kilby。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。",
+  "8e2184e02361bf03": "另一个 Kilby 服务器（例如 `kilby serve`，或通过 SSH 启动的服务器）正在使用此 T3 主目录（PID {pid}，端口 {port}）。如果是另一台机器上的 Kilby 应用通过 SSH 启动了它，该应用会重新启动它：请在那里移除或断开该 SSH 环境，或退出该应用。然后停止该服务器，并重新打开 Kilby。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
 }

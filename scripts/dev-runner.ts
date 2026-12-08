@@ -355,6 +355,7 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
   } else {
     delete output.KILBY_HOME;
   }
+  delete output.T3CODE_HOME;
 
   // Managed T3 service shells leak launcher variables that make dev servers fail version checks.
   // Dev-runner servers are never launcher-managed (serviceLauncherClient.ts resolveStartup).
@@ -367,6 +368,7 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
 
   if (!isDesktopMode) {
     output.KILBY_PORT = String(serverPort);
+    delete output.T3CODE_PORT;
     // An inherited HOST pins Vite's HMR socket via explicitHost in apps/web/vite.config.ts.
     // Only desktop mode should set it.
     delete output.HOST;
@@ -388,22 +390,30 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
     }
   } else {
     output.KILBY_PORT = String(serverPort);
+    delete output.T3CODE_PORT;
     output.VITE_HTTP_URL = `http://${DESKTOP_DEV_LOOPBACK_HOST}:${serverPort}`;
     output.VITE_WS_URL = `ws://${DESKTOP_DEV_LOOPBACK_HOST}:${serverPort}`;
     // Desktop pins the renderer to loopback on purpose; an ambient marker
     // must not make Vite drop those URLs.
     delete output.KILBY_SINGLE_ORIGIN_DEV;
+    delete output.T3CODE_SINGLE_ORIGIN_DEV;
     delete output.KILBY_MODE;
+    delete output.T3CODE_MODE;
     delete output.KILBY_NO_BROWSER;
+    delete output.T3CODE_NO_BROWSER;
     delete output.KILBY_DEV_AUTH_TOKEN;
+    delete output.T3CODE_DEV_AUTH_TOKEN;
   }
 
-  // Agent shells inherit the parent T3 server's bind settings; only --host widens the dev server.
+  // Agent shells inherit the parent Kilby server's bind settings; only --host widens the dev server.
   delete output.KILBY_LAN;
+  delete output.T3CODE_LAN;
   if (!isDesktopMode && host !== undefined) {
     output.KILBY_HOST = host;
+    delete output.T3CODE_HOST;
   } else {
     delete output.KILBY_HOST;
+    delete output.T3CODE_HOST;
   }
 
   if (!isDesktopMode) {
@@ -422,14 +432,11 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
     delete output.KILBY_LOG_WS_EVENTS;
   }
 
-  if (mode === "dev") {
+  if (mode === "dev" || mode === "dev:server" || mode === "dev:web") {
     output.KILBY_MODE = "web";
     delete output.KILBY_DESKTOP_WS_URL;
-  }
-
-  if (mode === "dev:server" || mode === "dev:web") {
-    output.KILBY_MODE = "web";
-    delete output.KILBY_DESKTOP_WS_URL;
+    delete output.T3CODE_MODE;
+    delete output.T3CODE_DESKTOP_WS_URL;
   }
 
   if (isDesktopMode) {
@@ -660,12 +667,7 @@ const prepareFirstStart = Effect.fn("dev-runner.prepareFirstStart")(function* (i
         );
       }
     }
-    const source = path.join(
-      yield* HostProcess.HomeDirectory,
-      ".kilby",
-      "userdata",
-      "statev2.sqlite",
-    );
+    const source = path.join(yield* DEFAULT_KILBY_HOME(), "userdata", "statev2.sqlite");
     // A V1 state.sqlite counts as data too: the server imports it only while
     // statev2.sqlite is missing, so seeding would hide it.
     if (
@@ -895,7 +897,10 @@ export const runDevRunnerWithInput = Effect.fn("dev-runner.runDevRunnerWithInput
         // The app is reached from the tailnet origin. Vite already allows
         // *.ts.net hosts; the backend needs the origin for credentialed
         // requests that bypass the proxy (desktop renderer, direct calls).
-        env.KILBY_DEV_ALLOWED_ORIGINS = [env.KILBY_DEV_ALLOWED_ORIGINS, new URL(shared.url).origin]
+        env.KILBY_DEV_ALLOWED_ORIGINS = [
+          env.KILBY_DEV_ALLOWED_ORIGINS ?? env.T3CODE_DEV_ALLOWED_ORIGINS,
+          new URL(shared.url).origin,
+        ]
           .filter((entry) => entry && entry.length > 0)
           .join(",");
         if (input.devUrl === undefined) {
@@ -991,7 +996,7 @@ const devRunnerCli = Command.make("dev-runner", {
   ),
   kilbyHome: Flag.String("home-dir").pipe(
     Flag.withDescription(
-      "Explicit Kilby data directory; runtime state is stored under userdata (equivalent to KILBY_HOME). Inside a git worktree this defaults to that worktree's own .kilby so dev state stays off the shared home.",
+      "Explicit Kilby data directory; runtime state is stored under userdata (equivalent to KILBY_HOME, and to the legacy T3CODE_HOME). Inside a git worktree this defaults to that worktree's own dev home so dev state stays off the shared home.",
     ),
     Flag.optional,
     Flag.map(Option.getOrUndefined),
@@ -1013,7 +1018,7 @@ const devRunnerCli = Command.make("dev-runner", {
   ),
   host: Flag.String("host").pipe(
     Flag.withDescription(
-      "Server host/interface override (forwards to KILBY_HOST). Ambient KILBY_HOST is ignored: agent shells inherit it from the T3 server that spawned them.",
+      "Server host/interface override (forwards to KILBY_HOST). Ambient KILBY_HOST is ignored: agent shells inherit it from the Kilby server that spawned them.",
     ),
     Flag.optional,
     Flag.map(Option.getOrUndefined),
@@ -1021,7 +1026,7 @@ const devRunnerCli = Command.make("dev-runner", {
   port: Flag.Int("port").pipe(
     Flag.withSchema(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 65535 }))),
     Flag.withDescription(
-      "Server port override (forwards to KILBY_PORT). Ambient KILBY_PORT is ignored: agent shells inherit it from the T3 server that spawned them.",
+      "Server port override (forwards to KILBY_PORT). Ambient KILBY_PORT is ignored: agent shells inherit it from the Kilby server that spawned them.",
     ),
     Flag.optional,
     Flag.map(Option.getOrUndefined),

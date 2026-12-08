@@ -254,7 +254,7 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
             {notice ? <Text className="px-2 text-sm text-foreground-muted">{notice}</Text> : null}
             {config && !outdated ? (
               <>
-                <SettingsSection title="Kilby">
+                <SettingsSection title={gt("Kilby")}>
                   <View className="gap-1 p-4">
                     <Text className="text-base text-foreground">
                       <T>

@@ -40,6 +40,8 @@
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@ff-labs/fff-node": "0.11.0",
+    "@kilby/cad": "workspace:*",
+    "@kilby/circuit-eval": "workspace:*",
     "@kilby/issue-tracker-linear": "workspace:*",
     "@kilby/provider-acp": "workspace:*",
     "@kilby/provider-acp-registry": "workspace:*",
@@ -77,7 +79,8 @@
     "undici": "catalog:",
     "yaml": "catalog:",
     "yauzl": "^3.4.0",
-    "zod": "^4.6.5"
+    "zod": "^4.6.5",
+    "zod3": "npm:zod@3.25.76"
   },
   "devDependencies": {
     "@effect/graphql-generator": "catalog:",

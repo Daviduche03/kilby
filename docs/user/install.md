@@ -61,7 +61,7 @@ run a server there, build it from source with `vp`, which provides the Node vers
 ([Install vp](../operations/00_development.md#first-checkout)):
 
 ```bash
-git clone https://github.com/pingdotgg/t3code
+git clone https://github.com/Daviduche03/t3code
 cd t3code && vp i && vp run build:desktop
 node apps/server/dist/bin.mjs
 ```
@@ -71,8 +71,7 @@ update it with `git pull` and a rebuild.
 
 ## Desktop app
 
-Download a release from [GitHub Releases](https://github.com/pingdotgg/t3code/releases),
-or use a package manager:
+Download a release from [GitHub Releases](https://github.com/Daviduche03/t3code/releases).
 
 | Platform           | Install                                                      |
 | ------------------ | ------------------------------------------------------------ |
@@ -114,8 +113,7 @@ The command above installs from `nixos-unstable` and requires Nix 2.30 or later 
 `nix-command` and `flakes` enabled. Launch the desktop app with `t3code-desktop`;
 the package also includes the `kilby` command.
 
-On NixOS, you can instead add the package to your system configuration, using
-a nixpkgs revision that includes `t3code`:
+### The `kilby` command
 
 ```nix
 environment.systemPackages = [ pkgs.t3code ];
@@ -167,20 +165,13 @@ sidebar. Each one opens as a project on this computer, the same as `kilby app`.
 Files dropped on a thread still attach to that thread. Browsers do not share
 folder paths, so in the web app use **Add project** instead.
 
-## Mobile app
+## Remote access from a phone
 
 Install Kilby from the
 [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or
 [Google Play](https://play.google.com/store/apps/details?id=codes.kilby.app).
 The phone connects to a server on another machine. Follow
 [remote access](./remote-access.md) to link it through T3 Connect or a pairing URL.
-
-Store links and QR codes are also available in **Settings → About → Mobile app**
-on web and desktop. The store apps work with both stable and Nightly servers. Test builds are optional:
-
-- **iPhone and iPad:** TestFlight is invite-only.
-- **Android:** download an APK from the
-  [Android beta releases](https://github.com/pingdotgg/t3code/releases?q=android-beta-).
 
 If the app crashes during launch, open Settings → Diagnostics on the next launch
 that succeeds. It lists startup crashes from the last 7 days with the error and

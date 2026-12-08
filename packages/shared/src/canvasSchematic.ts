@@ -156,9 +156,8 @@ export function buildCanvasWireGeometry(
   };
   const pointForPin = (key: string): RoutePoint | null => pinAt(key);
 
-  const previous = options?.movedRefs !== undefined && options.movedRefs.size > 0
-    ? options.previous
-    : undefined;
+  const previous =
+    options?.movedRefs !== undefined && options.movedRefs.size > 0 ? options.previous : undefined;
   const previousBoxes = new Map<string, RouteBox>();
   if (previous !== undefined) {
     for (const box of previous.obstacles) previousBoxes.set(box.ref, box);
@@ -261,17 +260,12 @@ export function buildCanvasWireGeometry(
     // Anchor the rail to the circuit, not to the power symbol. A ground dropped well below the
     // design used to drag the rail below itself, so every other tap had to run around it.
     const symbolBox = obstaclesByRef.get(symbolRef);
-    const minCircuitTop =
-      obstacles.length > 1 && minTopRef === symbolRef ? minTop2 : minTop1;
+    const minCircuitTop = obstacles.length > 1 && minTopRef === symbolRef ? minTop2 : minTop1;
     const maxCircuitBottom =
       obstacles.length > 1 && maxBottomRef === symbolRef ? maxBottom2 : maxBottom1;
     const busY =
       kind === "power"
-        ? Math.max(
-            6,
-            minCircuitTop - 18,
-            (symbolBox?.bottom ?? Number.NEGATIVE_INFINITY) + 12,
-          )
+        ? Math.max(6, minCircuitTop - 18, (symbolBox?.bottom ?? Number.NEGATIVE_INFINITY) + 12)
         : Math.min(
             sheetBottom - 6,
             maxCircuitBottom + 18,

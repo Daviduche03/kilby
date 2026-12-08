@@ -15,6 +15,14 @@ Link each PR you create, take over, or push to: link_pull_request, or link_pull_
 If available, call link_issue for each issue you take on or file, even via CLI; skip issues you only read.
 </pull_request_linking>`;
 
+const CIRCUIT_FILE_INSTRUCTIONS = `<circuit_files>
+Circuits are \`.kilby\` files at the workspace root, one file per sheet, written in tscircuit TSX with a default-exported component. When the user asks to design, edit, or debug a circuit, create or edit a \`.kilby\` file (named for the circuit, e.g. \`blinker.kilby\`). Give every part an explicit footprint. Do not create a project, package.json, tsconfig, or .gitignore, do not install packages, and do not run a build to see a diagram. Call \`circuit_guide\` before authoring more than a trivial circuit, \`component_catalog\` before using an element or prop you have not verified, and \`footprint_search\` before guessing a footprint. Run \`circuit_check\` after every edit and fix its errors; it returns the Canvas diagnostics headlessly. Name every trace, give every chip \`pinAttributes\` with requiresPower/requiresGround, and give every placed part an \`mpn\` (or \`doNotPlace\`).
+</circuit_files>`;
+
+const CAD_FILE_INSTRUCTIONS = `<cad_files>
+Mechanical parts are TypeScript models in \`cad/\` at the workspace root, one file per part. A model exports \`defaults\` and \`main({ replicad, params })\` and returns OpenCascade solids; the file must have no imports at all. When the user asks to design a case, bracket, panel, or anything that gets made, create or edit a \`cad\` file. Do not create a project, package.json, tsconfig, or .gitignore, and do not install a CAD library. Call \`cad_guide\` before authoring more than a trivial part, run \`cad_check\` after every edit and fix its errors, and export with \`cad_export\` (stl for printing, step for fabricators). Dimensions are millimetres with Z up. Never invent a board size, connector position, or component height: ask, or make it a parameter with a stated default.
+</cad_files>`;
+
 /** Omit model and effort when the harness manages them dynamically. */
 export function buildRuntimeInstructions(runtime: {
   readonly harness: string;
@@ -44,7 +52,12 @@ export function buildRuntimeInstructions(runtime: {
     runtime.pullRequestLinking === false
       ? runtimeInfo
       : `${runtimeInfo}\n\n${PULL_REQUEST_LINKING_INSTRUCTIONS}`;
-  return [linked + feedback, ...(workspace === "" ? [] : [workspace])].join("\n\n");
+  return [
+    linked + feedback,
+    CIRCUIT_FILE_INSTRUCTIONS,
+    CAD_FILE_INSTRUCTIONS,
+    ...(workspace === "" ? [] : [workspace]),
+  ].join("\n\n");
 }
 
 function toSingleLine(value: string): string {

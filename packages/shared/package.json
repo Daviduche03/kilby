@@ -199,6 +199,10 @@
       "types": "./src/circuitCodec.ts",
       "import": "./src/circuitCodec.ts"
     },
+    "./circuitGuide": {
+      "types": "./src/circuitGuide.ts",
+      "import": "./src/circuitGuide.ts"
+    },
     "./favicon": {
       "types": "./src/favicon.ts",
       "import": "./src/favicon.ts"
@@ -718,6 +722,18 @@
     "./assistantInsights": {
       "types": "./src/assistantInsights.ts",
       "import": "./src/assistantInsights.ts"
+    },
+    "./circuitChecks": {
+      "types": "./src/circuitChecks.ts",
+      "import": "./src/circuitChecks.ts"
+    },
+    "./circuitCatalog": {
+      "types": "./src/circuitCatalog.ts",
+      "import": "./src/circuitCatalog.ts"
+    },
+    "./cadGuide": {
+      "types": "./src/cadGuide.ts",
+      "import": "./src/cadGuide.ts"
     }
   },
   "scripts": {

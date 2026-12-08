@@ -6,7 +6,7 @@
 
 <h1 align="center">Kilby</h1>
 
-<p align="center">The open-source control plane for coding agents.</p>
+<p align="center">An agent that designs circuits and runs the simulation.</p>
 
 <p align="center">
   <a href="https://t3.codes/download"><strong>Download</strong></a> ·

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { runOperatingPoint } from "./engine";
+import { runOperatingPoint, runTransient } from "./engine";
 import { symbolPins, type DesignPart } from "../sampleCircuit";
 
 function twoPin(ref: string, symbol: string, value: string): DesignPart {
@@ -204,5 +204,32 @@ describe("runOperatingPoint", () => {
     expect(point.warnings).toEqual([]);
     expect(Math.abs(point.elementCurrents["D1"]!)).toBeLessThan(1e-6);
     expect(point.nodeVoltages["N2"]).toBeCloseTo(5, 3);
+  });
+});
+
+describe("runTransient", () => {
+  it("charges a capacitor instead of reporting a settled node", async () => {
+    const transient = await runTransient(
+      [
+        twoPin("V1", "battery_up", "5 V"),
+        twoPin("R1", "resistor_up", "1 kΩ"),
+        twoPin("C1", "capacitor_up", "1 µF"),
+        ground,
+      ],
+      [
+        ["V1.1", "R1.1"],
+        ["R1.2", "C1.1"],
+        ["C1.2", "GND1.1"],
+        ["V1.2", "C1.2"],
+      ],
+    );
+
+    expect(transient.warnings).toEqual([]);
+    expect(transient.time.length).toBeGreaterThan(2);
+    // The source node sits at 5 V from the first sample; the capacitor node climbs to it.
+    const charging = transient.traces.find(
+      (entry) => entry.unit === "V" && Math.abs(entry.values[0] ?? 0) < 0.5,
+    );
+    expect(charging?.values.at(-1)).toBeCloseTo(5, 1);
   });
 });

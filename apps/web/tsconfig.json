@@ -14,6 +14,7 @@
       "@pierre/words/core": ["./node_modules/@pierre/words/dist/core"],
       "@pierre/words/wasm": ["./node_modules/@pierre/words/dist/words.wasm.mjs"],
       "@tscircuit/eval": ["./src/types/tscircuit-eval.d.ts"],
+      "@tscircuit/3d-viewer": ["./src/types/tscircuit-3d-viewer.d.ts"],
       "@tscircuit/schematic-viewer": ["./src/types/tscircuit-schematic-viewer.d.ts"],
       "@tscircuit/pcb-viewer": ["./src/types/tscircuit-pcb-viewer.d.ts"]
     },

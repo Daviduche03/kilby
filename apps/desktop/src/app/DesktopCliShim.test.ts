@@ -215,5 +215,8 @@ describe("renderCliShim", () => {
     );
     expect(bare).toEqual([]);
     expect(lines).toContain('set "KILBY_CLI_PATH=C:\\Users\\José\\.kilby\\bin\\kilby.cmd"');
+    expect(lines).toContain(
+      'if not defined KILBY_HOME if not defined T3CODE_HOME set "KILBY_HOME=C:\\Users\\José\\.kilby"',
+    );
   });
 });

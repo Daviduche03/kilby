@@ -1,9 +1,5 @@
 import { decodeHTMLStrict } from "entities";
 import {
-  codexArtifactTemplatePresentationLabel,
-  resolveCodexArtifactTemplate,
-} from "@kilby/shared/codexArtifactTemplates";
-import {
   codexFileCitationMarkdown,
   resolveCodexFileCitationLink,
 } from "@kilby/shared/codexFileCitations";
@@ -48,17 +44,6 @@ function inlineDirectiveMarkdown(directive: CodexDirectiveSource): string | unde
 
 export function renderCodexInlineDirectivesAsMarkdown(markdown: string): string {
   return replaceDirectives(markdown, inlineDirectiveMarkdown);
-}
-
-/** What copying a message writes: inline directives as Markdown, a template as its name. */
-export function renderCodexDirectivesForCopy(markdown: string): string {
-  return replaceDirectives(markdown, (directive) => {
-    if (directive.name !== "artifact-template") return inlineDirectiveMarkdown(directive);
-    const template = resolveCodexArtifactTemplate(directive.attributes);
-    return template
-      ? `${template.displayName} (${codexArtifactTemplatePresentationLabel(template.artifactKind)})`
-      : undefined;
-  });
 }
 
 /** A link destination as written, with its character references and escapes resolved. */

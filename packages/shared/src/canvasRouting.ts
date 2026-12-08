@@ -506,13 +506,7 @@ class SpatialGrid<T> {
   }
 
   /** Appends the ids of every item near the box to `out`, without allocating per call. */
-  collectNear(
-    minX: number,
-    minY: number,
-    maxX: number,
-    maxY: number,
-    out: number[],
-  ): void {
+  collectNear(minX: number, minY: number, maxX: number, maxY: number, out: number[]): void {
     const mark = (this.stamp += 1);
     const cx0 = Math.floor(minX / SPATIAL_CELL);
     const cx1 = Math.floor(maxX / SPATIAL_CELL);
@@ -636,9 +630,7 @@ const nearestSortedChannels = (
       right += 1;
     }
   }
-  return [...pool]
-    .sort((a, b) => Math.abs(a - centre) - Math.abs(b - centre))
-    .slice(0, limit);
+  return [...pool].sort((a, b) => Math.abs(a - centre) - Math.abs(b - centre)).slice(0, limit);
 };
 
 const buildRouteScene = (
@@ -687,7 +679,9 @@ const buildRouteScene = (
 };
 
 export interface WireRouter {
-  route(input: Omit<RouteWireInput, "obstacles" | "existing" | "existingNetIds" | "clearance">): RoutePoint[];
+  route(
+    input: Omit<RouteWireInput, "obstacles" | "existing" | "existingNetIds" | "clearance">,
+  ): RoutePoint[];
   addRoute(route: ReadonlyArray<RoutePoint>, netId?: string): void;
 }
 
@@ -795,11 +789,27 @@ const scoreRoute = (
     if (scene.boxGrid !== null) {
       scene.boxGrid.collectNear(sMinX, sMinY, sMaxX, sMaxY, nearBoxes);
       for (let hit = 0; hit < nearBoxes.length; hit += 1) {
-        collision += boxOverlap(segment, scene.boxGrid.items[nearBoxes[hit]!]!, input, fromStubPoint, toStubPoint, fromStubLength, toStubLength);
+        collision += boxOverlap(
+          segment,
+          scene.boxGrid.items[nearBoxes[hit]!]!,
+          input,
+          fromStubPoint,
+          toStubPoint,
+          fromStubLength,
+          toStubLength,
+        );
       }
     } else {
       for (const box of scene.expandedBoxes) {
-        collision += boxOverlap(segment, box, input, fromStubPoint, toStubPoint, fromStubLength, toStubLength);
+        collision += boxOverlap(
+          segment,
+          box,
+          input,
+          fromStubPoint,
+          toStubPoint,
+          fromStubLength,
+          toStubLength,
+        );
       }
     }
 
@@ -1072,11 +1082,9 @@ function routeWireWithScene(input: RouteWireInput, scene: RouteScene): RoutePoin
 const GRID_STEP = 8;
 const GRID_MARGIN = 24;
 /**
- * Expansions the last-resort maze may spend on one layout. A jammed sheet sends every wire into
- * that search and rejects nearly all of its answers, so a total budget keeps an edit from freezing
- * the canvas; once it is gone the channel routes are the answer, which is what a jammed sheet drew
- * anyway. A single search that finds a usable detour needs well under the per-call cap; the ones
- * that run past it are the searches that come back worse, so cutting them short costs no routes.
+ * Maze budget for one layout: jammed sheets send every wire into the search and reject nearly
+ * all answers, so a shared budget keeps an edit from freezing. Searches that run past the
+ * per-call cap are the ones that come back worse, so cutting them short costs no routes.
  */
 const GRID_TOTAL_POPS = 256_000;
 const GRID_CALL_POPS = 32_000;
@@ -1187,8 +1195,7 @@ function heapPop(scratch: GridScratch): number {
     const left = index * 2 + 1;
     if (left >= lastIndex) break;
     const right = left + 1;
-    const child =
-      right < lastIndex && estimates[right]! < estimates[left]! ? right : left;
+    const child = right < lastIndex && estimates[right]! < estimates[left]! ? right : left;
     if (estimates[child]! >= lastEstimate) break;
     keys[index] = keys[child]!;
     estimates[index] = estimates[child]!;

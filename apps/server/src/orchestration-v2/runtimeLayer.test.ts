@@ -1414,7 +1414,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
         runtimeMode: "full-access",
         interactionMode: "default",
         branch: null,
-        worktreePath: `/tmp/t3-${name}`,
+        worktreePath: `/tmp/kilby-${name}`,
       });
       yield* orchestrator.dispatch({
         type: "message.dispatch",

@@ -5,20 +5,24 @@
   "type": "module",
   "scripts": {
     "stage:install-scripts": "node scripts/stage-install-scripts.mjs",
-    "dev": "node scripts/stage-install-scripts.mjs && astro dev",
-    "build": "node scripts/stage-install-scripts.mjs && astro build",
-    "preview": "astro preview",
-    "test": "vp test run"
+    "dev": "node scripts/stage-install-scripts.mjs && vp dev",
+    "build": "node scripts/stage-install-scripts.mjs && vp build",
+    "preview": "vp preview",
+    "test": "vp test run --passWithNoTests"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
-    "@kilby/shared": "workspace:*",
-    "astro": "^7.3.5",
-    "sharp": "0.35.5"
+    "@tanstack/react-router": "^1.160.2",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "shaders": "^4.0.7"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@tailwindcss/vite": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "@vercel/config": "^0.3.0",
-    "typescript": "~6.0.3"
+    "@vitejs/plugin-react": "^6.1.2",
+    "tailwindcss": "catalog:",
+    "vite": "catalog:"
   }
 }

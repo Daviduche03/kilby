@@ -17,7 +17,7 @@ import {
   ThreadId,
   type OrchestrationV2Subagent,
 } from "@kilby/contracts";
-import { type LegendListRef } from "@legendapp/list/react";
+import type { LegendListRef } from "@legendapp/list/react";
 import {
   createRef,
   Profiler,

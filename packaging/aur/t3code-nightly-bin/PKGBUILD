@@ -78,12 +78,12 @@ package() {
 # to keep /opt/t3code-nightly-bin/usr/lib etc. out of terminal and agent shells (#28993).
 exec env APPDIR=/opt/t3code-nightly-bin /opt/t3code-nightly-bin/AppRun "$@"
 EOF
-  ln -s t3code-nightly "$pkgdir/usr/bin/t3-code-nightly-desktop"
+  ln -s t3code-nightly "$pkgdir/usr/bin/kilby-code-nightly-desktop"
 
   # Icon lookup only sees sizes registered in hicolor's index.theme (max 512x512).
   local icon size_dir
-  for icon in "$srcdir"/squashfs-root/usr/share/icons/hicolor/*/apps/t3code.png; do
-    size_dir="${icon%/apps/t3code.png}"
+  for icon in "$srcdir"/squashfs-root/usr/share/icons/hicolor/*/apps/kilby.png; do
+    size_dir="${icon%/apps/kilby.png}"
     install -Dm644 "$icon" \
       "$pkgdir/usr/share/icons/hicolor/${size_dir##*/}/apps/t3code-nightly.png"
   done

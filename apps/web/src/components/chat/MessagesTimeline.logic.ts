@@ -11,7 +11,7 @@ import { shallow } from "zustand/vanilla/shallow";
 import { claudeResumeCompactionAge } from "@kilby/shared/claudeCompaction";
 import { IDLE_COMPACTING_LABELS, IDLE_COMPACTION_TITLES } from "@kilby/client-runtime/user-message";
 import type { HandoffTimelineRun } from "@kilby/client-runtime/handoff";
-import { renderCodexDirectivesForCopy } from "~/markdown/markdownText";
+import { renderCodexDirectivesForCopy } from "@kilby/shared/codexMarkdownDirectives";
 import {
   commandDisplayText,
   commandProgramName,

@@ -7,6 +7,7 @@ import {
   Box,
   CircuitBoard,
   Maximize2,
+  Package,
   PanelLeft,
   Play,
   ShieldCheck,
@@ -51,6 +52,7 @@ import { useCanvasPlayback } from "./useCanvasPlayback";
 import { useCanvasFeed } from "~/state/canvas";
 import { canvasFeedBends, type CanvasFeed } from "~/state/canvasFeed";
 import { canvasToPx } from "@kilby/shared/canvasLayout";
+import { symbolMeta as canvasSymbolMeta } from "@kilby/shared/canvasSymbols";
 import { circuitJsonToCanvasDocument } from "@kilby/shared/circuitCodec";
 import { SymbolLibrary } from "./SymbolLibrary";
 import {
@@ -66,17 +68,20 @@ import { ComponentList } from "./ComponentList";
 import { CanvasInspector } from "./CanvasInspector";
 import { CanvasSchematicView } from "./CanvasSchematicView";
 import { CanvasMiniMap } from "./CanvasMiniMap";
+import { type CircuitCheck } from "./circuitChecks";
 import { CircuitViewBoundary } from "./CircuitViewBoundary";
 import { CanvasRunFrameView } from "./CanvasRunFrameView";
 import { TscircuitSchematicView } from "./TscircuitSchematicView";
 import { TscircuitPcbView } from "./TscircuitPcbView";
-import { CanvasBoardView } from "./CanvasBoardView";
 import { CanvasWavesView } from "./CanvasWavesView";
+import { ModelView } from "./model/ModelView";
 import { CanvasChecksView } from "./CanvasChecksView";
 import { CanvasBomView } from "./CanvasBomView";
 
-const VIEWS = ["schematic", "board", "3d", "waves", "checks", "bom"] as const;
+const VIEWS = ["schematic", "board", "3d", "waves", "checks", "bom", "model"] as const;
 type CanvasViewName = (typeof VIEWS)[number];
+
+const EMPTY_CHECKS: readonly CircuitCheck[] = [];
 
 const Canvas3dView = lazy(() =>
   import("./Canvas3dView").then((module) => ({ default: module.Canvas3dView })),
@@ -86,9 +91,10 @@ const TABS = [
   { id: "schematic", label: msg("Schematic"), icon: Waypoints, badge: null },
   { id: "board", label: msg("Board"), icon: CircuitBoard, badge: "top" },
   { id: "3d", label: msg("3D"), icon: Box, badge: null },
-  { id: "waves", label: msg("Waves"), icon: Activity, badge: "4" },
+  { id: "waves", label: msg("Waves"), icon: Activity, badge: null },
   { id: "checks", label: msg("Checks"), icon: ShieldCheck, badge: "1" },
   { id: "bom", label: msg("BOM"), icon: Table2, badge: "8" },
+  { id: "model", label: msg("Model"), icon: Package, badge: null },
 ] as const;
 
 /** Views that show the design itself, so the stage, the part list and the selection apply. */
@@ -219,12 +225,19 @@ function toPxBends(feed: CanvasFeed | null): Readonly<Record<string, { x: number
 export function CanvasPanel(props: {
   visible: boolean;
   threadRef: ScopedThreadRef;
+  /** Where model files and project files are read from. */
+  workspaceRoot: string;
   /** The project tscircuit file to render, when one exists. */
   codeSource?: { readonly path: string; readonly source: string } | null;
   circuitJson?: readonly AnyCircuitElement[] | null;
   circuitError?: string | null;
-  circuitWarnings?: number;
+  circuitChecks?: readonly CircuitCheck[];
   evaluating?: boolean;
+  /** Each kilby file at the workspace root, when the workspace owns them. */
+  circuitFiles?: readonly { readonly path: string; readonly name: string }[];
+  activeCircuitPath?: string | null;
+  onSelectCircuitFile?: (path: string) => void;
+  onCreateCircuitFile?: () => void;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -241,11 +254,15 @@ export function CanvasPanel(props: {
   const sheetList = workspace.sheets.sheets;
   const activeSheetId = workspace.sheets.activeId;
   const { parts: sketchParts, wires: sketchWires } = activeDocument(workspace.sheets);
+  // The code path converts every circuit element, so keep it off the render path for big sheets.
   const derivedDocument =
     props.circuitJson !== null && props.circuitJson !== undefined && props.circuitJson.length > 0
       ? circuitJsonToCanvasDocument(props.circuitJson)
       : null;
   const parts = (derivedDocument?.parts ?? sketchParts) as readonly DesignPart[];
+  const listedParts = parts.filter((part) => !canvasSymbolMeta(part.symbol).isAnnotation);
+  const checks = props.circuitChecks ?? EMPTY_CHECKS;
+  const errorCount = checks.filter((check) => check.severity === "error").length;
   const wires: ReadonlyArray<readonly [string, string]> =
     derivedDocument === null
       ? sketchWires
@@ -266,6 +283,8 @@ export function CanvasPanel(props: {
   const [operatingPoint, setOperatingPoint] = useState<OperatingPoint | null>(null);
   const [running, setRunning] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(176);
+  // Freeze the stage while its sidebar is dragged; resizing the schematic every frame stalls the drag.
+  const [resizingStageWidth, setResizingStageWidth] = useState<number | null>(null);
   const asideRef = useRef<HTMLElement | null>(null);
   // A document swap (another sheet, another agent drawing) drops what only described the old one.
   const resetCanvasState = () => {
@@ -274,8 +293,10 @@ export function CanvasPanel(props: {
     setPendingPin(null);
     setOperatingPoint(null);
   };
+  const hasCodeCircuit =
+    props.circuitJson !== null && props.circuitJson !== undefined && props.circuitJson.length > 0;
   const needsFallbackCircuitJson =
-    props.circuitJson == null && (view === "schematic" || view === "board" || view === "3d");
+    !hasCodeCircuit && (view === "schematic" || view === "board" || view === "3d");
   const viewerCircuitJson =
     props.circuitJson ??
     (needsFallbackCircuitJson
@@ -520,52 +541,87 @@ export function CanvasPanel(props: {
           aria-label={gt("Sheets")}
           className="flex max-w-[45%] shrink-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {sheetList.map((sheet) => {
-            const active = sheet.id === activeSheetId;
-            return (
-              <div
-                key={sheet.id}
-                className={cn(
-                  "flex h-7 shrink-0 items-center rounded-(--control-radius) border transition-colors",
-                  active
-                    ? "border-border bg-accent/70"
-                    : "border-transparent text-muted-foreground hover:bg-accent/40",
-                )}
-              >
-                <button
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={gt("Show sheet {name}", { name: sheet.name })}
-                  onClick={() => showSheet(sheet.id)}
-                  onDoubleClick={() => renameSheetWithPrompt(sheet)}
-                  className={cn(
-                    "h-7 max-w-28 cursor-pointer truncate rounded-(--control-radius) pr-1 pl-2 text-xs",
-                    active ? "text-foreground" : "hover:text-foreground",
-                  )}
-                >
-                  {sheet.name}
-                </button>
-                {sheetList.length > 1 ? (
+          {props.circuitFiles !== undefined && props.circuitFiles.length > 0 ? (
+            <>
+              {props.circuitFiles.map((file) => {
+                const active = file.path === props.activeCircuitPath;
+                return (
                   <button
+                    key={file.path}
                     type="button"
-                    aria-label={gt("Remove sheet {name}", { name: sheet.name })}
-                    onClick={() => removeSheetFromCanvas(sheet)}
-                    className="grid h-7 w-5 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                    aria-pressed={active}
+                    onClick={() => props.onSelectCircuitFile?.(file.path)}
+                    className={cn(
+                      "flex h-7 max-w-32 shrink-0 cursor-pointer items-center gap-1 rounded-(--control-radius) border px-2 text-xs transition-colors",
+                      active
+                        ? "border-border bg-accent/70 text-foreground"
+                        : "border-transparent text-muted-foreground hover:bg-accent/40 hover:text-foreground",
+                    )}
                   >
-                    ×
+                    <CircuitBoard className="size-3.5 shrink-0 text-primary" aria-hidden />
+                    <span className="truncate">{file.name}</span>
                   </button>
-                ) : null}
-              </div>
-            );
-          })}
-          <button
-            type="button"
-            aria-label={gt("Add sheet")}
-            onClick={addSheetAndShow}
-            className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-accent/60 hover:text-foreground"
-          >
-            +
-          </button>
+                );
+              })}
+              <button
+                type="button"
+                aria-label={gt("Add sheet")}
+                onClick={props.onCreateCircuitFile}
+                className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-accent/60 hover:text-foreground"
+              >
+                +
+              </button>
+            </>
+          ) : (
+            <>
+              {sheetList.map((sheet) => {
+                const active = sheet.id === activeSheetId;
+                return (
+                  <div
+                    key={sheet.id}
+                    className={cn(
+                      "flex h-7 shrink-0 items-center rounded-(--control-radius) border transition-colors",
+                      active
+                        ? "border-border bg-accent/70"
+                        : "border-transparent text-muted-foreground hover:bg-accent/40",
+                    )}
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={gt("Show sheet {name}", { name: sheet.name })}
+                      onClick={() => showSheet(sheet.id)}
+                      onDoubleClick={() => renameSheetWithPrompt(sheet)}
+                      className={cn(
+                        "h-7 max-w-28 cursor-pointer truncate rounded-(--control-radius) pr-1 pl-2 text-xs",
+                        active ? "text-foreground" : "hover:text-foreground",
+                      )}
+                    >
+                      {sheet.name}
+                    </button>
+                    {sheetList.length > 1 ? (
+                      <button
+                        type="button"
+                        aria-label={gt("Remove sheet {name}", { name: sheet.name })}
+                        onClick={() => removeSheetFromCanvas(sheet)}
+                        className="grid h-7 w-5 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                      >
+                        ×
+                      </button>
+                    ) : null}
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                aria-label={gt("Add sheet")}
+                onClick={addSheetAndShow}
+                className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-accent/60 hover:text-foreground"
+              >
+                +
+              </button>
+            </>
+          )}
         </div>
 
         {sketchOpen ? (
@@ -595,11 +651,11 @@ export function CanvasPanel(props: {
         ) : null}
       </div>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         <div
           role="tablist"
           aria-label={gt("Design views")}
-          className="flex w-9 shrink-0 flex-col items-center gap-0.5 border-r border-border py-1"
+          className="flex w-12 shrink-0 flex-col items-center gap-1 bg-sidebar px-2 pt-2 pb-2"
         >
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -616,13 +672,13 @@ export function CanvasPanel(props: {
                   if (tab.id !== "schematic") setSketchOpen(false);
                 }}
                 className={cn(
-                  "grid size-7 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent transition-colors",
+                  "grid size-8 shrink-0 cursor-pointer place-items-center rounded-(--control-radius) border border-transparent transition-colors",
                   view === tab.id
-                    ? "border-border bg-accent/70 text-foreground"
+                    ? "bg-accent text-foreground"
                     : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
                 )}
               >
-                <Icon className="size-3.5" />
+                <Icon className="size-4" />
               </button>
             );
           })}
@@ -641,12 +697,10 @@ export function CanvasPanel(props: {
                 event.currentTarget.setPointerCapture(event.pointerId);
                 const startX = event.clientX;
                 const startWidth = sidebarWidth;
+                setResizingStageWidth(stageRef.current?.getBoundingClientRect().width ?? null);
                 let nextWidth = startWidth;
                 const move = (moveEvent: PointerEvent) => {
-                  nextWidth = Math.min(
-                    340,
-                    Math.max(140, startWidth + moveEvent.clientX - startX),
-                  );
+                  nextWidth = Math.min(340, Math.max(140, startWidth + moveEvent.clientX - startX));
                   if (asideRef.current !== null) {
                     asideRef.current.style.width = `${nextWidth}px`;
                   }
@@ -654,10 +708,13 @@ export function CanvasPanel(props: {
                 const up = () => {
                   window.removeEventListener("pointermove", move);
                   window.removeEventListener("pointerup", up);
+                  window.removeEventListener("pointercancel", up);
                   setSidebarWidth(nextWidth);
+                  setResizingStageWidth(null);
                 };
                 window.addEventListener("pointermove", move);
                 window.addEventListener("pointerup", up);
+                window.addEventListener("pointercancel", up);
               }}
               className="absolute top-0 right-0 z-10 h-full w-1 cursor-col-resize bg-transparent hover:bg-border"
             />
@@ -681,17 +738,33 @@ export function CanvasPanel(props: {
             </div>
             {sidebar === "parts" ? (
               <ComponentList
-                parts={parts}
+                parts={listedParts}
                 selectedRef={selectedRef}
                 onSelect={(ref) => setSelectedRefs(ref === null ? [] : [ref])}
-                {...(awaitingCode ? { emptyMessage: gt("Reading index.circuit.tsx…") } : {})}
+                {...(awaitingCode
+                  ? {
+                      emptyMessage: gt("Reading {path}…", {
+                        path: props.codeSource?.path ?? "",
+                      }),
+                    }
+                  : derivedDocument !== null
+                    ? { emptyMessage: gt("No parts in this sheet.") }
+                    : {})}
               />
             ) : (
               <SymbolLibrary onPlace={placeSymbol} />
             )}
           </aside>
         ) : null}
-        <div ref={stageRef} className="relative flex min-w-0 flex-1">
+        <div
+          ref={stageRef}
+          className="relative flex min-w-0 flex-1"
+          style={
+            resizingStageWidth === null
+              ? undefined
+              : { flex: "0 0 auto", width: resizingStageWidth }
+          }
+        >
           {view === "schematic" ? (
             derivedDocument !== null ? (
               <CircuitViewBoundary>
@@ -710,39 +783,88 @@ export function CanvasPanel(props: {
               />
             ) : null
           ) : view === "board" ? (
-            derivedDocument !== null ? (
+            derivedDocument !== null ? null : awaitingCode ? (
+              <CircuitEvaluating />
+            ) : (
+              <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 p-6 text-center">
+                <p className="text-sm font-medium">{gt("No board yet.")}</p>
+                <p className="max-w-sm text-xs text-muted-foreground">
+                  {gt(
+                    "A board appears once a sheet places parts. Ask the agent to create a .kilby file.",
+                  )}
+                </p>
+                {props.onCreateCircuitFile === undefined ? null : (
+                  <button
+                    type="button"
+                    onClick={props.onCreateCircuitFile}
+                    className="mt-1 flex h-7 cursor-pointer items-center rounded-(--control-radius) border border-primary bg-primary px-2.5 text-xs text-primary-foreground transition-colors hover:bg-primary/90"
+                  >
+                    {gt("New sheet")}
+                  </button>
+                )}
+              </div>
+            )
+          ) : view === "3d" ? (
+            derivedDocument !== null ? null : awaitingCode ? (
+              <CircuitEvaluating />
+            ) : (
+              <CanvasRunFrameView
+                document={renderedDocument}
+                {...(props.codeSource === null || props.codeSource === undefined
+                  ? {}
+                  : { source: props.codeSource.source, filePath: props.codeSource.path })}
+                activeTab="cad"
+                className="size-full"
+              />
+            )
+          ) : (
+            <div className="flex min-h-0 flex-1 overflow-auto">
+              {view === "waves" ? <CanvasWavesView parts={parts} wires={wires} /> : null}
+              {view === "model" ? (
+                <ModelView
+                  circuitJson={viewerCircuitJson}
+                  environmentId={props.threadRef.environmentId}
+                  workspaceRoot={props.workspaceRoot}
+                />
+              ) : null}
+              {view === "checks" ? <CanvasChecksView checks={checks} /> : null}
+              {view === "bom" ? <CanvasBomView /> : null}
+            </div>
+          )}
+          {props.visible && derivedDocument !== null && view === "board" ? (
+            <div className="relative size-full">
               <CircuitViewBoundary>
                 <TscircuitPcbView
                   circuitJson={viewerCircuitJson}
                   height={Math.max(320, stageHeight)}
                 />
               </CircuitViewBoundary>
-            ) : awaitingCode ? (
-              <CircuitEvaluating />
-            ) : (
-              <CanvasBoardView />
-            )
-          ) : view === "3d" ? (
-            awaitingCode ? (
-              <CircuitEvaluating />
-            ) : (
-              <Suspense fallback={null}>
-                <Canvas3dView circuitJson={viewerCircuitJson} theme={appearance} />
-              </Suspense>
-            )
-          ) : (
-            <div className="flex min-h-0 flex-1 overflow-auto">
-              {view === "waves" ? <CanvasWavesView /> : null}
-              {view === "checks" ? <CanvasChecksView /> : null}
-              {view === "bom" ? <CanvasBomView /> : null}
             </div>
-          )}
-          {view === "schematic" && props.codeSource === null && parts.length === 0 ? (
+          ) : null}
+          {props.visible && derivedDocument !== null && view === "3d" ? (
+            <div className="relative size-full">
+              <Suspense fallback={null}>
+                <CircuitViewBoundary>
+                  <Canvas3dView circuitJson={viewerCircuitJson} />
+                </CircuitViewBoundary>
+              </Suspense>
+            </div>
+          ) : null}
+          {view === "schematic" && props.codeSource === null && listedParts.length === 0 ? (
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 p-6 text-center">
               <p className="text-sm font-medium">{gt("No circuit file yet.")}</p>
               <p className="max-w-sm text-xs text-muted-foreground">
-                {gt("Ask the agent to create index.circuit.tsx, or draw by hand.")}
+                {gt("Ask the agent to create a .kilby file.")}
               </p>
+              {props.onCreateCircuitFile === undefined ? null : (
+                <button
+                  type="button"
+                  onClick={props.onCreateCircuitFile}
+                  className="pointer-events-auto mt-1 flex h-7 cursor-pointer items-center rounded-(--control-radius) border border-primary bg-primary px-2.5 text-xs text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  {gt("New sheet")}
+                </button>
+              )}
             </div>
           ) : null}
 
@@ -751,10 +873,19 @@ export function CanvasPanel(props: {
               {gt("Evaluating circuit…")}
             </div>
           ) : null}
-          {(props.circuitWarnings ?? 0) > 0 ? (
-            <div className="pointer-events-none absolute top-3 right-3 z-10 rounded-md border border-warning/40 bg-warning-surface px-2 py-1 text-2xs text-warning-foreground shadow-sm">
-              {gt("{count} checks", { count: props.circuitWarnings ?? 0 })}
-            </div>
+          {checks.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setView("checks")}
+              className={cn(
+                "absolute top-3 right-3 z-10 cursor-pointer rounded-md border px-2 py-1 text-2xs shadow-sm transition-colors",
+                errorCount > 0
+                  ? "border-error/40 bg-error-surface text-error-foreground hover:bg-error-surface/80"
+                  : "border-warning/40 bg-warning-surface text-warning-foreground hover:bg-warning-surface/80",
+              )}
+            >
+              {gt("{count} checks", { count: checks.length })}
+            </button>
           ) : null}
           {props.circuitError !== null && props.circuitError !== undefined ? (
             <div className="absolute inset-x-3 top-3 z-10 max-h-40 overflow-auto rounded-md border border-error/40 bg-error-surface p-2 text-2xs text-error-foreground shadow-sm">
@@ -779,12 +910,12 @@ export function CanvasPanel(props: {
                 <span className="text-2xs font-medium">
                   {readOnly
                     ? gt("Circuit layout")
-                    : parts.length === 0
+                    : listedParts.length === 0
                       ? gt("Draw by hand")
                       : gt("Hand-drawn")}
                 </span>
                 <span className="font-mono text-3xs text-muted-foreground tabular-nums">
-                  {gt("{count} parts", { count: parts.length })}
+                  {gt("{count} parts", { count: listedParts.length })}
                 </span>
               </div>
             </button>
@@ -798,7 +929,9 @@ export function CanvasPanel(props: {
                 </span>
                 <span className="hidden text-2xs text-muted-foreground sm:inline">
                   {readOnly
-                    ? gt("Read-only · edit index.circuit.tsx")
+                    ? gt("Read-only · edit {path}", {
+                        path: props.codeSource?.path ?? "index.circuit.tsx",
+                      })
                     : gt("Not part of the rendered circuit")}
                 </span>
                 <button
@@ -917,18 +1050,20 @@ export function CanvasPanel(props: {
         {props.codeSource != null ? (
           <>
             <Stat label={gt("Parts")}>
-              <span className="font-mono tabular-nums text-foreground">{parts.length}</span>
+              <span className="font-mono tabular-nums text-foreground">{listedParts.length}</span>
             </Stat>
-            <Stat label={gt("Warnings")}>
+            <Stat label={gt("Checks")}>
               <span
                 className={cn(
                   "font-mono tabular-nums",
-                  (props.circuitWarnings ?? 0) > 0
-                    ? "text-warning-foreground"
-                    : "text-success-foreground",
+                  errorCount > 0
+                    ? "text-error-foreground"
+                    : checks.length > 0
+                      ? "text-warning-foreground"
+                      : "text-success-foreground",
                 )}
               >
-                {props.circuitWarnings ?? 0}
+                {checks.length}
               </span>
             </Stat>
             <div className="ml-auto hidden items-center gap-1.5 pl-2 @[560px]/canvas:flex">

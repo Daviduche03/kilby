@@ -15,7 +15,7 @@ the desktop app, a browser, or the mobile app.
 5. Run `kilby policy show` on the machine to
    [check what the server loaded](#check-what-the-server-loaded).
 
-The desktop app includes the `kilby` command; see [The `kilby` command](./install.md#the-t3-command).
+The desktop app includes the `kilby` command; see [The `kilby` command](./install.md#the-kilby-command).
 
 ## Write a policy
 

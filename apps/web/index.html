@@ -7,6 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -435,14 +436,14 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 96px;
-        height: 96px;
+        width: 104px;
+        height: 104px;
       }
 
       #boot-shell-logo {
-        width: 64px;
-        height: 64px;
-        object-fit: contain;
+        width: 96px;
+        height: 96px;
+        color: #2563eb;
       }
 
       /* App CSS locks body and #root scrolling once main loads, so the error screen scrolls itself. */
@@ -687,7 +688,23 @@
     <div id="root">
       <div id="boot-shell">
         <div id="boot-shell-card" aria-label="Kilby splash screen">
-          <img id="boot-shell-logo" src="/apple-touch-icon.png" alt="Kilby" />
+          <svg
+            id="boot-shell-logo"
+            role="img"
+            aria-label="Kilby"
+            viewBox="0 0 200 200"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <g fill="currentColor">
+              <rect x="135" y="36" width="32" height="26" rx="5" transform="rotate(45 151 49)" />
+              <rect x="33" y="138" width="32" height="26" rx="5" transform="rotate(45 49 151)" />
+            </g>
+            <g fill="none" stroke="currentColor">
+              <circle cx="100" cy="100" r="66" stroke-width="23" />
+              <circle cx="100" cy="100" r="37" stroke-width="15" />
+            </g>
+            <circle cx="100" cy="100" r="11" fill="currentColor" />
+          </svg>
         </div>
       </div>
     </div>

@@ -1,62 +1,120 @@
 import type { EnvironmentId, ScopedThreadRef } from "@kilby/contracts";
 
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
+import { warmCircuitViewers } from "~/circuit/preloadCircuitViewers";
 import { useCircuitEvaluation } from "~/circuit/useCircuitEvaluation";
+import { circuitChecks } from "./circuitChecks";
 import { useProjectFileQuery } from "~/components/files/projectFilesQueryState";
 import { CanvasPanel } from "./CanvasPanel";
+import {
+  type CircuitFile,
+  readStoredCircuitSheet,
+  toEvaluationEntrypoint,
+  useCircuitFiles,
+  writeStoredCircuitSheet,
+} from "./circuitFiles";
 
-/** The tscircuit entry file the agent edits. The Canvas panel renders it when present. */
-export const CIRCUIT_FILE_PATH = "index.circuit.tsx";
-
-export function CanvasSurface(props: {
+interface CanvasSurfaceProps {
   environmentId: EnvironmentId;
   workspaceRoot: string | undefined;
   visible: boolean;
   threadRef: ScopedThreadRef;
   workspaceMutationId: string | null;
-}) {
+}
+
+export function CanvasSurface(props: CanvasSurfaceProps) {
+  if (props.workspaceRoot === undefined) {
+    return (
+      <CanvasPanel
+        key={`${props.threadRef.environmentId}:${props.threadRef.threadId}`}
+        visible={props.visible}
+        threadRef={props.threadRef}
+        workspaceRoot=""
+        codeSource={null}
+        circuitFiles={[]}
+        activeCircuitPath={null}
+      />
+    );
+  }
+  return <CanvasSurfaceWithRoot {...props} workspaceRoot={props.workspaceRoot} />;
+}
+
+function CanvasSurfaceWithRoot(props: CanvasSurfaceProps & { workspaceRoot: string }) {
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- schedules an idle renderer preload
+  useEffect(() => {
+    if (!props.visible) return;
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warmCircuitViewers, { timeout: 4_000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warmCircuitViewers, 1_000);
+    return () => window.clearTimeout(id);
+  }, [props.visible]);
+
+  const [manualSelectedPath, setManualSelectedPath] = useState<string | null>(null);
+  const storedSelectedPath = readStoredCircuitSheet(props.environmentId, props.workspaceRoot);
+  const selectedPath = manualSelectedPath ?? storedSelectedPath;
+  const {
+    files,
+    createFile,
+    refresh: refreshFiles,
+  } = useCircuitFiles(props.environmentId, props.workspaceRoot);
+  const selectCircuitFile = (path: string) => {
+    setManualSelectedPath(path);
+    writeStoredCircuitSheet(props.environmentId, props.workspaceRoot, path);
+  };
+  const active: CircuitFile | null =
+    (selectedPath === null ? null : files.find((file) => file.path === selectedPath)) ??
+    files[0] ??
+    null;
   const file = useProjectFileQuery(
     props.environmentId,
-    props.workspaceRoot ?? "",
-    CIRCUIT_FILE_PATH,
-    props.workspaceRoot !== undefined,
+    props.workspaceRoot,
+    active?.path ?? null,
+    active !== null,
   );
-  const refresh = file.refresh;
-  const refreshFile = useEffectEvent(() => refresh());
-  // oxlint-disable-next-line react/exhaustive-effect-dependencies, t3code/no-unreasoned-state-sync -- rereads the agent-written circuit file after a workspace mutation
-  useEffect(() => refreshFile(), [props.workspaceMutationId]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the rendered circuit in step with an agent editing the file outside this panel
+  const refreshFile = file.refresh;
+  const refresh = useEffectEvent(() => {
+    refreshFiles();
+    refreshFile();
+  });
+  // oxlint-disable-next-line react/exhaustive-effect-dependencies, t3code/no-unreasoned-state-sync -- rereads the agent-written circuit files after a workspace mutation
+  useEffect(() => refresh(), [props.workspaceMutationId]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the rendered circuit in step with an agent editing the files outside this panel
   useEffect(() => {
-    if (!props.visible || props.workspaceRoot === undefined) return;
-    const timer = window.setInterval(() => refreshFile(), 3000);
+    if (!props.visible) return;
+    const timer = window.setInterval(() => refresh(), 3000);
     return () => window.clearInterval(timer);
-  }, [props.visible, props.workspaceRoot]);
+  }, [props.visible]);
   const source = file.data?.contents ?? null;
   const evaluation = useCircuitEvaluation({
     source,
-    entrypoint: CIRCUIT_FILE_PATH,
+    entrypoint: active ? toEvaluationEntrypoint(active.path) : "circuit.tsx",
+    displayEntrypoint: active ? active.path : null,
     enabled: source !== null,
   });
-  const circuitWarnings =
-    evaluation.circuitJson?.filter(
-      (element) =>
-        typeof element === "object" &&
-        element !== null &&
-        "type" in element &&
-        typeof element.type === "string" &&
-        element.type.endsWith("_warning"),
-    ).length ?? 0;
+  const circuitJson = evaluation.circuitJson;
+  const checks = circuitChecks(circuitJson ?? []);
   return (
     <CanvasPanel
       key={`${props.threadRef.environmentId}:${props.threadRef.threadId}`}
       visible={props.visible}
       threadRef={props.threadRef}
-      codeSource={source === null ? null : { path: CIRCUIT_FILE_PATH, source }}
+      workspaceRoot={props.workspaceRoot}
+      codeSource={active !== null && source !== null ? { path: active.path, source } : null}
       circuitJson={evaluation.circuitJson}
       circuitError={evaluation.error}
-      circuitWarnings={circuitWarnings}
+      circuitChecks={checks}
       evaluating={evaluation.status === "running"}
+      circuitFiles={files}
+      activeCircuitPath={active?.path ?? null}
+      onSelectCircuitFile={selectCircuitFile}
+      onCreateCircuitFile={() => {
+        void createFile()
+          .then((created) => selectCircuitFile(created.path))
+          .catch((error) => console.error("Could not create a sheet.", error));
+      }}
     />
   );
 }

@@ -14,7 +14,7 @@ const T3_PROJECT_FILE_NAME = "t3.json";
 export const PROJECT_FILE_NAMES = [KILBY_PROJECT_FILE_NAME, T3_PROJECT_FILE_NAME] as const;
 export type ProjectFileName = (typeof PROJECT_FILE_NAMES)[number];
 
-export const T3_PROJECT_FILE_SCHEMA_URL = "https://t3.codes/schema/t3.json";
+const T3_PROJECT_FILE_SCHEMA_URL = "https://t3.codes/schema/t3.json";
 
 const T3_PROJECT_FILE_PATH_MAX_LENGTH = 512;
 const T3_PROJECT_FILE_COMMAND_MAX_LENGTH = 4096;
@@ -156,9 +156,9 @@ export const T3ProjectFile = Schema.Struct({
       .check(Schema.isMaxLength(T3_PROJECT_FILE_MAX_SCRIPTS)),
   ),
 }).annotate({
-  title: "T3 project file",
+  title: "Kilby project file",
   description:
-    "Checked-in project configuration for Kilby (kilby.json at the repository root). See https://t3.codes for documentation.",
+    "Checked-in project configuration for Kilby (kilby.json at the repository root; t3.json is still read). See https://t3.codes for documentation.",
 });
 export type T3ProjectFile = typeof T3ProjectFile.Type;
 

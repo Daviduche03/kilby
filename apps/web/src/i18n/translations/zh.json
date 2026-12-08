@@ -2263,22 +2263,6 @@
   "bc8ab792af1d656f": "在你的电脑上运行：",
   "0ba14e4e920cfa00": "或下载桌面应用",
   "0e79b7a6508a6286": "然后",
-  "363b9991fa23d36b": [
-    "如果已安装 ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "kilby"
-    },
-    "，可跳过安装。如果安装后找不到",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "kilby"
-    },
-    "，请将安装程序提示的文件夹添加到 PATH。"
-  ],
   "87b24d00c08f54bb": "无法打开快捷键文件",
   "0ee16208cbfcdbf4": "打开文件时发生未知错误。",
   "9e20856550715c74": [
@@ -3120,7 +3104,6 @@
   "c646366e142ba05f": "桌面 WSL 状态不可用。",
   "228dcd284ea651b3": "无法加载 WSL 状态。",
   "b08d105dd2553f8d": "该项目未出现在桌面应用中。",
-  "7a4b3f3b83e121d7": "{organization} 已关闭匿名使用数据。",
   "d85822b18e9475df": "由 {organization} 管理。",
   "a6dd531d58080010": "连接此服务器以检查版本。",
   "314cdccee9c14774": "此服务器不支持查询仓库。请先更新，再切换通道。",
@@ -5142,7 +5125,7 @@
   "471b8dd6129d565c": "无法断开服务器",
   "db8370d71c2cff77": "断开连接失败。",
   "afcdd2cfeee51b11": "{environment} 服务器",
-  "5f12b4d78cc2c642": "服务器",
+  "5f12b4d78cc2c642": "server",
   "e63659de3a4f93ce": "隐藏这个服务器的会话。可在“环境”设置中重新开启。",
   "8ad813abcdd1a8fa": "{environment} 正在等待批准此设备",
   "04c7052ba330de71": "{environment} 正在重新连接",
@@ -5282,7 +5265,7 @@
     {
       "t": "a",
       "i": 1,
-      "c": "kilby.chat"
+      "c": "t3.chat"
     },
     " 上确认，然后选择“刷新”。"
   ],
@@ -6412,16 +6395,6 @@
     },
     "。"
   ],
-  "b33f35083757b42c": [
-    "请参阅",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "隐私政策"
-    },
-    "。"
-  ],
   "f77d000c0710f066": "启用",
   "4ed27bf946e504db": "设置",
   "7a26eaacff0607f7": [
@@ -6477,38 +6450,6 @@
     "。"
   ],
   "9d9b9624c7bd95df": "其他文件夹",
-  "1eb8f3d4695033fb": [
-    "已添加到 ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "。打开新终端即可使用",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "kilby"
-    },
-    "。"
-  ],
-  "ad72bb102aa39c31": [
-    "在任意终端中使用 ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "kilby"
-    },
-    "。会向",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    " 添加一行。"
-  ],
   "f5d986fad54b4670": "添加到 PATH",
   "7f5a37821edc1814": "已允许",
   "86a2917f997a6e61": "允许",
@@ -7722,9 +7663,6 @@
   "f1b3d0634ec035cb": "标签（可选）",
   "52814dd6f7d0a15c": "添加中转站",
   "27b770d3402abfa2": "高级",
-  "584595dfcadab699": "背景图",
-  "7df1a31c9019f5ff": "Nightly 背景图",
-  "2f265d02c8753150": "开发版背景图",
   "20160954f38eeb66": "版本标签",
   "d5dc7576fd468be7": "适中",
   "3141408bf3874e64": "宽",
@@ -7732,10 +7670,6 @@
   "6287212fed0deec6": "与聊天一致",
   "a96255594ebf2ce3": "文字",
   "1ee44eb65708a8aa": "条形",
-  "7670f789e0d8672a": "仅内置主题支持背景图，因此当前主题显示版本标签。",
-  "3c60ded47d8f82e5": "仅内置主题支持背景图。",
-  "a11f85722f908aa4": "选择开发版与 Nightly 环境的标识方式。",
-  "ddfb7f26acaf4d0f": "在侧边栏顶部显示开发版或 Nightly 背景图。",
   "a6ec9f054ea34962": "颜色与主题",
   "009ed3b10618aa5f": "界面",
   "9d49e865858d0305": "调整界面颜色和边框的对比度。",
@@ -8094,8 +8028,8 @@
   "371ca438cf467125": "已安装在 {path}，并已在 {file} 中添加到 PATH。打开新终端即可使用。",
   "fd3eece9d1a7ea38": "已安装在 {path}，但它尚未在你的 PATH 中。",
   "0cffb1867e0570a1": "已安装在 {path}，但它尚未在你的 PATH 中。请将其所在文件夹添加到 PATH 以运行 `kilby`。",
-  "3c0113b6d10c3c3f": "移除",
-  "b5b62e8340180b49": "Install",
+  "3c0113b6d10c3c3f": "Remove",
+  "b5b62e8340180b49": "安装",
   "9a284b5893dc04a2": "OpenRouter 模型",
   "c8361c16c47d5fb5": "搜索转写模型",
   "d72eccdd92d4f989": "无法保存此更改，请检查连接后重试。",
@@ -10432,7 +10366,6 @@
   "82d9538af590f58c": "查看你的智能体、导入项目并设置手机。",
   "6a48fd0a37e725a1": "法律信息",
   "803f9160feeda88e": "我们如何处理你的数据，包括 Kilby 收集的匿名使用数据。",
-  "e741b1ab9396053a": "我们如何处理你的数据。{telemetryOff}",
   "89d8a34e9665e294": "Kilby 使用的依赖项、素材和可选工具的声明。",
   "e39a57514be028e9": "查看",
   "7c0512387c3a42ea": "稳定版",
@@ -10461,7 +10394,6 @@
   "5fe5a45199fa9c07": "没有可用的文本生成提供方。",
   "99ceba64591c9257": "查看诊断",
   "eb576a5feda7b535": "打开",
-  "66647e8c8123a51f": "查看政策",
   "6d59e1e516e53d17": "查看许可证",
   "941d08db15f62d17": "已归档",
   "e122b2428c0d03a5": "打开所有环境",
@@ -12121,8 +12053,6 @@
   "dc2a999ca67ccf31": "手机 平板 iPhone iPad iOS Android App Store Google Play 二维码 QR",
   "6310b97b04ef239f": "欢迎页",
   "df9fa3a9cb004b9b": "引导 设置 首次运行 入门 智能体 导入 项目",
-  "3188bc3b3c4508bc": "隐私政策",
-  "901a823214edc8c4": "遥测 分析 用量数据 跟踪 法律 退出",
   "82136480255a5106": "OTel OTLP 遥测 导出 端点 日志 追踪 指标 Grafana",
   "659d081051faf7ff": "日志 追踪 进程 资源历史 失败 span cpu 内存",
   "a3323aa80cfeefd6": "报告 错误 问题 kilby 团队 发送 反馈 智能体 工具 自动 当我要求时",
@@ -12628,7 +12558,7 @@
   "b54c78d85fd942ea": "已删除，但正在运行的内容尚未更新。",
   "407c228d7da0b7df": "未删除。服务器上没有任何更改。",
   "1a6aa10f3cc14fff": "这些文件彼此不匹配。之前的版本会继续运行。",
-  "259312516a1dbe6f": "文件名",
+  "259312516a1dbe6f": "File name",
   "2f48ab2aa0586853": "未定义任何工作流",
   "ba5adfa37b55b8c5": [
     "第 ",
@@ -12981,5 +12911,134 @@
   "27d76249d09eb69f": "审查导览已就绪",
   "faa3bb26abb39c93": "审查导览生成失败",
   "b7df38b7d8792d78": "打开导览",
-  "9e91e9a77b664e4e": "无法开始生成审查导览"
+  "9e91e9a77b664e4e": "无法开始生成审查导览",
+  "4147084c7f38be65": "Read the circuit guide",
+  "a4954124c61b252a": [
+    "如果已安装 ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby"
+    },
+    "，可跳过安装。如果安装后找不到",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "kilby"
+    },
+    "，请将安装程序提示的文件夹添加到 PATH。"
+  ],
+  "a290bb3c4abb0540": "Machine for the new project",
+  "010576715fa90f34": "My LED sequencer",
+  "bcbe061c0ecb8fd3": "Choose a project name.",
+  "b46bbf08061b7bfa": "Create project",
+  "ce9a4284583ec40b": "New project",
+  "b21bc1bb04cf40e9": "A fresh Git repository for your circuit sheets.",
+  "8645583332ec940f": "Project name",
+  "3af2ade82accd529": "Location",
+  "37078c5dd568b7f1": "Starts with a README, a project icon, and a first commit.",
+  "e9994b1ad5c95a6d": [
+    "可从“在其他应用中使用 Kilby（MCP）”、“设置 → 共享与访问”获取，或在本机运行",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby auth pairing create"
+    },
+    "。"
+  ],
+  "7b2eff861306d45a": "No checks reported.",
+  "2c3cd389222022f0": "Reading {path}…",
+  "9decd97607344e2f": "No parts in this sheet.",
+  "38c03b30d80a409d": "No board yet.",
+  "ec585f447a72c1d8": "A board appears once a sheet places parts. Ask the agent to create a .kilby file.",
+  "09f7e7cd0bdec640": "New sheet",
+  "40a4634f28367661": "Ask the agent to create a .kilby file.",
+  "b12a5128b9c1b8a9": "Read-only · edit {path}",
+  "47172ce8857cf291": "solving…",
+  "22e41c5c381afc81": "transient · live",
+  "448d0003f5f1210e": "no data",
+  "be6d6bc28ce0b5e0": "0 → {stop}",
+  "fd8a49440fde0570": "{count} traces",
+  "d3493d72e58553cf": "Supply",
+  "0b29e07cabc6552b": "Simulation supply voltage",
+  "6c673a5285a4158c": "{count} warnings",
+  "519ac3f5a967777d": "Solving the transient…",
+  "4fe32a34f4b7b2d7": "Nothing to plot yet",
+  "6b542cc69b6dec4d": "A transient needs a ground and a source. Capacitors and inductors start empty, so their charge and current show up as curves.",
+  "028274e95af84c73": "Could not create the file",
+  "bce84f68fb50a719": "A file with that name already exists.",
+  "11a3a9990be3abd5": "Could not create the file.",
+  "cb47b5907e24179f": "New file",
+  "748d6cc27bcc1fd8": "New file name",
+  "16e36ecb4ca644bf": "Create file",
+  "f57b3d6887c7e492": "Kilby sends no usage analytics. Your projects and conversations stay on this machine; the model provider still receives what you send it.",
+  "1e19651974333119": [
+    "已添加到 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "。打开新终端即可使用",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "kilby"
+    },
+    "。"
+  ],
+  "636f62f09d4bcc14": [
+    "在任意终端中使用 ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "kilby"
+    },
+    "。会向",
+    " ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " 添加一行。"
+  ],
+  "2737a340a091635b": "Show a Dev or Nightly badge in the sidebar header.",
+  "9745a4a0787d0871": [
+    "Turn capture off in Kilby to stop it. Remove the shortcut from ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " to free up the keys."
+  ],
+  "52da66591689cc3c": "忘记 {label}？此处的智能体将停止在那里工作。在 {label} 的“共享与访问”中撤销“Kilby · …”，以同时结束那里的连接。",
+  "1ef57fee9cb50130": "Kilby",
+  "75a9ef0894db8772": "Model file",
+  "1e09d37cf8d837f1": "built-in case",
+  "610596f008b6cd08": "{width}×{height}×{depth} mm",
+  "0690845916373847": "{volume} cm³",
+  "f806fa7d5216f4de": "STL",
+  "5faae54d4b291107": "STEP",
+  "37bc0ec267d19859": "Isometric preview of the part",
+  "b141c9b63f11fa3c": "Waiting for {path}…",
+  "28234e92a8290b00": "Building the case…",
+  "c2f9598f6bb7a573": "Loading the solid modelling kernel. This happens once per session.",
+  "d0f4d2413a85d526": "Board width",
+  "5cfeb693c33745ec": "Board height",
+  "49d3836cf168fda1": "Wall",
+  "e92867ee79d1255a": "Clearance",
+  "f81d20da81280b97": "Floor",
+  "9a6f7b95147b656c": "Inner height",
+  "2530be26d1ad51ec": "Corner fillet",
+  "81699c6c66c9b8a0": "Port Ø",
+  "e0be012f056dff3d": "Open top, printable as-is. STEP keeps the exact surfaces; STL is what the slicer wants.",
+  "3add12da478a5262": "Drawing {path}. Its parameters come from the model's own defaults, so the agent owns the numbers and this panel just shows the result.",
+  "30c7e4211f36f6b7": "{count} triangles",
+  "30eb468e75d36379": "built-in case · no models in cad/",
+  "23f0302528c510ae": "from {name}"
 }

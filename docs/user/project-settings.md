@@ -191,7 +191,9 @@ The Projects category, under Code, holds the project's name, icon, actions,
 checkouts and removal. Actions belong to a project: editing them creates the project's own list
 on each selected environment, and reset returns to the environment's shared list. A project's
 `kilby.json` actions can be imported there. When a project has several checkouts on one environment,
-choose one in the scope line at the top to see or change only that checkout's settings.
+choose one in the scope line at the top to see or change only that checkout's settings. New projects
+use `kilby.json`; an existing `t3.json` is still read when `kilby.json` is absent, and `kilby.json`
+wins when both exist.
 
 Settings a repository can also declare in `kilby.json`, such as the workspace for new threads,
 resolve in one order: a project override, then the environment setting, then `kilby.json`, then the

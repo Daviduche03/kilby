@@ -79,14 +79,20 @@ const emptyBackendObservabilitySettings: BackendObservabilitySettings = {
 
 const DESKTOP_BACKEND_ENV_NAMES = [
   "KILBY_PORT",
+  "T3CODE_PORT",
   "KILBY_MODE",
+  "T3CODE_MODE",
   "KILBY_NO_BROWSER",
+  "T3CODE_NO_BROWSER",
   "KILBY_HOST",
-  "KILBY_DESKTOP_WS_URL",
-  "KILBY_DESKTOP_LAN_HOST",
-  "KILBY_DESKTOP_HTTPS_ENDPOINTS",
+  "T3CODE_HOST",
+  "T3CODE_DESKTOP_WS_URL",
+  "T3CODE_DESKTOP_LAN_HOST",
+  "T3CODE_DESKTOP_HTTPS_ENDPOINTS",
   "KILBY_TAILSCALE_SERVE",
+  "T3CODE_TAILSCALE_SERVE",
   "KILBY_TAILSCALE_SERVE_PORT",
+  "T3CODE_TAILSCALE_SERVE_PORT",
 ] as const;
 
 // Windows forwards these variables into WSL only through WSLENV.
@@ -695,7 +701,7 @@ const resolveWslStartConfig = Effect.fn("desktop.backendConfiguration.resolveWsl
 
   const parentEnvWithoutT3Home: Record<string, string | undefined> = {};
   for (const [key, value] of Object.entries(env)) {
-    if (key === "KILBY_HOME") continue;
+    if (key === "KILBY_HOME" || key === "T3CODE_HOME") continue;
     parentEnvWithoutT3Home[key] = value;
   }
   const wslEnv = mergeWslEnv(parentEnvWithoutT3Home.WSLENV, forwardedEnvNames);
@@ -711,7 +717,7 @@ const resolveWslStartConfig = Effect.fn("desktop.backendConfiguration.resolveWsl
       ...forwardedEnv,
       ...(wslEnv !== undefined ? { WSLENV: wslEnv } : {}),
     },
-    // env already excludes KILBY_HOME; merging the host env would restore it.
+    // env already excludes the home variables; merging the host env would restore them.
     extendEnv: false,
     bootstrap,
     bootstrapDelivery: "stdin" as const,
@@ -763,7 +769,9 @@ const resolveWslStartConfig = Effect.fn("desktop.backendConfiguration.resolveWsl
       "--exec",
       "env",
       `PATH=${launchPath}`,
-      ...(preflight.kilbyHome === null ? [] : [`KILBY_HOME=${preflight.kilbyHome}`]),
+      ...(preflight.t3Home === null
+        ? []
+        : [`KILBY_HOME=${preflight.t3Home}`, `T3CODE_HOME=${preflight.t3Home}`]),
       ...command,
       "--bootstrap-fd",
       "0",

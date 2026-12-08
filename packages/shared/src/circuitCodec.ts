@@ -5,7 +5,7 @@ import type {
   CanvasPin,
   CanvasRotation,
 } from "@kilby/contracts";
-import { partBoundsMm, pinOffset, pinPoint } from "./canvasGeometry.ts";
+import { partBox, pinOffset } from "./canvasGeometry.ts";
 import { CANVAS_SYMBOL_SCALE } from "./canvasModel.ts";
 import { isKnownSymbol, symbolMeta, symbolPins, type CanvasSymbolPin } from "./canvasSymbols.ts";
 
@@ -41,7 +41,8 @@ type ElementKind =
   | "diode"
   | "battery"
   | "chip"
-  | "pinheader";
+  | "pinheader"
+  | "switch";
 
 interface JsxElement {
   readonly tag: string;
@@ -70,7 +71,16 @@ const elementKind = (part: CanvasPart): ElementKind => {
   if (name.includes("led")) return "led";
   if (name.includes("diode")) return "diode";
   if (name.includes("pinheader") || name.includes("pin_header")) return "pinheader";
+  if (name.includes("switch") || name.includes("button")) return "switch";
   if (name.startsWith("battery")) return "battery";
+  // A generic box with every pin on one side is a connector, not a chip.
+  if (
+    part.symbol === "" &&
+    part.pins.length >= 2 &&
+    part.pins.every((pin) => pin.facing === part.pins[0]?.facing)
+  ) {
+    return "pinheader";
+  }
   switch (symbolMeta(part.symbol).prefix) {
     case "R":
       return "resistor";
@@ -86,7 +96,8 @@ const elementKind = (part: CanvasPart): ElementKind => {
 
 const netName = (part: CanvasPart): string | null => {
   if (!NET_ANNOTATION.test(part.symbol.toLowerCase())) return null;
-  const name = symbolMeta(part.symbol).value.replace(/[^A-Za-z0-9_]/g, "_");
+  const label = part.value.trim() || symbolMeta(part.symbol).value;
+  const name = label.replace(/[^A-Za-z0-9_]/g, "_");
   return name === "" ? null : name;
 };
 
@@ -104,6 +115,8 @@ const footprintFor = (kind: ElementKind, pinCount: number, prefix: string): stri
       return null;
     case "pinheader":
       return pinCount >= 2 ? `${prefix}pinrow${pinCount}` : null;
+    case "switch":
+      return `${prefix}smdpushbutton`;
     case "chip":
       if (pinCount === 0 || pinCount > 16) return null;
       return `${prefix}${pinCount <= 8 ? "soic8" : "soic16"}`;
@@ -171,10 +184,14 @@ const partElement = (part: CanvasPart, options: TscircuitTsxOptions): JsxElement
       case "chip":
         attributes.push(["manufacturerPartNumber", jsxText(value)]);
         break;
+      case "switch":
+        attributes.push(["mpn", jsxText(value)]);
+        break;
       default:
         break;
     }
   }
+  if (kind === "switch") attributes.push(["type", jsxText("spst")]);
   const footprint =
     options.footprints === false || (kind === "chip" && meta.kind !== "IC")
       ? null
@@ -206,28 +223,16 @@ const deriveBoardSize = (
   parts: readonly CanvasPart[],
   marginMm: number,
 ): { readonly width: number; readonly height: number } => {
-  if (parts.length === 0) return { width: 40, height: 30 };
-  let left = Number.POSITIVE_INFINITY;
-  let right = Number.NEGATIVE_INFINITY;
-  let top = Number.NEGATIVE_INFINITY;
-  let bottom = Number.POSITIVE_INFINITY;
-  for (const part of parts) {
-    const bounds = partBoundsMm(part);
-    left = Math.min(left, bounds.left);
-    right = Math.max(right, bounds.right);
-    top = Math.max(top, bounds.top);
-    bottom = Math.min(bottom, bounds.bottom);
-    for (const pin of part.pins) {
-      const point = pinPoint(part, pin);
-      left = Math.min(left, point.x);
-      right = Math.max(right, point.x);
-      top = Math.max(top, point.y);
-      bottom = Math.min(bottom, point.y);
-    }
-  }
-  const span = (extent: number, minimum: number) =>
-    Math.max(minimum, Math.ceil(extent + marginMm * 2));
-  return { width: span(right - left, 40), height: span(top - bottom, 30) };
+  const physical = parts.filter((part) => !symbolMeta(part.symbol).isAnnotation);
+  if (physical.length === 0) return { width: 40, height: 30 };
+  // Canvas positions are schematic millimetres, not PCB placement. Size the board from the parts
+  // instead of stretching it across the schematic sheet.
+  const area = physical.reduce((sum, part) => {
+    const box = partBox(part);
+    return sum + box.width * box.height;
+  }, 0);
+  const width = Math.max(40, Math.ceil(Math.sqrt(area) * 1.5 + marginMm));
+  return { width, height: Math.max(30, Math.ceil(width * 0.75)) };
 };
 
 const resolveEndpoint = (
@@ -335,6 +340,7 @@ interface CircuitJsonSchematicComponent {
 interface CircuitJsonSourcePort {
   readonly name: string | null;
   readonly number: number | null;
+  readonly connectivityKey: string | null;
 }
 
 interface CircuitJsonSchematicPort {
@@ -344,6 +350,18 @@ interface CircuitJsonSchematicPort {
   readonly facing: CanvasPin["facing"] | null;
   readonly pinNumber: number | null;
   readonly label: string | null;
+}
+
+interface CircuitJsonNetLabel {
+  readonly text: string;
+  readonly anchor: CircuitJsonPoint;
+  readonly symbolName: string | null;
+  readonly sourceNetId: string | null;
+}
+
+interface CircuitJsonNet {
+  readonly isGround: boolean;
+  readonly isPower: boolean;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -449,7 +467,13 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
   const sourcePorts = new Map<string, CircuitJsonSourcePort>();
   const schematicPortsByComponent = new Map<string, CircuitJsonSchematicPort[]>();
   const schematicPortsById = new Map<string, CircuitJsonSchematicPort>();
-  const sourceTraces: Array<{ readonly id: string | null; readonly portIds: string[] }> = [];
+  const netLabels: CircuitJsonNetLabel[] = [];
+  const nets = new Map<string, CircuitJsonNet>();
+  const sourceTraces: Array<{
+    readonly id: string | null;
+    readonly portIds: string[];
+    readonly netIds: string[];
+  }> = [];
   const schematicTraces: Array<{
     readonly sourceTraceId: string | null;
     readonly portIds: string[];
@@ -464,8 +488,14 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
       if (id === null) continue;
       sourceComponents.set(id, {
         ref: readString(element, "name") ?? readString(element, "display_name"),
+        // Passives carry their value as `display_resistance`/`display_capacitance`; the part number
+        // is only a fallback, or a resistor would reach the simulator as "RC0805FR-074K7L".
         value:
-          readString(element, "manufacturer_part_number") ?? readString(element, "display_value"),
+          readString(element, "display_resistance") ??
+          readString(element, "display_capacitance") ??
+          readString(element, "display_inductance") ??
+          readString(element, "display_value") ??
+          readString(element, "manufacturer_part_number"),
       });
     } else if (type === "schematic_component") {
       const id = readString(element, "schematic_component_id");
@@ -485,6 +515,7 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
       sourcePorts.set(id, {
         name: readString(element, "name"),
         number: readNumber(element["pin_number"]),
+        connectivityKey: readString(element, "subcircuit_connectivity_map_key"),
       });
     } else if (type === "schematic_port") {
       const id = readString(element, "schematic_port_id");
@@ -505,10 +536,28 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
         if (ports === undefined) schematicPortsByComponent.set(componentId, [port]);
         else ports.push(port);
       }
+    } else if (type === "source_net") {
+      const id = readString(element, "source_net_id");
+      if (id === null) continue;
+      nets.set(id, {
+        isGround: element["is_ground"] === true,
+        isPower: element["is_power"] === true,
+      });
+    } else if (type === "schematic_net_label") {
+      const anchor = readPoint(element["anchor_position"]) ?? readPoint(element["center"]);
+      const text = readString(element, "text");
+      if (anchor === null || text === null) continue;
+      netLabels.push({
+        text,
+        anchor,
+        symbolName: readString(element, "symbol_name"),
+        sourceNetId: readString(element, "source_net_id"),
+      });
     } else if (type === "source_trace") {
       sourceTraces.push({
         id: readString(element, "source_trace_id"),
         portIds: readStringArray(element["connected_source_port_ids"]),
+        netIds: readStringArray(element["connected_source_net_ids"]),
       });
     } else if (type === "schematic_trace") {
       const edges = Array.isArray(element["edges"]) ? element["edges"] : [];
@@ -714,16 +763,36 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
     return found;
   };
 
+  // Nets without a `source_net` entry, such as an auto-named wire, are keyed by the subcircuit
+  // connectivity key instead, and net labels reference them that way.
+  const pinKeyByConnectivity = new Map<string, string>();
+  for (const port of schematicPortsById.values()) {
+    const source = port.sourcePortId === null ? undefined : sourcePorts.get(port.sourcePortId);
+    const pinKey = port.sourcePortId === null ? undefined : pinKeysByPortId.get(port.sourcePortId);
+    if (source?.connectivityKey != null && pinKey !== undefined) {
+      pinKeyByConnectivity.set(source.connectivityKey, pinKey);
+    }
+  }
+
   const handledSourceTraces = new Set<string>();
+  const portsByNet = new Map<string, string[]>();
   for (const trace of sourceTraces) {
     const keys = trace.portIds.map(keyOfPort);
     addChain(keys);
+    for (const netId of trace.netIds) {
+      const ports = portsByNet.get(netId) ?? [];
+      for (const key of keys) if (key !== null) ports.push(key);
+      portsByNet.set(netId, ports);
+    }
     // A trace with an unresolvable port is left to its schematic_trace, whose edge coordinates
     // can still name the ports.
     if (trace.id !== null && keys.length > 0 && keys.every((key) => key !== null)) {
       handledSourceTraces.add(trace.id);
     }
   }
+  // A trace to a net only names that port; chain every port that shares the net so the net
+  // label's single wire joins the whole net instead of one isolated pin.
+  for (const ports of portsByNet.values()) addChain(ports);
   for (const trace of schematicTraces) {
     if (trace.sourceTraceId !== null && handledSourceTraces.has(trace.sourceTraceId)) continue;
     const ids =
@@ -734,6 +803,52 @@ export function circuitJsonToCanvasDocument(circuitJson: readonly unknown[]): Ca
             return id === null ? [] : [id];
           });
     addChain(ids.map((id) => keyOfPort(schematicPortsById.get(id)?.sourcePortId ?? null)));
+  }
+
+  for (const label of netLabels) {
+    const net = label.sourceNetId === null ? undefined : nets.get(label.sourceNetId);
+    const symbol =
+      canvasSymbolFor(label.symbolName, null) ||
+      (net?.isGround === true ? "ground_down" : net?.isPower === true ? "vcc_up" : "");
+    const pins = symbol === "" ? [] : symbolPins(symbol);
+    const anchorPin = pins[0];
+    if (anchorPin === undefined) continue;
+    const probe: CanvasPart = { ref: "", value: "", symbol, x: 0, y: 0, pins: [] };
+    const offset = pinOffset(probe, anchorPin);
+    const center = {
+      x: round(label.anchor.x * SCHEMATIC_MM_PER_UNIT - offset.x),
+      y: round(label.anchor.y * SCHEMATIC_MM_PER_UNIT - offset.y),
+    };
+    const ref = uniqueRef(
+      label.text || (net?.isGround === true ? "GND" : net?.isPower === true ? "VCC" : "NET"),
+      takenRefs,
+    );
+    parts.push({
+      ref,
+      value: label.text,
+      symbol,
+      ...center,
+      ...(net?.isGround === true ? { isGround: true } : {}),
+      ...(net?.isPower === true ? { isPower: true } : {}),
+      pins: pins.map((pin) => ({ ...pin })),
+    });
+    const labelKey = `${ref}.${anchorPin.name}`;
+    const netPins = label.sourceNetId === null ? undefined : portsByNet.get(label.sourceNetId);
+    const connectivityPin =
+      label.sourceNetId === null ? undefined : pinKeyByConnectivity.get(label.sourceNetId);
+    const netPin = netPins?.[0] ?? connectivityPin ?? null;
+    if (netPin !== null) {
+      addWire(netPin, labelKey);
+    } else {
+      // A label with no traced net can only be attached by geometry; a wrong guess would short
+      // two nets, so it stays a floating annotation pin.
+      const nearest = [...schematicPortsById.values()].find(
+        (port) =>
+          Math.abs(port.center.x - label.anchor.x) <= 0.005 &&
+          Math.abs(port.center.y - label.anchor.y) <= 0.005,
+      );
+      if (nearest !== undefined) addWire(keyOfPort(nearest.sourcePortId), labelKey);
+    }
   }
 
   parts.sort((left, right) => compareRefs(left.ref, right.ref));

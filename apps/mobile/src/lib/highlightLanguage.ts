@@ -10,6 +10,7 @@ import { HIGHLIGHTS_LANGUAGE_IDS } from "./highlights.generated";
 setCustomExtension("luau", "lua");
 setCustomExtension("xsl", "xml");
 setCustomExtension("xslt", "xml");
+setCustomExtension("kilby", "tsx");
 
 /** The native lexer ID for a @pierre/highlights language name, or 0 (plain text). */
 export function highlightLanguageId(language: string): number {

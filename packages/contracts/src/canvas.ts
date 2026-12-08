@@ -25,6 +25,9 @@ export const CanvasPart = Schema.Struct({
   rotation: Schema.optional(CanvasRotation),
   /** Per-part drawn size in millimetres; falls back to the symbol family default. */
   sizeMm: Schema.optional(Schema.Number.check(Schema.isGreaterThan(0))),
+  /** Net-label parts converted from circuit JSON: the rail symbol alone cannot say the net kind. */
+  isGround: Schema.optional(Schema.Boolean),
+  isPower: Schema.optional(Schema.Boolean),
   pins: Schema.Array(CanvasPin),
 });
 export type CanvasPart = typeof CanvasPart.Type;

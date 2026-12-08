@@ -51,7 +51,7 @@ export const renderCliShim = (input: {
           ]
         : []),
       `set "KILBY_CLI_PATH=${cmdText(input.shimPath)}"`,
-      `if not defined KILBY_HOME set "KILBY_HOME=${cmdText(input.kilbyHome)}"`,
+      `if not defined KILBY_HOME if not defined T3CODE_HOME set "KILBY_HOME=${cmdText(input.kilbyHome)}"`,
       'set "ELECTRON_RUN_AS_NODE=1"',
       // Electron's Windows executable starts without stdin; this tells the CLI to reopen the console.
       'set "KILBY_DESKTOP_CLI_LAUNCHER=1"',
@@ -73,7 +73,8 @@ export const renderCliShim = (input: {
     `# ${MARKER}`,
     `export KILBY_CLI_PATH=${shellWord(input.shimPath)}`,
     `home=${shellWord(input.kilbyHome)}`,
-    'export KILBY_HOME="${KILBY_HOME:-$home}"',
+    'export KILBY_HOME="${KILBY_HOME:-${T3CODE_HOME:-$home}}"',
+    'export T3CODE_HOME="${T3CODE_HOME:-$home}"',
     "export ELECTRON_RUN_AS_NODE=1",
     `app=${shellWord(target.kind === "appimage" ? target.appImage : target.executable)}`,
     'if [ ! -x "$app" ]; then',

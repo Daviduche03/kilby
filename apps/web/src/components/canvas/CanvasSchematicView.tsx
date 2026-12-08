@@ -86,9 +86,11 @@ function labelBlockStyle(
   }
 }
 
+const POWER_SYMBOL = /^(?:bridged_ground|digital_ground|ground|tilted_ground|vcc|rail)/;
+
 /** A power symbol carries its rail on the pin side, so its labels start on the other side. */
 function defaultLabelSide(part: CanvasDocumentPart): CanvasLabelSide {
-  const power = part.symbol.startsWith("ground_") || part.symbol.startsWith("vcc_");
+  const power = POWER_SYMBOL.test(part.symbol);
   const rail = power && (part.pins[0] === undefined || pinFacing(part, part.pins[0]) === "up");
   return rail ? "below" : "above";
 }
@@ -122,9 +124,9 @@ export function CanvasSchematicView(props: {
   const cursorFrameRef = useRef(0);
   const marqueeRef = useRef<HTMLDivElement | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
-  // The drawing as it was when the drag began. Rerouting every wire per pointer frame is what made
-  // a big sheet crawl, and only the wires at the part can move, so the rest are copied from here.
-  const dragBaseRef = useRef<{ geometry: CanvasWireGeometry; ref: string } | null>(null);
+  const [dragBase, setDragBase] = useState<{ geometry: CanvasWireGeometry; ref: string } | null>(
+    null,
+  );
   // A drag in this session wins over the saved waypoint until the document catches up.
   const [draggedBends, setDraggedBends] = useState<Record<string, { x: number; y: number }>>({});
   const live = useLiveSimulation(props.parts, props.wires, true);
@@ -177,7 +179,7 @@ export function CanvasSchematicView(props: {
     const offsetX = toPx.x(part.x) - grabX;
     const offsetY = toPx.y(part.y) - grabY;
     setDragging(part.ref);
-    dragBaseRef.current = { geometry, ref: part.ref };
+    setDragBase({ geometry, ref: part.ref });
 
     let frame = 0;
     let pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -200,7 +202,7 @@ export function CanvasSchematicView(props: {
       if (frame !== 0) window.cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
-      dragBaseRef.current = null;
+      setDragBase(null);
       setDragging(null);
       commit();
     };
@@ -219,13 +221,13 @@ export function CanvasSchematicView(props: {
           },
         }
       : undefined;
-  const dragBase = dragging === null ? null : dragBaseRef.current;
+  const dragSnapshot = dragging === null ? null : dragBase;
   const geometry = buildCanvasWireGeometry(
     parts,
     props.wires,
-    dragBase === null
+    dragSnapshot === null
       ? bendOptions
-      : { ...bendOptions, previous: dragBase.geometry, movedRefs: new Set([dragBase.ref]) },
+      : { ...bendOptions, previous: dragSnapshot.geometry, movedRefs: new Set([dragSnapshot.ref]) },
   );
   const {
     wires,
@@ -633,9 +635,9 @@ export function CanvasSchematicView(props: {
                   style={labelBlockStyle(labelSide, box.width * PPM, box.height * PPM)}
                 >
                   <span className="rounded-sm bg-background/85 px-0.5 text-muted-foreground/80 underline-offset-2 group-hover:text-foreground group-hover:underline">
-                    {part.ref}
+                    {POWER_SYMBOL.test(part.symbol) ? part.value || part.ref : part.ref}
                   </span>
-                  {part.value ? (
+                  {part.value && !POWER_SYMBOL.test(part.symbol) ? (
                     <span className="rounded-sm bg-background/85 px-0.5 text-muted-foreground/60 underline-offset-2 group-hover:text-foreground group-hover:underline">
                       {part.value}
                     </span>

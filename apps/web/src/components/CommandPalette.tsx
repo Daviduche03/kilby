@@ -135,6 +135,7 @@ import { useWorkflowEnvironmentIds } from "./workflows/useWorkflowEnvironmentIds
 import { useStartTriage } from "../hooks/useStartTriage";
 import { pickTriageEnvironment } from "../lib/triageTarget";
 import { useNewProject } from "../hooks/useNewProject";
+import { openNewProjectDialog } from "./NewProjectDialog";
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { reportProjectFailure, useProjectPin } from "../hooks/useProjectGroupUpdate";
 import {
@@ -1070,21 +1071,6 @@ function OpenCommandPaletteDialog(props: {
     environments.find((environment) => environment.environmentId === environmentId)?.serverConfig
       ?.settings.offeredSourceControlProviders;
 
-  const startNewProject = (
-    environmentId: EnvironmentId,
-    sourcesEnvironmentId: EnvironmentId | null,
-  ): void => {
-    setAddProjectEnvironmentId(environmentId);
-    setAddProjectCloneFlow(null);
-    setNewProjectFlow({ environmentId, sourcesEnvironmentId });
-    setNewProjectPublishes(false);
-    setNewProjectPublishKind(null);
-    pushPaletteView({
-      addonIcon: <FolderGit2Icon className={ADDON_ICON_CLASS} />,
-      groups: [],
-    });
-  };
-
   const openSourceControlSettings = () => {
     setOpen(false);
     void navigate({ to: "/settings/source-control" });
@@ -1119,7 +1105,8 @@ function OpenCommandPaletteDialog(props: {
         icon: <FolderGit2Icon className={ITEM_ICON_CLASS} />,
         keepOpen: true,
         run: async () => {
-          startNewProject(environmentId, environmentId);
+          openNewProjectDialog({ environmentId });
+          setOpen(false);
         },
       });
     }
@@ -1335,7 +1322,9 @@ function OpenCommandPaletteDialog(props: {
 
   const openNewProjectFlow = () => {
     const firstOption = newProjectEnvironmentOptions[0];
-    if (firstOption) startNewProject(firstOption.environmentId, null);
+    if (!firstOption) return;
+    openNewProjectDialog({ environmentId: firstOption.environmentId });
+    setOpen(false);
   };
 
   const actionItems: Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> = [];
@@ -1847,6 +1836,7 @@ function OpenCommandPaletteDialog(props: {
         "checkout",
         "remove",
         "kilby.json",
+        "t3.json",
       ],
       title: gt("Project settings"),
       description: contextualProjectGroup.displayName,

@@ -7,7 +7,6 @@ export const config: VercelConfig = {
   installCommand: "npm install -g vite-plus && vp install --filter '@kilby/marketing...'",
   buildCommand: "vp run --filter @kilby/marketing build",
   outputDirectory: "dist",
-  // One URL per page: `/download/` and `/download` both served 200 before, which splits ranking signals.
   trailingSlash: false,
   // curl | sh requires plain, uncompressed scripts with no cache across deploys.
   headers: [
@@ -51,4 +50,6 @@ export const config: VercelConfig = {
       permanent: false,
     },
   ],
+  // Client-side routing: real files (assets, installers) win before this fallback applies.
+  rewrites: [{ source: "/(.*)", destination: "/index.html" }],
 };
