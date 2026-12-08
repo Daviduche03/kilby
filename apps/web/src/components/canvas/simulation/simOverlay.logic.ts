@@ -174,9 +174,9 @@ export function tagsForNodes(
     // touches the net, which is open sheet, and fall back to the centroid nudged clear.
     let anchor: { x: number; y: number } | null = null;
     let longest = 0;
+    const netPinSet = new Set(net.pinKeys);
     for (const [fromKey, toKey] of wires) {
-      const onNet = (key: string) => net.pinKeys.includes(key);
-      if (!onNet(fromKey) && !onNet(toKey)) continue;
+      if (!netPinSet.has(fromKey) && !netPinSet.has(toKey)) continue;
       const a = points.get(fromKey);
       const b = points.get(toKey);
       if (!a || !b) continue;

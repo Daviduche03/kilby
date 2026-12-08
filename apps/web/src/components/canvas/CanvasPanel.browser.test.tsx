@@ -245,6 +245,96 @@ describe("CanvasPanel agent playback", () => {
     });
   });
 
+  it("drags a part on a large sheet without redrawing the rest of it", async () => {
+    setup();
+    // A chain long enough that a full reroute per pointer frame is visible work.
+    const chain = Array.from({ length: 24 }, (_, index) => ({
+      ref: `R${index}`,
+      symbol: "resistor_down",
+      value: "10k",
+      x: -60 + index * 5,
+      y: 0,
+      pins: symbolPins("resistor_down"),
+    }));
+    const chainWires = chain.slice(0, -1).map((entry, index) => ({
+      from: `${entry.ref}.2`,
+      to: `R${index + 1}.1`,
+    }));
+    canvasStream.feed = {
+      generation: 1,
+      base: { revision: 3, parts: chain, wires: chainWires },
+      operations: [],
+    };
+    await using screen = await renderPanel();
+    await screen.getByRole("button", { name: "Open hand-drawn sketch" }).click();
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector('[data-part="R12"]')).toBeTruthy();
+      expect(screen.container.querySelectorAll("line").length).toBeGreaterThan(12);
+    });
+
+    const wireKeys = () =>
+      [...screen.container.querySelectorAll("line")].map((line) =>
+        ["x1", "y1", "x2", "y2"].map((name) => line.getAttribute(name)).join(","),
+      );
+    const before = wireKeys();
+    const part = screen.container.querySelector('[data-part="R12"]')!;
+    const rect = part.getBoundingClientRect();
+    const startX = rect.left + rect.width / 2;
+    const startY = rect.top + rect.height / 2;
+    part.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        clientX: startX,
+        clientY: startY,
+        bubbles: true,
+        pointerId: 1,
+        isPrimary: true,
+      }),
+    );
+    const moveFrame = async (dx: number, dy: number) => {
+      window.dispatchEvent(
+        new PointerEvent("pointermove", {
+          clientX: startX + dx,
+          clientY: startY + dy,
+          bubbles: true,
+          pointerId: 1,
+          isPrimary: true,
+        }),
+      );
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    };
+    const started = performance.now();
+    await moveFrame(12, 9);
+    const frameMs = performance.now() - started;
+    await vi.waitFor(() => {
+      const moved = screen.container.querySelector('[data-part="R12"]')!.getBoundingClientRect();
+      expect(moved.left).toBeGreaterThan(rect.left + 2);
+    });
+
+    const during = wireKeys();
+    const changed = new Set(during.filter((key) => !new Set(before).has(key))).size;
+    // The links at the dragged part follow its pin; the rest of the sheet keeps its drawing.
+    expect(changed).toBeGreaterThan(0);
+    expect(changed).toBeLessThanOrEqual(12);
+
+    window.dispatchEvent(
+      new PointerEvent("pointerup", {
+        clientX: startX + 12,
+        clientY: startY + 9,
+        bubbles: true,
+        pointerId: 1,
+        isPrimary: true,
+      }),
+    );
+    await vi.waitFor(() => {
+      const dropped = wireKeys();
+      expect(dropped.length).toBeGreaterThan(0);
+      expect(dropped.every((key) => !key.includes("NaN"))).toBe(true);
+    });
+    // One pointer frame's full cost: the frame itself, not a reroute of the whole sheet.
+    expect(frameMs).toBeLessThan(150);
+    console.info(`drag frame ${frameMs.toFixed(1)}ms, ${changed} of ${before.length} lines redrawn`);
+  });
+
   it("draws a snapshot in when the panel opens mid-design", async () => {
     setup();
     canvasStream.feed = {

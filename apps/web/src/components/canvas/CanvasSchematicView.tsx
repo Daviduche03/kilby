@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGT } from "gt-react";
 import { getSvg, symbols } from "schematic-symbols";
 
@@ -8,7 +8,7 @@ import { canvasWireKey } from "./canvasPlayback";
 import { CanvasSimOverlay } from "./simulation/CanvasSimOverlay";
 import { useLiveSimulation } from "./simulation/useLiveSimulation";
 import { routeMidpoint, routeToPoints, routeWire } from "@kilby/shared/canvasRouting";
-import { buildCanvasWireGeometry } from "@kilby/shared/canvasSchematic";
+import { buildCanvasWireGeometry, type CanvasWireGeometry } from "@kilby/shared/canvasSchematic";
 import { CANVAS_PPM, CANVAS_SHEET_HEIGHT, CANVAS_SHEET_WIDTH } from "./CanvasStage";
 import { canvasToMm, canvasToPx } from "@kilby/shared/canvasLayout";
 
@@ -120,26 +120,49 @@ export function CanvasSchematicView(props: {
   const gt = useGT();
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const pressRef = useRef<{ x: number; y: number } | null>(null);
+  const previewPolylineRef = useRef<SVGPolylineElement | null>(null);
+  const cursorFrameRef = useRef(0);
+  const marqueeRef = useRef<HTMLDivElement | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
-  const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
+  // The drawing as it was when the drag began. Rerouting every wire per pointer frame is what made
+  // a big sheet crawl, and only the wires at the part can move, so the rest are copied from here.
+  const dragBaseRef = useRef<{ geometry: CanvasWireGeometry; ref: string } | null>(null);
   // A drag in this session wins over the saved waypoint until the document catches up.
   const [draggedBends, setDraggedBends] = useState<Record<string, { x: number; y: number }>>({});
   const live = useLiveSimulation(props.parts, props.wires, true);
-  const [marquee, setMarquee] = useState<{ x: number; y: number; w: number; h: number } | null>(
-    null,
-  );
   // Mirrors are folded into the pins, so every geometry call below sees the legs the user sees.
   const parts = props.parts.map(withMirroredPins);
+  const partsByRef = new Map(parts.map((part) => [part.ref, part] as const));
+  const selectedSet = props.selectedRefs ? new Set(props.selectedRefs) : null;
 
   const pinAt = (key: string) => {
-    const [ref, ...rest] = key.split(".");
-    const name = rest.join(".");
-    const part = parts.find((entry) => entry.ref === ref);
-    const pin = part?.pins.find((entry) => entry.name === name);
+    const dot = key.indexOf(".");
+    if (dot <= 0) return null;
+    const part = partsByRef.get(key.slice(0, dot));
+    const pin = part?.pins.find((entry) => entry.name === key.slice(dot + 1));
     if (!part || !pin) return null;
     const point = pinPoint(part, pin);
     return { ...point, facing: pinFacing(part, pin) };
   };
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears imperative wire preview and pending animation frame when wiring stops
+  useEffect(() => {
+    if (props.pendingPin === null || props.pendingPin === undefined) {
+      if (cursorFrameRef.current !== 0) {
+        window.cancelAnimationFrame(cursorFrameRef.current);
+        cursorFrameRef.current = 0;
+      }
+      if (previewPolylineRef.current !== null) {
+        previewPolylineRef.current.style.display = "none";
+      }
+    }
+    return () => {
+      if (cursorFrameRef.current !== 0) {
+        window.cancelAnimationFrame(cursorFrameRef.current);
+        cursorFrameRef.current = 0;
+      }
+    };
+  }, [props.pendingPin]);
 
   const startDrag = (event: React.PointerEvent<HTMLDivElement>, part: CanvasDocumentPart) => {
     // A press that starts on a pin is the beginning of a connection, not a move.
@@ -156,6 +179,7 @@ export function CanvasSchematicView(props: {
     const offsetX = toPx.x(part.x) - grabX;
     const offsetY = toPx.y(part.y) - grabY;
     setDragging(part.ref);
+    dragBaseRef.current = { geometry, ref: part.ref };
 
     let frame = 0;
     let pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -178,6 +202,7 @@ export function CanvasSchematicView(props: {
       if (frame !== 0) window.cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      dragBaseRef.current = null;
       setDragging(null);
       commit();
     };
@@ -185,12 +210,25 @@ export function CanvasSchematicView(props: {
     window.addEventListener("pointerup", up);
   };
 
-  const geometry = buildCanvasWireGeometry(parts, props.wires, {
-    bendFor: (from, to) => {
-      const key = canvasWireKey(from, to);
-      return draggedBends[key] ?? props.bends?.[key] ?? null;
-    },
-  });
+  const hasDraggedBends = Object.keys(draggedBends).length > 0;
+  const hasSavedBends = props.bends !== undefined && Object.keys(props.bends).length > 0;
+  const bendOptions =
+    hasDraggedBends || hasSavedBends
+      ? {
+          bendFor: (from: string, to: string) => {
+            const key = canvasWireKey(from, to);
+            return draggedBends[key] ?? props.bends?.[key] ?? null;
+          },
+        }
+      : undefined;
+  const dragBase = dragging === null ? null : dragBaseRef.current;
+  const geometry = buildCanvasWireGeometry(
+    parts,
+    props.wires,
+    dragBase === null
+      ? bendOptions
+      : { ...bendOptions, previous: dragBase.geometry, movedRefs: new Set([dragBase.ref]) },
+  );
   const {
     wires,
     routes: wireRoutes,
@@ -271,16 +309,57 @@ export function CanvasSchematicView(props: {
             sheetRef.current?.focus({ preventScroll: true });
           }}
           onPointerMove={(event) => {
-            if (props.pendingPin === null || props.pendingPin === undefined) return;
+            const pendingKey = props.pendingPin;
+            if (pendingKey === null || pendingKey === undefined) return;
             const rect = sheetRef.current?.getBoundingClientRect();
             if (!rect) return;
             const scale = rect.width / (SHEET_WIDTH * PPM);
-            setCursor({
-              x: (event.clientX - rect.left) / scale,
-              y: (event.clientY - rect.top) / scale,
+            const targetX = (event.clientX - rect.left) / scale;
+            const targetY = (event.clientY - rect.top) / scale;
+            if (cursorFrameRef.current !== 0) {
+              window.cancelAnimationFrame(cursorFrameRef.current);
+            }
+            cursorFrameRef.current = window.requestAnimationFrame(() => {
+              cursorFrameRef.current = 0;
+              const polyline = previewPolylineRef.current;
+              const from = pinAt(pendingKey);
+              if (polyline === null || from === null) return;
+              const points = routeToPoints(
+                routeWire({
+                  from: {
+                    x: toPx.x(from.x),
+                    y: toPx.y(from.y),
+                    facing: from.facing as "left" | "right" | "up" | "down",
+                  },
+                  fromRef: pendingKey.slice(0, pendingKey.indexOf(".")),
+                  to: {
+                    x: targetX,
+                    y: targetY,
+                    facing:
+                      from.facing === "left"
+                        ? "right"
+                        : from.facing === "right"
+                          ? "left"
+                          : (from.facing as "left" | "right" | "up" | "down"),
+                  },
+                  toRef: "",
+                  obstacles,
+                  existing: wireRoutes,
+                }),
+              );
+              polyline.setAttribute("points", points);
+              polyline.style.display = "";
             });
           }}
-          onPointerLeave={() => setCursor(null)}
+          onPointerLeave={() => {
+            if (cursorFrameRef.current !== 0) {
+              window.cancelAnimationFrame(cursorFrameRef.current);
+              cursorFrameRef.current = 0;
+            }
+            if (previewPolylineRef.current !== null) {
+              previewPolylineRef.current.style.display = "none";
+            }
+          }}
           onPointerDown={(event) => {
             if ((event.target as Element).closest("[data-part],[data-pin]")) return;
             const rect = sheetRef.current?.getBoundingClientRect();
@@ -289,42 +368,52 @@ export function CanvasSchematicView(props: {
             const originX = (event.clientX - rect.left) / scale;
             const originY = (event.clientY - rect.top) / scale;
             let moved = false;
+            let latestBox: { x: number; y: number; w: number; h: number } | null = null;
             const move = (moveEvent: PointerEvent) => {
               const x = (moveEvent.clientX - rect.left) / scale;
               const y = (moveEvent.clientY - rect.top) / scale;
               if (Math.abs(x - originX) + Math.abs(y - originY) < 4) return;
               moved = true;
-              setMarquee({
+              latestBox = {
                 x: Math.min(originX, x),
                 y: Math.min(originY, y),
                 w: Math.abs(x - originX),
                 h: Math.abs(y - originY),
-              });
+              };
+              const boxEl = marqueeRef.current;
+              if (boxEl !== null) {
+                boxEl.style.display = "block";
+                boxEl.style.left = `${latestBox.x}px`;
+                boxEl.style.top = `${latestBox.y}px`;
+                boxEl.style.width = `${latestBox.w}px`;
+                boxEl.style.height = `${latestBox.h}px`;
+              }
             };
             const up = () => {
               window.removeEventListener("pointermove", move);
               window.removeEventListener("pointerup", up);
-              setMarquee((box) => {
-                if (box && moved) {
-                  const hits = parts
-                    .filter((part) => {
-                      const size = partBox(part);
-                      const cx = toPx.x(part.x);
-                      const cy = toPx.y(part.y);
-                      return (
-                        cx + (size.width * PPM) / 2 > box.x &&
-                        cx - (size.width * PPM) / 2 < box.x + box.w &&
-                        cy + (size.height * PPM) / 2 > box.y &&
-                        cy - (size.height * PPM) / 2 < box.y + box.h
-                      );
-                    })
-                    .map((part) => part.ref);
-                  props.onSelectRefs?.(hits);
-                } else if (!moved) {
-                  props.onSelectRefs?.([]);
-                }
-                return null;
-              });
+              if (marqueeRef.current !== null) {
+                marqueeRef.current.style.display = "none";
+              }
+              if (latestBox && moved) {
+                const box = latestBox;
+                const hits = parts
+                  .filter((part) => {
+                    const size = partBox(part);
+                    const cx = toPx.x(part.x);
+                    const cy = toPx.y(part.y);
+                    return (
+                      cx + (size.width * PPM) / 2 > box.x &&
+                      cx - (size.width * PPM) / 2 < box.x + box.w &&
+                      cy + (size.height * PPM) / 2 > box.y &&
+                      cy - (size.height * PPM) / 2 < box.y + box.h
+                    );
+                  })
+                  .map((part) => part.ref);
+                props.onSelectRefs?.(hits);
+              } else if (!moved) {
+                props.onSelectRefs?.([]);
+              }
             };
             window.addEventListener("pointermove", move);
             window.addEventListener("pointerup", up);
@@ -377,17 +466,26 @@ export function CanvasSchematicView(props: {
               );
             })}
             {visibleSegments.map((segment) => {
-              const segmentWires = segment.routes.map((index) => wires[index]!);
-              const selected = segmentWires.some((wire) => props.selectedWire === wire.source);
-              const animating = segmentWires.some((wire) =>
-                wire.sources.some((source) => {
-                  const pair = props.wires[source];
-                  return (
-                    pair !== undefined &&
-                    props.drawingWires?.has(canvasWireKey(pair[0], pair[1])) === true
-                  );
-                }),
-              );
+              let selected = false;
+              let animating = false;
+              let isBus = false;
+              for (const index of segment.routes) {
+                if (busRouteIndices.has(index)) isBus = true;
+                const wire = wires[index]!;
+                if (props.selectedWire === wire.source) selected = true;
+                if (!animating && props.drawingWires !== undefined) {
+                  for (const source of wire.sources) {
+                    const pair = props.wires[source];
+                    if (
+                      pair !== undefined &&
+                      props.drawingWires.has(canvasWireKey(pair[0], pair[1]))
+                    ) {
+                      animating = true;
+                      break;
+                    }
+                  }
+                }
+              }
               return (
                 <line
                   key={`${segment.from.x},${segment.from.y}|${segment.to.x},${segment.to.y}`}
@@ -399,40 +497,43 @@ export function CanvasSchematicView(props: {
                   stroke="var(--color-success-foreground)"
                   strokeWidth={selected ? 3.5 : 2}
                   strokeLinecap="round"
-                  className={[
-                    animating ? "canvas-wire-draw" : "",
-                    segment.routes.some((route) => busRouteIndices.has(route))
-                      ? "canvas-power-bus"
-                      : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
+                  className={
+                    animating && isBus
+                      ? "canvas-wire-draw canvas-power-bus"
+                      : animating
+                        ? "canvas-wire-draw"
+                        : isBus
+                          ? "canvas-power-bus"
+                          : ""
+                  }
                 />
               );
             })}
-            {wires.map((wire, index) => {
-              const selected = props.selectedWire === wire.source;
-              const wireKey = canvasWireKey(wire.fromKey, wire.toKey);
-              const at =
-                draggedBends[wireKey] ??
-                props.bends?.[wireKey] ??
-                routeMidpoint(wireRoutes[index]!);
-              return (
-                <circle
-                  key={`bend-${wireKey}`}
-                  cx={at.x}
-                  cy={at.y}
-                  r={3}
-                  fill="transparent"
-                  stroke="var(--color-success-foreground)"
-                  strokeWidth={1.2}
-                  className={selected ? "cursor-move" : ""}
-                  style={{ pointerEvents: selected ? "all" : "none", opacity: selected ? 1 : 0 }}
-                  onPointerDown={(event) => dragBend(event, wire.fromKey, wire.toKey)}
-                  onClick={(event) => event.stopPropagation()}
-                />
-              );
-            })}
+            {props.selectedWire !== null && props.selectedWire !== undefined
+              ? wires.map((wire, index) => {
+                  if (props.selectedWire !== wire.source) return null;
+                  const wireKey = canvasWireKey(wire.fromKey, wire.toKey);
+                  const at =
+                    draggedBends[wireKey] ??
+                    props.bends?.[wireKey] ??
+                    routeMidpoint(wireRoutes[index]!);
+                  return (
+                    <circle
+                      key={`bend-${wireKey}`}
+                      cx={at.x}
+                      cy={at.y}
+                      r={3}
+                      fill="transparent"
+                      stroke="var(--color-success-foreground)"
+                      strokeWidth={1.2}
+                      className="cursor-move"
+                      style={{ pointerEvents: "all" }}
+                      onPointerDown={(event) => dragBend(event, wire.fromKey, wire.toKey)}
+                      onClick={(event) => event.stopPropagation()}
+                    />
+                  );
+                })
+              : null}
             {[...junctionPoints.entries()]
               .filter(([, junction]) => junction.count > 2)
               .map(([key, junction]) => (
@@ -446,69 +547,36 @@ export function CanvasSchematicView(props: {
               ))}
           </svg>
 
-          {props.pendingPin && cursor
-            ? (() => {
-                const from = pinAt(props.pendingPin);
-                if (from === null) return null;
-                return (
-                  <svg
-                    className="pointer-events-none absolute inset-0 overflow-visible"
-                    aria-hidden
-                  >
-                    <polyline
-                      points={routeToPoints(
-                        routeWire({
-                          from: {
-                            x: toPx.x(from.x),
-                            y: toPx.y(from.y),
-                            facing: from.facing as "left" | "right" | "up" | "down",
-                          },
-                          fromRef: props.pendingPin!.slice(0, props.pendingPin!.indexOf(".")),
-                          to: {
-                            x: cursor.x,
-                            y: cursor.y,
-                            facing:
-                              from.facing === "left"
-                                ? "right"
-                                : from.facing === "right"
-                                  ? "left"
-                                  : (from.facing as "left" | "right" | "up" | "down"),
-                          },
-                          toRef: "",
-                          obstacles,
-                          existing: wireRoutes,
-                        }),
-                      )}
-                      fill="none"
-                      stroke="var(--color-success-foreground)"
-                      strokeWidth={1.5}
-                      strokeDasharray="4 3"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                );
-              })()
-            : null}
+          <svg className="pointer-events-none absolute inset-0 overflow-visible" aria-hidden>
+            <polyline
+              ref={previewPolylineRef}
+              fill="none"
+              stroke="var(--color-success-foreground)"
+              strokeWidth={1.5}
+              strokeDasharray="4 3"
+              strokeLinejoin="round"
+              style={{ display: "none" }}
+            />
+          </svg>
 
           <CanvasSimOverlay
             parts={parts}
             wires={props.wires}
             result={live.result}
+            geometry={geometry}
             ppm={PPM}
             toPx={toPx}
           />
 
-          {marquee ? (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute border border-info/70 bg-info/10"
-              style={{ left: marquee.x, top: marquee.y, width: marquee.w, height: marquee.h }}
-            />
-          ) : null}
+          <div
+            ref={marqueeRef}
+            aria-hidden
+            className="pointer-events-none absolute hidden border border-info/70 bg-info/10"
+          />
 
           {parts.map((part) => {
             const selected =
-              props.selectedRefs?.includes(part.ref) ?? part.ref === props.selectedRef;
+              selectedSet !== null ? selectedSet.has(part.ref) : part.ref === props.selectedRef;
             const drawing = props.drawingParts?.has(part.ref) === true;
             const box = partBox(part);
             const labelSide = part.labelSide ?? defaultLabelSide(part);
@@ -658,7 +726,6 @@ export function CanvasSchematicView(props: {
                           : " opacity-0 group-hover:opacity-100 focus-visible:opacity-100")
                       }
                       style={(() => {
-                        const box = partBox(part);
                         const offset = pinOffset(part, pin);
                         const size = pending ? 9 : connected ? 5 : 7;
                         return {

@@ -40,11 +40,17 @@ describe("buildCanvasWireGeometry power buses", () => {
     expect(busRoutes.flatMap((route) => route.map((point) => point.y))).toEqual(
       Array.from({ length: 8 }, () => busY),
     );
-
-    const busSegments = geometry.visibleSegments.filter((segment) =>
-      segment.routes.some((index) => geometry.busRouteIndices.has(index)),
-    );
-    expect(busSegments).toHaveLength(4);
+    // Each rail piece spans from one tap to the next.
+    const spans = busRoutes.map((route) => {
+      const xs = route.map((point) => point.x);
+      return [Math.min(...xs), Math.max(...xs)];
+    });
+    expect(spans.map(([from]) => Math.round(from! * 100) / 100)).toEqual([
+      151.65, 250, 350, 450,
+    ]);
+    expect(spans.map(([, to]) => Math.round(to! * 100) / 100)).toEqual([
+      250, 350, 450, 550,
+    ]);
 
     const junctionCounts = [...geometry.junctionPoints.values()]
       .filter((junction) => junction.point.y === busY)
@@ -84,5 +90,57 @@ describe("buildCanvasWireGeometry power buses", () => {
       reach = Math.max(reach, span.high);
     }
     expect(clusters).toBe(2);
+  });
+});
+
+describe("buildCanvasWireGeometry drag reuse", () => {
+  // Three independent links, far enough apart that moving one part cannot reach the others.
+  const parts = [
+    part("A1", "resistor_down", -90, 0),
+    part("A2", "resistor_down", -50, 0),
+    part("B1", "resistor_down", -10, 0),
+    part("B2", "resistor_down", 30, 0),
+    part("C1", "resistor_down", 70, 0),
+    part("C2", "resistor_down", 110, 0),
+  ];
+  const wires = [
+    ["A1.2", "A2.1"],
+    ["B1.2", "B2.1"],
+    ["C1.2", "C2.1"],
+  ] as const;
+  const movedParts = parts.map((entry) => (entry.ref === "B2" ? { ...entry, y: entry.y + 12 } : entry));
+
+  it("copies routes the dragged part cannot reach and redraws the ones it can", () => {
+    const before = buildCanvasWireGeometry(parts, wires);
+    const during = buildCanvasWireGeometry(movedParts, wires, {
+      previous: before,
+      movedRefs: new Set(["B2"]),
+    });
+    const exact = buildCanvasWireGeometry(movedParts, wires);
+
+    expect(during.routes).toHaveLength(before.routes.length);
+    // Untouched links are the very same arrays: nothing was rerouted for them.
+    expect(during.routes[0]).toBe(before.routes[0]);
+    expect(during.routes[2]).toBe(before.routes[2]);
+    // The moved link follows its pin, exactly as the drop-time rebuild will draw it.
+    expect(during.routes[1]).not.toBe(before.routes[1]);
+    expect(during.routes[1]).toEqual(exact.routes[1]);
+  });
+
+  it("keeps every drag frame identical to a fresh build for the wires at the part", () => {
+    const before = buildCanvasWireGeometry(parts, wires);
+    // A drag reuses the pre-drag drawing on every frame, so drifting the part must not accumulate.
+    for (let frame = 1; frame <= 4; frame += 1) {
+      const framed = parts.map((entry) =>
+        entry.ref === "B2" ? { ...entry, y: entry.y + frame * 3 } : entry,
+      );
+      const during = buildCanvasWireGeometry(framed, wires, {
+        previous: before,
+        movedRefs: new Set(["B2"]),
+      });
+      expect(during.routes[1]).toEqual(buildCanvasWireGeometry(framed, wires).routes[1]);
+      expect(during.routes[0]).toBe(before.routes[0]);
+      expect(during.routes[2]).toBe(before.routes[2]);
+    }
   });
 });

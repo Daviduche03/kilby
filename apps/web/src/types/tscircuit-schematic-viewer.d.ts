@@ -5,6 +5,7 @@ export const SchematicViewer: ComponentType<{
   className?: string;
   containerStyle?: CSSProperties;
   searchEnabled?: boolean;
+  netHoverHighlightEnabled?: boolean;
   clickToInteractEnabled?: boolean;
   colorOverrides?: { schematic?: Record<string, string | boolean> };
 }>;

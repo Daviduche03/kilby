@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CANVAS_PPM,
   CANVAS_SHEET_BOUNDS,
@@ -96,16 +96,57 @@ export function CanvasStage(props: {
 }) {
   const { view, onViewChange } = props;
   const surfaceRef = useRef<HTMLDivElement | null>(null);
+  const transformRef = useRef<HTMLDivElement | null>(null);
+  const liveViewRef = useRef<CanvasView>(view);
+  const wheelCommitTimerRef = useRef<number | null>(null);
   const [panning, setPanning] = useState(false);
   const drag = useRef<{ pointerId: number; x: number; y: number; moved: boolean } | null>(null);
+
+  const applyViewDom = (next: CanvasView) => {
+    liveViewRef.current = next;
+    if (transformRef.current !== null) {
+      transformRef.current.style.transform = `translate(${next.x}px, ${next.y}px) scale(${next.scale})`;
+    }
+    if (surfaceRef.current !== null) {
+      const step = GRID_STEP * next.scale;
+      surfaceRef.current.style.backgroundSize = `${step}px ${step}px`;
+      surfaceRef.current.style.backgroundPosition = `${next.x}px ${next.y}px`;
+    }
+  };
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps imperative pan/zoom DOM state aligned when the parent fits or zooms via buttons
+  useEffect(() => {
+    applyViewDom(view);
+  }, [view]);
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears pending wheel commit timer on unmount
+  useEffect(() => {
+    return () => {
+      if (wheelCommitTimerRef.current !== null) {
+        window.clearTimeout(wheelCommitTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     // Trackpad pinch arrives as ctrl+wheel, which the browser already scales down.
     const factor = Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.0022));
     const bounds = event.currentTarget.getBoundingClientRect();
-    onViewChange(
-      zoomAt(view, view.scale * factor, event.clientX - bounds.left, event.clientY - bounds.top),
+    const current = liveViewRef.current;
+    const next = zoomAt(
+      current,
+      current.scale * factor,
+      event.clientX - bounds.left,
+      event.clientY - bounds.top,
     );
+    applyViewDom(next);
+    if (wheelCommitTimerRef.current !== null) {
+      window.clearTimeout(wheelCommitTimerRef.current);
+    }
+    wheelCommitTimerRef.current = window.setTimeout(() => {
+      wheelCommitTimerRef.current = null;
+      onViewChange(liveViewRef.current);
+    }, 80);
   };
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -130,7 +171,8 @@ export function CanvasStage(props: {
       y: event.clientY,
       moved: current.moved || Math.abs(dx) + Math.abs(dy) > 1,
     };
-    onViewChange({ ...view, x: view.x + dx, y: view.y + dy });
+    const base = liveViewRef.current;
+    applyViewDom({ ...base, x: base.x + dx, y: base.y + dy });
   };
 
   const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -142,7 +184,11 @@ export function CanvasStage(props: {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
     // A press that never moved is a background click, which clears the selection.
-    if (!current.moved) props.onBackgroundClick?.();
+    if (!current.moved) {
+      props.onBackgroundClick?.();
+      return;
+    }
+    onViewChange(liveViewRef.current);
   };
 
   return (
@@ -156,7 +202,9 @@ export function CanvasStage(props: {
       onPointerCancel={endDrag}
       onDoubleClick={(event) => {
         const bounds = event.currentTarget.getBoundingClientRect();
-        onViewChange(fitCanvasView(CANVAS_SHEET_BOUNDS, bounds.width, bounds.height));
+        const next = fitCanvasView(CANVAS_SHEET_BOUNDS, bounds.width, bounds.height);
+        applyViewDom(next);
+        onViewChange(next);
       }}
       style={gridStyle(view)}
       className={cn(
@@ -166,6 +214,7 @@ export function CanvasStage(props: {
       )}
     >
       <div
+        ref={transformRef}
         className="absolute inset-0 origin-top-left"
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
       >
