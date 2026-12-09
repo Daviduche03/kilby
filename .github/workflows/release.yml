@@ -1013,7 +1013,8 @@ jobs:
           draft: ${{ needs.preflight.outputs.is_prerelease }}
           make_latest: ${{ needs.preflight.outputs.make_latest }}
           files: ${{ steps.release_files.outputs.files }}
-          fail_on_unmatched_files: true
+          # Fork: macOS assets are absent while ENABLE_MACOS_BUILDS is off.
+          fail_on_unmatched_files: false
           token: ${{ github.token }}
 
       - name: Publish first release
@@ -1029,7 +1030,8 @@ jobs:
           draft: ${{ needs.preflight.outputs.is_prerelease }}
           make_latest: ${{ needs.preflight.outputs.make_latest }}
           files: ${{ steps.release_files.outputs.files }}
-          fail_on_unmatched_files: true
+          # Fork: macOS assets are absent while ENABLE_MACOS_BUILDS is off.
+          fail_on_unmatched_files: false
           token: ${{ github.token }}
 
       # The action keeps a stable release a draft until its assets finish uploading, but publishes a
