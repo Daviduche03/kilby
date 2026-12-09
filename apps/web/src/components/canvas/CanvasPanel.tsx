@@ -303,7 +303,7 @@ export function CanvasPanel(props: {
       ? buildCircuitJson(parts, wires, { includeSampleNets: false })
       : EMPTY_CIRCUIT_JSON);
   const renderedDocument =
-    view === "schematic" && derivedDocument === null && !awaitingCode
+    derivedDocument === null && !awaitingCode
       ? {
           revision: 0,
           parts,
@@ -807,7 +807,7 @@ export function CanvasPanel(props: {
           ) : view === "3d" ? (
             derivedDocument !== null ? null : awaitingCode ? (
               <CircuitEvaluating />
-            ) : (
+            ) : renderedDocument !== null ? (
               <CanvasRunFrameView
                 document={renderedDocument}
                 {...(props.codeSource === null || props.codeSource === undefined
@@ -816,7 +816,7 @@ export function CanvasPanel(props: {
                 activeTab="cad"
                 className="size-full"
               />
-            )
+            ) : null
           ) : (
             <div className="flex min-h-0 flex-1 overflow-auto">
               {view === "waves" ? <CanvasWavesView parts={parts} wires={wires} /> : null}

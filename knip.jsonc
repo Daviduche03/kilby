@@ -168,6 +168,10 @@
       // These workspace packages are private to this monorepo.
       "includeEntryExports": true,
     },
+    "packages/circuit-eval": {
+      // react-dom only satisfies a transitive peer of the tscircuit evaluator; nothing imports it.
+      "ignoreDependencies": ["react-dom"],
+    },
     "packages/effect-acp": {
       "includeEntryExports": true,
       "entry": ["test/fixtures/*.ts"],

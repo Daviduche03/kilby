@@ -223,7 +223,8 @@ export async function evaluateCircuitSource(
   displayFilename = filename,
 ): Promise<CircuitEvaluation> {
   const { CircuitRunner, getPlatformConfig } = await import("@tscircuit/eval");
-  const platform = { ...getPlatformConfig(), partsEngine: undefined, partsEngineDisabled: true };
+  const { partsEngine: _partsEngine, ...platformConfig } = getPlatformConfig();
+  const platform = { ...platformConfig, partsEngineDisabled: true };
   const runner = new CircuitRunner({ platform });
   try {
     await runner.executeWithFsMap({

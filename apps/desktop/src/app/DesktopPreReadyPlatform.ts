@@ -154,6 +154,7 @@ export const make = Effect.gen(function* () {
                 ),
               ) ?? process.execPath,
             scheme: ElectronProtocol.getDesktopScheme(linux.isDevelopment),
+            quoteExecTarget: Option.isSome(linuxDesktopEntryConfig.launcherPath),
             ...(iconPath === undefined ? {} : { iconPath }),
           }),
           "utf8",

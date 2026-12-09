@@ -1,3 +1,4 @@
+// @effect-diagnostics nodeBuiltinImport:off globalConsole:off instanceOfSchema:off - One-shot CLI over the CAD kernel; synchronous Node APIs only.
 /**
  * Renders an agent-authored CAD model to STL and, on request, STEP.
  *
@@ -17,7 +18,7 @@ import {
   runModel,
   type CadModelModule,
   type CadParams,
-} from "../packages/cad/src/index.ts";
+} from "@kilby/cad";
 
 interface Args {
   readonly modelPath: string;

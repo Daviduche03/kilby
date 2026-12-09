@@ -481,7 +481,7 @@ export default function FileBrowserPanel({
         toastManager.add({
           type: "error",
           title: gt("Could not create the file"),
-          description: thrownErrorMessage(result.error, m) ?? gt("An error occurred."),
+          description: thrownErrorMessage(result.cause, m) ?? gt("An error occurred."),
         });
       } else {
         setCreatingFile(false);

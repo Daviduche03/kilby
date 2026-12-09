@@ -106,7 +106,7 @@ export function scrubFeedbackText(
         .map((value) => value.trim())
         .filter((value) => value.length >= 3)
         .flatMap((value) => value.split("\n").map((line) => line.trim()))
-        .filter((line) => line.length > 0),
+        .filter((line) => line.length > 0 && line.toLowerCase() !== "kilby"),
     ),
   ].map((value) => new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(value)}(?![A-Za-z0-9_])`, "gu"));
   // Secrets and known values on the original text, before either can break the other's match.

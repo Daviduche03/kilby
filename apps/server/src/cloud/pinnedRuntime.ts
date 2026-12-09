@@ -282,7 +282,7 @@ const downloadArchive = Effect.fn("cloud.pinned_runtime.download_archive")(funct
   );
   input.onProgress?.({ stage: "verify" });
   const digest = yield* Effect.tryPromise({
-    try: () => crypto.subtle.digest("SHA-256", archive),
+    try: () => crypto.subtle.digest("SHA-256", new Uint8Array(archive)),
     catch: (cause) =>
       new PinnedRuntimeInstallError({ step: "verifying the kilby release archive", cause }),
   });

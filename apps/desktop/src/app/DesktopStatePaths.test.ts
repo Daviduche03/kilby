@@ -14,7 +14,8 @@ describe("resolveDesktopBaseDir", () => {
       resolveDesktopBaseDir({
         homeDirectory: home,
         joinPath,
-        t3Home: Option.some("/custom"),
+        kilbyHome: Option.some("/custom"),
+        pathExists: () => false,
       }),
       "/custom",
     );
@@ -25,9 +26,22 @@ describe("resolveDesktopBaseDir", () => {
       resolveDesktopBaseDir({
         homeDirectory: home,
         joinPath,
-        t3Home: Option.none(),
+        kilbyHome: Option.none(),
+        pathExists: () => false,
       }),
       joinPath(home, ".kilby"),
+    );
+  });
+
+  it("adopts an existing legacy ~/.t3 home in place", () => {
+    assert.equal(
+      resolveDesktopBaseDir({
+        homeDirectory: home,
+        joinPath,
+        kilbyHome: Option.none(),
+        pathExists: (target) => target === joinPath(home, ".t3"),
+      }),
+      joinPath(home, ".t3"),
     );
   });
 
@@ -38,7 +52,7 @@ describe("resolveDesktopBaseDir", () => {
         baseDir,
         isDevelopment: true,
         joinPath,
-        t3Home: Option.none(),
+        kilbyHome: Option.none(),
       }),
       joinPath(baseDir, "dev"),
     );

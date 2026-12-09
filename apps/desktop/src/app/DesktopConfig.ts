@@ -3,8 +3,8 @@ import * as Config from "effect/Config";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Option from "effect/Option";
 
-const envName = (name: string) => `KILBY_${name}`;
-const legacyEnvName = (name: string) => `T3CODE_${name}`;
+const envName = (name: string) => `KILBY_${name.replace(/^(?:KILBY|T3CODE)_/u, "")}`;
+const legacyEnvName = (name: string) => `T3CODE_${name.replace(/^(?:KILBY|T3CODE)_/u, "")}`;
 const envConfig = <A>(read: (name: string) => Config.Config<A>, name: string): Config.Config<A> =>
   read(envName(name)).pipe(Config.orElse(() => read(legacyEnvName(name))));
 

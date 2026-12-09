@@ -68,6 +68,8 @@ const branchBaseConfigKey = (branch: string) => `branch.${branch}.kilby-merge-ba
  * CLI's key, which branches cut before then still carry instead.
  */
 const legacyBranchBaseConfigKey = (branch: string) => `branch.${branch}.gh-merge-base`;
+/** The pre-rename Kilby key, still carried by branches cut before the rename. */
+const legacyT3BranchBaseConfigKey = (branch: string) => `branch.${branch}.t3-merge-base`;
 // Differently named upstreams are bases, not publish targets; pushing HEAD there would write features to shared branches.
 const isAliasOfUpstreamHead = (branch: string, upstreamBranch: string, upstreamRef: string) =>
   branch === upstreamBranch ||
@@ -1447,7 +1449,9 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     const blockedByParent = segments.some(
       (_, index) => index > 0 && branches.has(segments.slice(0, index).join("/").toLowerCase()),
     );
-    const desiredBranch = blockedByParent ? segments.join("-") : requestedBranch;
+    const flattened = segments.join("-");
+    const desiredBranch =
+      blockedByParent || blockedNames.has(flattened.toLowerCase()) ? flattened : requestedBranch;
     if (!blockedNames.has(desiredBranch.toLowerCase())) return desiredBranch;
     for (let suffix = 1; suffix <= 100; suffix += 1) {
       const candidate = `${desiredBranch}-${suffix}`;
@@ -1536,7 +1540,12 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
   ) {
     for (const directory of yield* fileSystem.readDirectory(privateObjects)) {
       if (directory !== "pack" && !/^[0-9a-f]{2}$/.test(directory)) continue;
-      const names = (yield* fileSystem.readDirectory(path.join(privateObjects, directory)))
+      const names = (yield* fileSystem.readDirectory(path.join(privateObjects, directory)).pipe(
+        Effect.catchIf(
+          (cause) => cause.reason._tag === "NotFound",
+          () => Effect.succeed<ReadonlyArray<string>>([]),
+        ),
+      ))
         .filter((name) => !name.startsWith("tmp_"))
         .toSorted((a, b) => Number(a.endsWith(".idx")) - Number(b.endsWith(".idx")));
       if (names.length === 0) continue;
@@ -2363,7 +2372,9 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     options?: { readonly allowRemoteOfCurrent?: boolean },
     trace?: { dependsOnRemoteOfCurrent: boolean; degraded: boolean },
   ) {
-    const configuredBaseRef = yield* readConfigValue(cwd, `branch.${refName}.kilby-merge-base-ref`);
+    const configuredBaseRef =
+      (yield* readConfigValue(cwd, `branch.${refName}.kilby-merge-base-ref`)) ??
+      (yield* readConfigValue(cwd, `branch.${refName}.t3-merge-base-ref`));
     if (
       configuredBaseRef?.startsWith("refs/heads/") ||
       configuredBaseRef?.startsWith("refs/remotes/")
@@ -3909,7 +3920,10 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           key: branchBaseConfigKey(branch),
           value: upstream.branchName,
         });
-        if (!(yield* readConfigValue(cwd, `branch.${branch}.kilby-merge-base-ref`))) {
+        if (
+          !(yield* readConfigValue(cwd, `branch.${branch}.kilby-merge-base-ref`)) &&
+          !(yield* readConfigValue(cwd, `branch.${branch}.t3-merge-base-ref`))
+        ) {
           yield* writeConfigValue({
             cwd,
             key: `branch.${branch}.kilby-merge-base-ref`,
@@ -5351,7 +5365,11 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     "GitVcsDriver.readBranchBase",
   )(function* (cwd, branch) {
     const base = yield* readConfigValue(cwd, branchBaseConfigKey(branch));
-    return base ?? (yield* readConfigValue(cwd, legacyBranchBaseConfigKey(branch)));
+    return (
+      base ??
+      (yield* readConfigValue(cwd, legacyT3BranchBaseConfigKey(branch))) ??
+      (yield* readConfigValue(cwd, legacyBranchBaseConfigKey(branch)))
+    );
   });
 
   const resolveBranchBase = Effect.fn("GitVcsDriver.resolveBranchBase")(function* (

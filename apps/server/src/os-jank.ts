@@ -280,7 +280,7 @@ const selectHomeDirectoryAt = Effect.fn("os-jank.selectHomeDirectoryAt")(functio
   return { path: current, legacy: false } satisfies HomeDirectorySelection;
 });
 
-const selectHomeDirectory = Effect.fn("os-jank.selectHomeDirectory")(function* () {
+export const selectHomeDirectory = Effect.fn("os-jank.selectHomeDirectory")(function* () {
   return yield* selectHomeDirectoryAt(yield* HostProcess.HomeDirectory);
 });
 

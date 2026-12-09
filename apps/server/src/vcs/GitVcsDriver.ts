@@ -1878,8 +1878,14 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
                         Effect.gen(function* () {
                           // Git has already applied core.sharedRepository to the source.
                           // chmod bypasses umask, but never changes a pre-existing bucket.
-                          const { mode } = yield* fileSystem.stat(source);
-                          yield* fileSystem.chmod(destination, mode & 0o7777);
+                          const stat = yield* fileSystem.stat(source).pipe(
+                            Effect.catchIf(
+                              (cause) => cause.reason._tag === "NotFound",
+                              () => Effect.succeed(null),
+                            ),
+                          );
+                          if (stat !== null)
+                            yield* fileSystem.chmod(destination, stat.mode & 0o7777);
                         }),
                       ),
                       Effect.catchIf(
@@ -1888,7 +1894,12 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
                       ),
                       Effect.uninterruptible,
                     );
-                  const names = yield* fileSystem.readDirectory(source);
+                  const names = yield* fileSystem.readDirectory(source).pipe(
+                    Effect.catchIf(
+                      (cause) => cause.reason._tag === "NotFound",
+                      () => Effect.succeed<ReadonlyArray<string>>([]),
+                    ),
+                  );
                   // Per-object spans would swamp the capture span for large workspaces.
                   const linkObject = Effect.fnUntraced(function* (name: string) {
                     const from = path.join(source, name);

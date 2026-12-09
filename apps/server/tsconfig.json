@@ -4,7 +4,7 @@
     "types": ["node"],
     "lib": ["ESNext", "esnext.disposable"],
     "paths": {
-      "@kilby/circuit-eval": ["./src/circuit/circuit-eval"]
+      "@kilby/circuit-eval": ["./src/circuit/circuit-eval.d.ts"]
     }
   },
   "include": ["src", "vite.config.ts", "scripts", "integration", "../../scripts/lib"]

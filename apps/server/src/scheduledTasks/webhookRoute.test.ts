@@ -310,7 +310,7 @@ describe("webhook route", () => {
           body: chunked,
           // Node's fetch needs duplex for streamed bodies.
           duplex: "half",
-        }),
+        } as RequestInit),
       );
       expect(streamed.status).toBe(413);
       expect(calls).toBe(0);

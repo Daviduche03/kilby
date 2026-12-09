@@ -130,7 +130,7 @@ function useSolverRun<T>(
       id,
       input,
       method,
-      setState,
+      setState: setState as React.Dispatch<React.SetStateAction<LiveSimulation<unknown>>>,
       requestRef,
       inFlightRef,
     });

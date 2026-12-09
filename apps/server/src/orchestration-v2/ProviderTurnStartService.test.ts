@@ -1462,6 +1462,13 @@ function makeLocalCommandHarness(input: {
     interruptTurn,
     tryHandlePromptCommand,
     events,
+    get settledRuns() {
+      return events.filter(
+        (event) =>
+          event.type === "run.updated" &&
+          (event.payload.status === "completed" || event.payload.status === "failed"),
+      );
+    },
     oldInstanceId,
     newInstanceId,
     attemptId,
@@ -2071,7 +2078,7 @@ effectIt.effect(
                 yield* git(worktreePath, ["rev-parse", "--symbolic-full-name", "@{upstream}"]),
               ).toBe(expected.upstream);
             }
-            expect(yield* branchConfig("t3-merge-base")).toBe(expected.base);
+            expect(yield* branchConfig("kilby-merge-base")).toBe(expected.base);
             return yield* open();
           }).pipe(Effect.orDie),
         );
