@@ -1,15 +1,17 @@
 import * as NodeModule from "node:module";
 
 import { setOC } from "replicad";
-import opencascade from "replicad-opencascadejs";
 
 /**
  * OpenCascade is a 23 MB wasm module that costs ~0.6 s to boot, so one instance per process is
- * booted lazily and shared. It is not thread safe: every solve must stay on one worker. The wasm
- * next to the package has to be resolved explicitly under Node, where `import.meta.url` fetch
- * tricks do not apply.
+ * booted lazily and shared. Loaded via createRequire: the single-executable CLI build rejects
+ * static imports of file-backed packages like this one.
  */
-const wasmPath = NodeModule.createRequire(import.meta.url).resolve("replicad-opencascadejs/wasm");
+const nodeRequire = NodeModule.createRequire(import.meta.url);
+const opencascade = nodeRequire(
+  "replicad-opencascadejs",
+) as typeof import("replicad-opencascadejs").default;
+const wasmPath = nodeRequire.resolve("replicad-opencascadejs/wasm");
 
 let ready: Promise<void> | null = null;
 
