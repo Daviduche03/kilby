@@ -2,21 +2,29 @@ import { ArrowDownIcon } from "../../components/icons";
 import { SITE } from "../../lib/site";
 import { usePageMeta } from "../../lib/seo";
 
+// Bump with each release: asset names embed the version (Kilby-<version>-<arch>.<ext>).
+const RELEASE_VERSION = "0.0.1";
+const assetUrl = (asset: string) =>
+  `${SITE.releasesUrl}/latest/download/Kilby-${RELEASE_VERSION}-${asset}`;
+
 const PLATFORMS = [
   {
     name: "macOS",
     format: ".dmg",
-    detail: "Apple Silicon and Intel.",
+    detail: "Apple Silicon (arm64). Intel build on the releases page.",
+    href: assetUrl("arm64.dmg"),
   },
   {
     name: "Windows",
     format: ".exe",
     detail: "Windows 10 and 11, x64.",
+    href: assetUrl("x64.exe"),
   },
   {
     name: "Linux",
-    format: ".deb .rpm",
-    detail: "Debian, Fedora, and any x64 distribution.",
+    format: ".AppImage",
+    detail: "Any x64 distribution, portable and self-contained.",
+    href: assetUrl("x64.AppImage"),
   },
 ] as const;
 
@@ -54,7 +62,7 @@ export function DownloadPage() {
           {PLATFORMS.map((platform) => (
             <a
               key={platform.name}
-              href={SITE.releasesUrl}
+              href={platform.href}
               target="_blank"
               rel="noreferrer"
               className="group flex flex-col rounded-[20px] border border-white/80 bg-brand-50 p-6 transition-colors duration-150 hover:bg-brand-100"

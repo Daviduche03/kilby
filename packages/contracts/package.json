@@ -1,6 +1,6 @@
 {
   "name": "@kilby/contracts",
-  "version": "0.1.11",
+  "version": "0.0.1",
   "private": true,
   "files": [
     "dist"
