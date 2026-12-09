@@ -46,6 +46,24 @@ it.layer(NodeServices.layer)("merge release update manifests", (it) => {
     }),
   );
 
+  it.effect("skips a platform with no manifests instead of failing", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const releaseAssetsDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "merge-release-update-manifests-win-only-",
+      });
+      yield* Effect.forEach(["latest-win-arm64.yml", "latest-win-x64.yml"], (fileName) =>
+        fs.writeFileString(path.join(releaseAssetsDir, fileName), manifest(fileName)),
+      );
+
+      yield* mergeReleaseUpdateManifestFiles(releaseAssetsDir);
+
+      assert.isTrue(yield* fs.exists(path.join(releaseAssetsDir, "latest.yml")));
+      assert.isFalse(yield* fs.exists(path.join(releaseAssetsDir, "latest-mac.yml")));
+    }),
+  );
+
   it.effect.each([
     {
       platform: "macOS",

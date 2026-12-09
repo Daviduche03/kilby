@@ -69,23 +69,29 @@ function planReleaseUpdateManifestMerges(
 
   // electron-builder names the macOS arm64 manifest without an arch suffix,
   // so the merged macOS feed keeps that name; Windows gets `<channel>.yml`.
+  // A platform with no manifests at all (e.g. macOS jobs gated off) is skipped;
+  // a platform with only one architecture present still fails below.
   return [
-    ...pairArchitectures("macOS", macArm64, macX64).map(
-      ({ arm64, x64 }): ReleaseUpdateManifestMerge => ({
-        platform: "mac",
-        primary: arm64,
-        secondary: x64,
-        output: arm64,
-      }),
-    ),
-    ...pairArchitectures("Windows", winArm64, winX64).map(
-      ({ channel, arm64, x64 }): ReleaseUpdateManifestMerge => ({
-        platform: "win",
-        primary: x64,
-        secondary: arm64,
-        output: `${channel}.yml`,
-      }),
-    ),
+    ...(macArm64.size === 0 && macX64.size === 0
+      ? []
+      : pairArchitectures("macOS", macArm64, macX64).map(
+          ({ arm64, x64 }): ReleaseUpdateManifestMerge => ({
+            platform: "mac",
+            primary: arm64,
+            secondary: x64,
+            output: arm64,
+          }),
+        )),
+    ...(winArm64.size === 0 && winX64.size === 0
+      ? []
+      : pairArchitectures("Windows", winArm64, winX64).map(
+          ({ channel, arm64, x64 }): ReleaseUpdateManifestMerge => ({
+            platform: "win",
+            primary: x64,
+            secondary: arm64,
+            output: `${channel}.yml`,
+          }),
+        )),
   ];
 }
 
