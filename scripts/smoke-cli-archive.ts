@@ -137,7 +137,10 @@ const smokeCliArchive = Effect.fn("smokeCliArchive")(function* (input: {
 
   // The service launcher loads outside the embedded CLI; without KILBY_HOME it exits right away.
   const launcher = yield* runExecutable(executable, ["__service-launcher"], contentDir);
-  if (launcher.exitCode !== 1 || !launcher.stderr.includes("KILBY_HOME is required")) {
+  if (
+    launcher.exitCode !== 1 ||
+    !launcher.stderr.includes("is required by the Kilby service launcher")
+  ) {
     return yield* new CliArchiveSmokeError({
       step: "running __service-launcher",
       detail: `exit ${String(launcher.exitCode)}\n${launcher.stdout}${launcher.stderr}`,
