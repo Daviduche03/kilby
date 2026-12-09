@@ -983,6 +983,9 @@ importers:
       proper-lockfile:
         specifier: 4.1.2
         version: 4.1.2
+      replicad-opencascadejs:
+        specifier: 1.2.1
+        version: 1.2.1
       saxes:
         specifier: 6.0.0
         version: 6.0.0
@@ -1586,10 +1589,10 @@ importers:
         version: 0.0.282(@flatten-js/core@1.6.15)(@tscircuit/circuit-json-util@0.0.131(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(transformation-matrix@3.1.0)(zod@3.25.76))(@tscircuit/math-utils@0.0.39(typescript@5.9.3))(circuit-json-to-connectivity-map@0.0.36(typescript@5.9.3))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
       '@tscircuit/core':
         specifier: 0.0.2462
-        version: 0.0.2462(5f0f518fe4966775edf1e09234c54169)
+        version: 0.0.2462(768e4a9f8a39ca15daef0ad747223329)
       '@tscircuit/eval':
         specifier: 0.0.1850
-        version: 0.0.1850(@tscircuit/core@0.0.2462(5f0f518fe4966775edf1e09234c54169))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)
+        version: 0.0.1850(@tscircuit/core@0.0.2462(768e4a9f8a39ca15daef0ad747223329))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)
       '@tscircuit/footprinter':
         specifier: 0.0.451
         version: 0.0.451(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)
@@ -1600,6 +1603,9 @@ importers:
         specifier: 3.25.76
         version: 3.25.76
     devDependencies:
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
       react-dom:
         specifier: 'catalog:'
         version: 19.3.0(react@19.3.0)
@@ -19345,7 +19351,7 @@ snapshots:
       '@tscircuit/manifold-2d': 0.0.6
       typescript: 5.9.3
 
-  '@tscircuit/core@0.0.2462(5f0f518fe4966775edf1e09234c54169)':
+  '@tscircuit/core@0.0.2462(768e4a9f8a39ca15daef0ad747223329)':
     dependencies:
       '@dagrejs/dagre': 2.0.4
       '@flatten-js/core': 1.6.15
@@ -19374,7 +19380,7 @@ snapshots:
       css-select: 5.1.0
       format-si-unit: 0.0.12(typescript@5.9.3)
       gl-matrix: 3.4.4
-      jscad-fiber: 0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(three@0.180.0)(typescript@5.9.3)
+      jscad-fiber: 0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.180.0)(typescript@5.9.3)
       jscad-planner: 0.0.21(typescript@5.9.3)
       nanoid: 5.1.16
       performance-now: 2.1.0
@@ -19515,9 +19521,9 @@ snapshots:
       - react
       - react-dom
 
-  '@tscircuit/eval@0.0.1850(@tscircuit/core@0.0.2462(5f0f518fe4966775edf1e09234c54169))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)':
+  '@tscircuit/eval@0.0.1850(@tscircuit/core@0.0.2462(768e4a9f8a39ca15daef0ad747223329))(circuit-json@0.0.559(format-si-unit@0.0.12(typescript@5.9.3)))(typescript@5.9.3)(zod@3.25.76)':
     dependencies:
-      '@tscircuit/core': 0.0.2462(5f0f518fe4966775edf1e09234c54169)
+      '@tscircuit/core': 0.0.2462(768e4a9f8a39ca15daef0ad747223329)
       circuit-json: 0.0.559(format-si-unit@0.0.12(typescript@5.9.3))
       typescript: 5.9.3
       zod: 3.25.76
@@ -23497,11 +23503,12 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  jscad-fiber@0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(three@0.180.0)(typescript@5.9.3):
+  jscad-fiber@0.0.93(@jscad/modeling@2.13.0)(react-dom@19.3.0(react@19.3.0))(react-reconciler@0.32.0(react@19.3.0))(react@19.3.0)(three@0.180.0)(typescript@5.9.3):
     dependencies:
       '@tscircuit/jscad': 0.0.6(typescript@5.9.3)
       color: 4.2.3
       jscad-planner: 0.0.21(typescript@5.9.3)
+      react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
       react-reconciler: 0.32.0(react@19.3.0)
     optionalDependencies:
