@@ -2,7 +2,7 @@
 # Installs the Kilby CLI from a GitHub Release archive. Needs only sh, tar,
 # sha256sum or shasum, and curl or wget; no Node, npm, or compiler.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Daviduche03/t3code/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/Daviduche03/kilby/main/scripts/install.sh | sh
 #
 # Environment:
 #   KILBY_CHANNEL           release train to follow: stable, nightly, or preview
@@ -19,7 +19,7 @@
 # instead of fetching the release again.
 set -eu
 
-repo="Daviduche03/t3code"
+repo="Daviduche03/kilby"
 base_url="${KILBY_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
 t3_home="${KILBY_HOME:-${T3CODE_HOME:-}}"
 if [ -z "$t3_home" ]; then

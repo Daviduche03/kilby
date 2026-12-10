@@ -1,121 +1,87 @@
 <p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="Kilby logo" />
-  </a>
+  <img src="./assets/prod/kilby-1024.png" width="80" height="80" alt="Kilby logo" />
 </p>
 
 <h1 align="center">Kilby</h1>
 
-<p align="center">An agent that designs circuits and runs the simulation.</p>
+<p align="center">An agent that designs circuits — schematic, simulation, PCB layout, and a printable case, all in one thread.</p>
 
 <p align="center">
-  <a href="https://t3.codes/download"><strong>Download</strong></a> ·
-  <a href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824">iOS</a> ·
-  <a href="https://play.google.com/store/apps/details?id=codes.kilby.app">Android</a> ·
-  <a href="https://app.t3.codes">Web</a> ·
-  <a href="./docs/README.md">Docs</a> ·
-  <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
+  <a href="https://github.com/Daviduche03/kilby/releases/latest"><strong>Download</strong></a> ·
+  <a href="./docs/user/">Docs</a> ·
+  <a href="#development">Development</a>
 </p>
 
 <p align="center">
-  <a href="https://t3.codes">
-    <img src="./.github/readme/hero.webp" width="100%" alt="Kilby on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
-  </a>
+  <img src="./.github/readme/hero.webp" width="100%" alt="Kilby on desktop next to the mobile app" />
 </p>
 
-Kilby runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
+Kilby is an open-source workspace for coding agents, with a circuit canvas at its heart. Describe a board in chat and an agent draws the schematic, simulates it live, lays out the PCB (with real design-rule checks), and generates a printable enclosure — while you watch every wire land. Underneath, it's a full agent GUI: run Claude Code, Codex, Cursor, OpenCode, Grok, Antigravity, Kiro, Pi, Muse, fx, or any ACP agent on your own machine and subscription, in threads with worktrees, diffs, and pull requests built in.
 
-It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, Kilby can control it.
+## Circuits, end to end
 
-## What you get
+- **Ask, and it draws.** Describe the circuit in plain language. The agent builds it on the canvas as a real schematic: parts, pins, and routed wires you can inspect, move, and re-route by hand.
+- **Live simulation.** Flip switches and turn knobs while the circuit runs; voltages and logic states update in real time.
+- **Board checks that mean it.** Layouts are validated with real DRC. If a board fails a check, Kilby says so — it never quietly passes a broken board.
+- **Case included.** Generate a parametric enclosure for your board plus a scripted CAD model you can tweak, check, and export (STL/STEP) for printing.
 
-- **Your subscriptions.** Kilby does not resell tokens. It drives the agents you are already signed in to.
-- **Every agent in one place.** Change models in the middle of a thread. Let Claude hand a task to Codex.
-- **Desktop, web, and phone.** One server, and every client shows the same threads. There are apps for iOS and Android.
-- **Remote ready.** Run agents on any machine. Connect over your local network, Tailscale, or [T3 Connect](./docs/user/remote-access.md).
-- **Git built in.** Each thread can work in its own worktree. Review the diff, then commit, push, and open a pull request with one button.
-- **Fast.** Performance is a feature here. We measure it, and we treat a dropped frame as a bug.
-- **Open.** Source code is MIT licensed. If you don't like something, fork it under your own branding (see [Trademarks and forks](#trademarks-and-forks)).
+## Built for agents, not against them
+
+- **Your subscriptions.** Kilby doesn't resell tokens. It drives the agent CLIs you're already signed into.
+- **Every agent in one place.** Change models mid-thread, hand a task from Claude to Codex, or delegate parallel work to sub-agents.
+- **Git built in.** Each thread can work in its own worktree. Review the diff, then commit, push, and open a pull request without leaving the app.
+- **Desktop, web, and phone.** One server drives every client. Start a thread at your desk, approve the next step from your phone.
+- **Remote ready.** Run agents on any machine and connect over your local network or Tailscale.
+- **Fast.** Performance is a feature: big circuits route and redraw in milliseconds. We measure, and we treat jank as a bug.
+- **Open.** MIT licensed, developed in the open. Fork it under your own branding (see [Trademarks and forks](#license)).
 
 ## Install
 
 ### Desktop app
 
-[Download Kilby](https://t3.codes/download) for macOS, Windows, or Linux. You can also use a package manager:
+Download the latest build from [GitHub Releases](https://github.com/Daviduche03/kilby/releases/latest):
 
-| Platform       | Command                                                              |
-| -------------- | -------------------------------------------------------------------- |
-| macOS          | `brew install --cask t3-code`                                        |
-| Windows        | `winget install T3Tools.T3Code` or `scoop install extras/t3code`     |
-| Arch Linux     | `yay -S t3code-bin`                                                  |
-| Nix            | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`         |
-| Debian, Ubuntu | `.deb` from [Releases](https://github.com/pingdotgg/t3code/releases) |
+- macOS: [Apple Silicon](https://github.com/Daviduche03/kilby/releases/latest/download/Kilby-0.0.1-arm64.dmg) · [Intel](https://github.com/Daviduche03/kilby/releases/latest/download/Kilby-0.0.1-x64.dmg)
+- Windows: [x64 installer](https://github.com/Daviduche03/kilby/releases/latest/download/Kilby-0.0.1-x64.exe)
+- Linux: [AppImage (x64)](https://github.com/Daviduche03/kilby/releases/latest/download/Kilby-x86_64.AppImage) · `.deb` packages are also on the releases page
+
+Beta builds are unsigned. On macOS, right-click the app and choose **Open** the first time.
 
 ### Command line
 
-This installs the `kilby` command. Run `kilby` to start the server and open the web app.
+This installs the `kilby` command, which starts the server and opens the web app:
 
 ```bash
-curl -fsSL https://t3.codes/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Daviduche03/kilby/main/scripts/install.sh | sh
 ```
-
-On Windows, in PowerShell:
 
 ```powershell
-irm https://t3.codes/install.ps1 | iex
+irm https://raw.githubusercontent.com/Daviduche03/kilby/main/scripts/install.ps1 | iex
 ```
 
-To try it once without an install, run `npx kilby@latest`.
+Then sign in with whichever agent you already use, start a thread, and describe what you want to build — a web app, a bug fix, or a blinking LED sequencer.
 
-### Phone
+## Development
 
-Get the app from the [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=codes.kilby.app). Then follow [remote access](./docs/user/remote-access.md) to connect it to your computer.
+Kilby is a TypeScript monorepo. You need Node 26 (see `.nvmrc` / `engines`) and pnpm via Vite+ (`vp`).
 
-### Sign in to an agent
+```bash
+vp i                 # install everything
+vp run dev           # server + web app in development
+vp run check:changed # the same checks CI runs
+```
 
-Kilby needs one agent that is installed and signed in. For example, install [Claude Code](https://claude.com/product/claude-code) and run `claude auth login`, or install [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`.
+Useful pieces:
 
-[Provider setup](./docs/user/install.md#providers) has the steps for each agent. [Install Kilby](./docs/user/install.md) covers nightly builds, AppImage, WSL, and NixOS.
+- `apps/server` — the WebSocket server that wraps provider CLIs
+- `apps/web`, `apps/desktop`, `apps/mobile` — the three clients
+- `packages/cad` — the parametric CAD/enclosure runtime
+- `packages/contracts` — the wire contracts every surface shares
 
-## "Wait, what are you selling me?"
+To build a desktop installer locally: `vp run dist:desktop:dmg:arm64` (unsigned builds land in `release/`). Releases are cut by `.github/workflows/release.yml` — push a `vX.Y.Z` tag and the pipeline builds and publishes everything.
 
-Nothing. We built Kilby because we wanted the best possible development experience with agents. We were inspired by existing solutions like the Codex desktop app, Conductor, Claude Desktop and Cursor Glass, but none met our bar.
-
-We wanted something performant, remote-ready, and truly open. If we ever go the wrong direction, we want you to have everything you need to fork the source code and build the tool that you want, under your own name and branding.
-
-## Documentation
-
-- [Install and first run](./docs/user/install.md)
-- [Remote access from a phone or another machine](./docs/user/remote-access.md)
-- [Permission modes](./docs/user/permission-modes.md)
-- [Source control](./docs/user/source-control.md)
-- [Connect outside agents over MCP](./docs/user/outside-agents.md)
-- [FAQ](./docs/user/faq.md)
-
-[All docs](./docs/README.md) has the full list.
-
-## Contributing
-
-We have limited review capacity. Small, focused fixes are the most likely to be merged. Features need an approved discussion first.
-
-- Read [CONTRIBUTING.md](./CONTRIBUTING.md) before you report a bug or open a pull request.
-- Put feature requests in [Ideas](https://github.com/pingdotgg/t3code/discussions/categories/ideas).
-- Build from source with the [development runbook](./docs/operations/00_development.md#first-checkout). The [architecture overview](./docs/internals/01_architecture.md) explains how it works.
-- Get help in [Discord](https://discord.gg/jn4EGJjrvv).
+Setup details, ports, and test data: [docs/operations/00_development.md](./docs/operations/00_development.md).
 
 ## License
 
-The source code in this repository is licensed under the [MIT License](./LICENSE).
-
-## Trademarks and forks
-
-The MIT license applies **only to the source code**. It does not grant any rights to T3 Tools, Inc.'s trademarks, branding, or trade dress, including the **Kilby** name, wordmark, logos, and application icons.
-
-If you fork, redistribute, or build on Kilby's source code:
-
-- **Use your own branding.** Replace the Kilby name, wordmark, logos, and application icons in any public fork, redistributed build, website, package, or app store listing.
-- **Be explicitly clear that your project is unofficial.** Do not use the Kilby name, wordmark, logo, or branding in your own projects without making it unmistakably clear that your project is unofficial and not affiliated with or endorsed by T3 Tools, Inc.
-
-Using our name, wordmark, logo, or branding in a way that suggests official status or affiliation is trademark infringement and unlawful. **Any project indicating or implying that it is an official version of Kilby when it is not will be pursued to the full extent of the law.**
-
-See [TRADEMARK.md](./TRADEMARK.md) for the full trademark and branding policy.
+MIT — see [LICENSE](./LICENSE). The Kilby name and logo are trademarks; forks are welcome under their own branding (see [TRADEMARK.md](./TRADEMARK.md)).

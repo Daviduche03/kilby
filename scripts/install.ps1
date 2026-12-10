@@ -1,7 +1,7 @@
 # Installs the Kilby CLI from a GitHub Release archive on Windows. Needs
 # only PowerShell 5.1+; no Node, npm, or compiler.
 #
-#   irm https://raw.githubusercontent.com/Daviduche03/t3code/main/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/Daviduche03/kilby/main/scripts/install.ps1 | iex
 #
 # Environment:
 #   KILBY_CHANNEL           release train to follow: stable, nightly, or preview
@@ -18,7 +18,7 @@
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$repo = "Daviduche03/t3code"
+$repo = "Daviduche03/kilby"
 $baseUrl = if ($env:KILBY_RELEASE_BASE_URL) { $env:KILBY_RELEASE_BASE_URL.TrimEnd("/") } else { "https://github.com/$repo/releases/download" }
 $t3Home = if ($env:KILBY_HOME) { $env:KILBY_HOME }
   elseif ($env:T3CODE_HOME) { $env:T3CODE_HOME }
