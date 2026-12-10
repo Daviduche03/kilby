@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="./.github/readme/hero.webp" width="100%" alt="Kilby on desktop next to the mobile app" />
+  <img src="./.github/readme/hero.png" width="100%" alt="Kilby's circuit canvas: an agent-drawn schematic with battery, resistors, LED and capacitor, a parts list, and live ERC/DRC and simulation readouts" />
 </p>
 
 Kilby is an open-source workspace for coding agents, with a circuit canvas at its heart. Describe a board in chat and an agent draws the schematic, simulates it live, lays out the PCB (with real design-rule checks), and generates a printable enclosure — while you watch every wire land. Underneath, it's a full agent GUI: run Claude Code, Codex, Cursor, OpenCode, Grok, Antigravity, Kiro, Pi, Muse, fx, or any ACP agent on your own machine and subscription, in threads with worktrees, diffs, and pull requests built in.
