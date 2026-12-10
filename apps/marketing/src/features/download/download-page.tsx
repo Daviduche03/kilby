@@ -2,7 +2,8 @@ import { ArrowDownIcon } from "../../components/icons";
 import { SITE } from "../../lib/site";
 import { usePageMeta } from "../../lib/seo";
 
-// Bump with each release: asset names embed the version (Kilby-<version>-<arch>.<ext>).
+// Bump with each release: asset names embed the version (Kilby-<version>-<arch>.<ext>),
+// except the Linux AppImage, whose published name carries no version.
 const RELEASE_VERSION = "0.0.1";
 const assetUrl = (asset: string) =>
   `${SITE.releasesUrl}/latest/download/Kilby-${RELEASE_VERSION}-${asset}`;
@@ -24,7 +25,7 @@ const PLATFORMS = [
     name: "Linux",
     format: ".AppImage",
     detail: "Any x64 distribution, portable and self-contained.",
-    href: assetUrl("x64.AppImage"),
+    href: `${SITE.releasesUrl}/latest/download/Kilby-x86_64.AppImage`,
   },
 ] as const;
 
